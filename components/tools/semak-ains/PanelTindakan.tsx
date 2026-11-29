@@ -8,6 +8,7 @@ import { janaKomen } from "@/lib/tools/semak-ains/komen";
 import type { Ringkasan } from "@/lib/tools/semak-ains/peraturan";
 import type { Standard } from "@/lib/tools/semak-ains/standard";
 import { useBahasa } from "./Bahasa";
+import { telefon, usePeranti } from "./peranti";
 import { pautanAins } from "./SenaraiRekod";
 import { Ikon, KadKemajuan, TitikWarna } from "./Ui";
 import type { HasilLaksana, KiraLaksana, StatusTindakan, Tindakan } from "./useSambunganAins";
@@ -61,6 +62,7 @@ function belumSiap(status: Map<string, StatusTindakan>, k: Keputusan): boolean {
 export default function PanelTindakan(p: Props) {
   const { k: kamus } = useBahasa();
   const T = kamus.tindakan;
+  const diTelefon = telefon(usePeranti());
   const [dialog, setDialog] = useState<Dialog>(null);
   const [ganti, setGanti] = useState<Partial<Record<KodSebab, string>>>({});
   /** Komen bagi rekod terpilih yang tiada sebab automatik (cth. hijau yang ditolak GPM). */
@@ -191,7 +193,7 @@ export default function PanelTindakan(p: Props) {
               : T.kemajuan(nombor(p.kira.diproses), nombor(p.kira.jumlah), nombor(p.kira.berjaya), nombor(p.kira.gagal))
           }
           peratus={p.kira.jumlah ? Math.round((p.kira.diproses / p.kira.jumlah) * 100) : 0}
-          nota={T.janganTutup}
+          nota={diTelefon ? `${T.janganTutup} ${kamus.app.telefonSkrin}` : T.janganTutup}
           labelHenti={kamus.umum.henti}
           onHenti={p.onHenti}
         />

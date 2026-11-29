@@ -3,20 +3,24 @@
 import { useEffect, useRef, useState } from "react";
 import { NAMA_PENANDA } from "@/lib/tools/semak-ains/nama";
 import { useBahasa } from "./Bahasa";
+import { telefon, usePeranti } from "./peranti";
 import { Ikon } from "./Ui";
 
 /**
  * Butang penanda boleh seret (pautan javascript: dijana daripada public/tools/semak-ains/penanda.js
- * dengan asal NEXa semasa) + cara tambah manual.
+ * dengan asal NEXa semasa) + cara tambah manual. Telefon/tablet tiada bar penanda untuk diseret:
+ * paparan khas (salin kod + langkah Chrome Android / Safari iOS) — lihat `PasangTelefon`.
  */
 export default function ButangPenanda() {
   const { bahasa, k } = useBahasa();
   const t = k.penanda;
+  const peranti = usePeranti();
   const pautan = useRef<HTMLAnchorElement>(null);
   const [sumber, setSumber] = useState<string | null>(null);
   const [kod, setKod] = useState<string | null>(null);
   const [ralat, setRalat] = useState(false);
   const [disalin, setDisalin] = useState(false);
+  const [salinGagal, setSalinGagal] = useState(false);
   /* Lalai = mod tetingkap (tahan muat semula tab AINS, lihat penanda.js). /tools/semak-ains?mod=tab
    * menjana penanda cara lama (alat dalam tab baharu) sebagai jalan keluar. Lalai pernah
    * dikembalikan kepada mod tab pada 2026-11-27 pagi kerana "v8 tidak tercetus" — punca sebenar
@@ -55,6 +59,7 @@ export default function ButangPenanda() {
     pautan.current?.setAttribute("href", url);
     setKod(url);
     setDisalin(false);
+    setSalinGagal(false);
   }, [sumber, modTab, bahasa]);
 
   const versi = sumber?.match(/VERSI_PENANDA\s*=\s*(\d+)/)?.[1] ?? "";
@@ -64,10 +69,78 @@ export default function ButangPenanda() {
     try {
       await navigator.clipboard.writeText(kod);
       setDisalin(true);
+      setSalinGagal(false);
     } catch {
       setDisalin(false);
+      setSalinGagal(true);
     }
   };
+
+  if (peranti && telefon(peranti)) {
+    const tt = t.telefon;
+    const android = peranti.jenis === "android";
+    return (
+      <div className="mt-3">
+        <div className="rounded-xl border border-dashed border-steel bg-cloud px-4 py-3">
+          {ralat ? (
+            <p className="text-sm text-ink">{t.gagalMuat}</p>
+          ) : (
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+              <button type="button" className="btn-primary btn-sm" disabled={!kod} onClick={salin}>
+                {disalin ? (
+                  <>
+                    <Ikon nama="betul" />
+                    {t.disalin}
+                  </>
+                ) : (
+                  t.salin
+                )}
+              </button>
+              <span className="text-xs font-medium text-graphite">
+                {tt.kodPanjang}
+                {versi ? ` · ${t.versi(versi)}` : ""}
+              </span>
+            </div>
+          )}
+          {salinGagal && kod ? (
+            <>
+              <p className="mt-3 text-xs leading-relaxed text-ink">{tt.salinGagal}</p>
+              <textarea
+                readOnly
+                value={kod}
+                rows={3}
+                className="textarea mt-2 w-full font-mono text-[11px]"
+                onFocus={(e) => e.currentTarget.select()}
+              />
+            </>
+          ) : null}
+        </div>
+        {!peranti.pelayarDisyorkan ? (
+          <p className="mt-2 text-xs font-medium leading-relaxed text-ink">{tt.pelayarLain(android ? "Chrome" : "Safari")}</p>
+        ) : null}
+        <p className="mt-3 text-xs font-semibold text-charcoal">{tt.caraPasang}</p>
+        <ol className="mt-1.5 list-decimal space-y-1.5 pl-5 leading-relaxed">
+          {(android ? tt.android(NAMA_PENANDA) : tt.ios(NAMA_PENANDA)).map((langkah) => (
+            <li key={langkah}>{langkah}</li>
+          ))}
+        </ol>
+        <p className="mt-2 rounded-lg bg-cloud px-3 py-2 leading-relaxed text-ink">
+          {android ? tt.androidGuna(NAMA_PENANDA) : tt.iosGuna(NAMA_PENANDA)}
+        </p>
+        <p className="mt-2 text-xs leading-relaxed text-graphite">{t.notaBahasa}</p>
+        <details className="mt-2 text-sm text-graphite">
+          <summary className="cursor-pointer text-xs font-medium text-charcoal hover:text-ink">{tt.bantuan}</summary>
+          <ul className="mt-2 list-disc space-y-1.5 pl-5 leading-relaxed">
+            <li>{tt.bantuanKod}</li>
+            {android ? <li>{tt.bantuanAndroid}</li> : null}
+            <li>{tt.bantuanPopup}</li>
+            <li>{tt.bantuanSekolah}</li>
+            <li>{tt.bantuanDiurus}</li>
+          </ul>
+        </details>
+      </div>
+    );
+  }
 
   return (
     <div className="mt-3">
@@ -120,6 +193,10 @@ export default function ButangPenanda() {
           <li>{t.sekat2(NAMA_PENANDA)}</li>
           <li>{t.sekat3}</li>
         </ol>
+      </details>
+      <details className="mt-2 text-sm text-graphite">
+        <summary className="cursor-pointer text-xs font-medium text-charcoal hover:text-ink">{t.telefon.komputer}</summary>
+        <p className="mt-2 leading-relaxed">{t.telefon.komputerIsi}</p>
       </details>
     </div>
   );

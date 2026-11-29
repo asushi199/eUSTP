@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { NAMA_PENANDA } from "@/lib/tools/semak-ains/nama";
 import { useBahasa } from "./Bahasa";
 import ButangPenanda from "./ButangPenanda";
+import { telefon, usePeranti } from "./peranti";
 import { Ikon, TitikWarna } from "./Ui";
 import { WARNA_STATUS } from "./warna";
 
@@ -27,6 +28,7 @@ function Langkah({ n, tajuk, children }: { n: number; tajuk: string; children: R
 export default function Pengenalan() {
   const { k } = useBahasa();
   const p = k.pengenalan;
+  const diTelefon = telefon(usePeranti());
   return (
     <div className="mt-8 grid gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
       <section className="card p-6 sm:p-8">
@@ -34,14 +36,14 @@ export default function Pengenalan() {
         <p className="mt-1.5 text-sm leading-relaxed text-graphite">{p.huraian(NAMA_PENANDA)}</p>
         <ol className="mt-6 space-y-6">
           <Langkah n={1} tajuk={p.langkah1}>
-            <p>{p.langkah1Isi}</p>
+            <p>{diTelefon ? p.langkah1IsiTelefon : p.langkah1Isi}</p>
             <ButangPenanda />
           </Langkah>
           <Langkah n={2} tajuk={p.langkah2}>
             {p.langkah2Isi}
           </Langkah>
-          <Langkah n={3} tajuk={p.langkah3(NAMA_PENANDA)}>
-            {p.langkah3Isi(NAMA_PENANDA)}
+          <Langkah n={3} tajuk={diTelefon ? p.langkah3Telefon(NAMA_PENANDA) : p.langkah3(NAMA_PENANDA)}>
+            {diTelefon ? p.langkah3IsiTelefon(NAMA_PENANDA) : p.langkah3Isi(NAMA_PENANDA)}
           </Langkah>
         </ol>
       </section>

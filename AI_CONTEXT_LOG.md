@@ -1,5 +1,40 @@
 # AI Context Log — NEXa Manjung
 
+## 2026-11-29 — Verix: sokongan telefon/tablet (penanda v11)
+
+- Permintaan pengguna: "Verix boleh guna di telefon?" Semakan: UI Verix sudah responsif (390px tanpa
+  limpahan), tetapi pembalut tetingkap yang ditulis `penanda.js` tiada `<meta name="viewport">` →
+  telefon memaparkannya sebagai halaman desktop 980px yang dikecilkan. Telefon juga tidak boleh
+  "seret ke bar penanda".
+- `penanda.js` **v11** (`VERSI_PENANDA_MIN` kekal 5): (1) viewport dalam pembalut; (2) iframe
+  `allow="clipboard-write; screen-wake-lock"`; (3) nama/kod sekolah — jika `innerText` tidak menemui
+  (menu profil tersorok pada skrin sempit), sandaran membaca semua nod teks (TreeWalker, termasuk
+  tersorok). Logik jambatan/lulus/tolak tidak disentuh.
+- `lib/tools/semak-ains/peranti.ts` (`kesanPeranti`: android / ios / komputer + `pelayarDisyorkan`
+  — Chrome Android, Safari iOS; iPadOS dikesan melalui `maxTouchPoints`) + ujian `peranti.test.ts`.
+  `components/tools/semak-ains/peranti.ts`: `usePeranti`, `useKunciSkrin` (Screen Wake Lock semasa
+  membaca/melaksana; diminta semula apabila tab kembali kelihatan; gagal senyap).
+- UI: `ButangPenanda` — pada telefon: butang "Salin kod penanda" (sandaran kotak teks jika salinan
+  gagal), langkah pasang Chrome Android / Safari iOS, cara guna, bantuan (kod penuh, cadangan
+  berikon penanda, pop-up, "Laman desktop" jika nama sekolah tidak dikesan, telefon diurus moe-dl);
+  komputer: tambah "Guna di telefon atau tablet?". `Pengenalan` langkah 1/3 ikut peranti; `syarat`
+  kini "Komputer: Chrome/Edge. Telefon/tablet: Chrome (Android) / Safari (iPhone/iPad)".
+  `SemakAinsApp`/`PanelTindakan`: nota "kekalkan tab ini di skrin" pada telefon semasa
+  membaca/melaksana; nota `sekolahTakDikesan` jika nama sekolah kosong (dahulu dipapar kosong).
+  Rentetan baharu dalam ms/zh/ta.
+- Disahkan (simulasi Playwright, iPhone 13 + Pixel 7, AINS palsu data sintetik melalui pelayan https
+  tempatan): pembalut ada viewport, iframe 390/412px tanpa limpahan, nama sekolah dikesan daripada menu
+  `display:none`, bacaan 3 rekod, lulus pukal menghantar ID dalaman betul (101, 103) → "2 berjaya,
+  0 gagal". Salin kod pada telefon = 42,182 aksara, v11. `test:tools` 72/72, typecheck & build lulus
+  (build dengan `DATABASE_URL` palsu yang tidak boleh dihubungi).
+- Nota keselamatan: dalam satu larian simulasi, `next dev` masih mempunyai `DATABASE_URL` persekitaran
+  dan alat menghantar POST `/api/semak-ains/log` → **503** (blok `try` gagal; tiada baris ditulis).
+  Larian seterusnya tanpa `DATABASE_URL`.
+- **Belum:** diuji pada telefon sebenar — perkara utama: (a) Chrome Android menjalankan penanda dari
+  bar alamat & membuka tab Verix (pop-up), (b) Safari iOS membenarkan `window.open` dari penanda,
+  (c) nama sekolah dikesan pada susun atur AINS telefon sebenar, (d) kunci skrin berfungsi dalam
+  iframe (polisi kebenaran AINS tidak dapat disemak — sijil AINS tidak lengkap untuk curl).
+
 ## 2026-11-27 — Kemas kini data: DCS
 
 - `scripts/data/dcs-2026-11-27.json` diimport — murid 2,457/2,459 = **99.9%** (25 Nov

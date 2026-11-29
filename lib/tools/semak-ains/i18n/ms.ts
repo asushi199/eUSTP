@@ -40,11 +40,15 @@ export const ms = {
       `Alat ini membaca rekod daripada tab AINS anda, jadi ia dibuka melalui penanda ${penanda} — pasang sekali sahaja.`,
     langkah1: "Pasang penanda",
     langkah1Isi: "Seret butang ini ke bar penanda (di bawah bar alamat pelayar).",
+    langkah1IsiTelefon: "Salin kod penanda dan simpan sebagai penanda (bookmark) dalam pelayar telefon anda — sekali sahaja.",
     langkah2: "Buka AINS",
     langkah2Isi: "Log masuk ains.moe.gov.my sebagai guru dan buka Papan Pemuka.",
     langkah3: (penanda: string) => `Klik penanda ${penanda}`,
     langkah3Isi: (penanda: string) =>
       `Benarkan pop-up jika diminta. Tetingkap ${penanda} dibuka dan bersambung dengan AINS — pilih tahap/kelas, kemudian tekan Mula baca. Tab AINS boleh terus digunakan atau dimuat semula seperti biasa.`,
+    langkah3Telefon: (penanda: string) => `Buka penanda ${penanda}`,
+    langkah3IsiTelefon: (penanda: string) =>
+      `Dalam tab AINS, buka penanda ${penanda} (lihat langkah 1). ${penanda} dibuka dalam tab baharu dan bersambung dengan AINS — benarkan pop-up jika diminta, pilih tahap/kelas, kemudian tekan Mula baca.`,
     kelasTajuk: "Setiap rekod dikelaskan kepada",
     maksud: {
       hijau: "Memenuhi standard daerah — boleh diluluskan secara pukal.",
@@ -54,7 +58,7 @@ export const ms = {
     privasi:
       "Semakan berlaku dalam pelayar anda. Teks dan nama murid tidak dihantar ke NEXa — hanya bilangan rekod direkod untuk pemantauan.",
     syarat:
-      "Chrome/Edge komputer sahaja. Kelulusan dan penolakan dibuat atas nama akaun AINS anda; tanggungjawab pengesahan kekal pada GPM.",
+      "Komputer: Chrome atau Edge. Telefon/tablet: Chrome (Android) atau Safari (iPhone/iPad). Kelulusan dan penolakan dibuat atas nama akaun AINS anda; tanggungjawab pengesahan kekal pada GPM.",
   },
   penanda: {
     gagalMuat: "Penanda tidak dapat dimuatkan. Sila muat semula halaman.",
@@ -77,6 +81,39 @@ export const ms = {
     sekat2: (penanda: string) => `Pasang penanda ${penanda} di sana.`,
     sekat3: "Log masuk AINS seperti biasa, kemudian klik penanda.",
     notaBahasa: "Penanda dibuka dalam bahasa yang dipilih di atas. Bahasa boleh ditukar bila-bila masa dalam alat.",
+    /** Telefon/tablet: tiada bar penanda untuk diseret — salin kod, simpan sebagai penanda. */
+    telefon: {
+      kodPanjang: "Kod ini panjang — butang ini menyalin keseluruhannya.",
+      salinGagal: "Salinan automatik gagal. Tekan lama kotak di bawah → Pilih semua → Salin.",
+      pelayarLain: (pelayar: string) =>
+        `Untuk penanda ini, gunakan ${pelayar}. Pelayar lain atau pelayar dalam aplikasi (cth. pautan yang dibuka dari WhatsApp/Facebook) mungkin tidak menjalankan penanda.`,
+      caraPasang: "Cara pasang (sekali sahaja)",
+      android: (penanda: string) => [
+        "Tekan Salin kod penanda di atas.",
+        "Dalam Chrome, tekan ⋮ (menu) kemudian ☆ untuk menanda halaman ini. Tekan Edit pada mesej yang muncul di bawah (atau ⋮ → Penanda / Bookmarks → tekan lama penanda itu → Edit).",
+        `Tukar nama kepada ${penanda}. Pada URL, padam semua dan tampal kod yang disalin, kemudian tekan kembali (←) untuk menyimpan.`,
+      ],
+      androidGuna: (penanda: string) =>
+        `Cara guna: dalam tab AINS (Papan Pemuka), tekan bar alamat, taip ${penanda}, kemudian pilih cadangan yang berikon penanda ☆ — bukan cadangan carian.`,
+      ios: (penanda: string) => [
+        "Tekan Salin kod penanda di atas.",
+        "Dalam Safari, tekan butang Kongsi (petak dengan anak panah ke atas) → Tambah Penanda / Add Bookmark → Simpan.",
+        `Tekan ikon buku (Penanda) → Edit → pilih penanda tadi. Tukar nama kepada ${penanda}; pada alamat, padam semua dan tampal kod yang disalin. Tekan Selesai.`,
+      ],
+      iosGuna: (penanda: string) => `Cara guna: dalam tab AINS (Papan Pemuka), tekan ikon buku (Penanda) → ${penanda}.`,
+      bantuan: "Penanda tidak berfungsi pada telefon?",
+      bantuanKod: "Pastikan seluruh kod ditampal: URL penanda mesti bermula dengan javascript: dan sangat panjang.",
+      bantuanAndroid:
+        "Android: pilih cadangan yang berikon penanda. Jika anda menekan Enter, Chrome membuat carian Google dan bukan menjalankan penanda.",
+      bantuanPopup:
+        "Tab Verix tidak dibuka? Benarkan pop-up untuk ains.moe.gov.my — Chrome: ⋮ → Tetapan → Tetapan tapak → Pop-up dan ubah hala; iPhone: Tetapan → Safari → matikan Sekat Pop-up.",
+      bantuanSekolah:
+        "Nama sekolah tidak muncul dalam Verix? Dalam tab AINS, hidupkan Laman desktop / Desktop site (Chrome: ⋮; Safari: ikon aA), kemudian buka penanda semula.",
+      bantuanDiurus: "Telefon yang diurus organisasi (akaun moe-dl) mungkin menyekat penanda — gunakan pelayar atau profil peribadi.",
+      komputer: "Guna di telefon atau tablet?",
+      komputerIsi:
+        "Buka halaman ini dalam Chrome (Android) atau Safari (iPhone/iPad) pada peranti itu — panduan pemasangan untuk telefon akan dipaparkan. Penanda perlu dipasang berasingan dalam setiap pelayar.",
+    },
   },
   tapisan: {
     tajuk: "Pilih rekod untuk disemak",
@@ -108,6 +145,9 @@ export const ms = {
     membacaKeterangan: (halaman: string, jumlah: string, rekod: string) =>
       `Halaman ${halaman} / ${jumlah} · ${rekod} rekod diterima`,
     janganTutupBaca: "Jangan tutup atau muat semula tetingkap ini sehingga bacaan selesai.",
+    telefonSkrin: "Pada telefon, kekalkan tab ini di skrin — jangan tukar aplikasi atau kunci skrin sehingga selesai.",
+    sekolahTakDikesan:
+      "Nama sekolah tidak dikesan daripada halaman AINS. Jika menggunakan telefon, hidupkan Laman desktop / Desktop site dalam tab AINS, kemudian buka penanda semula.",
     bacaanTakLengkap: "Bacaan tidak lengkap",
     halamanGagalTajuk: (n: number) => `${n} halaman tidak dapat dibaca`,
     halamanGagalIsi: (senarai: string) =>

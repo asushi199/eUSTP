@@ -66,11 +66,15 @@ export const zh: Kamus = {
     huraian: (penanda) => `本工具从你的 AINS 标签页读取记录，所以要通过书签“${penanda}”打开——只需安装一次。`,
     langkah1: "安装书签",
     langkah1Isi: "把这个按钮拖到书签栏（浏览器地址栏下方）。",
+    langkah1IsiTelefon: "复制书签代码，并在手机浏览器中保存为书签——只需一次。",
     langkah2: "打开 AINS",
     langkah2Isi: "以教师身份登录 ains.moe.gov.my，并打开 Papan Pemuka。",
     langkah3: (penanda) => `点击书签“${penanda}”`,
     langkah3Isi: (penanda) =>
       `如果浏览器询问，请允许弹出窗口。${penanda} 窗口会打开并连接 AINS——选择年级/班级，然后按“开始读取”。AINS 标签页可以照常使用或刷新。`,
+    langkah3Telefon: (penanda) => `打开书签“${penanda}”`,
+    langkah3IsiTelefon: (penanda) =>
+      `在 AINS 标签页打开书签“${penanda}”（见第 1 步）。${penanda} 会在新标签页打开并连接 AINS——如果浏览器询问，请允许弹出窗口；选择年级/班级，然后按“开始读取”。`,
     kelasTajuk: "每条记录会被分为",
     maksud: {
       hijau: "符合县标准——可以批量通过。",
@@ -78,7 +82,7 @@ export const zh: Kamus = {
       merah: "不符合标准——拒绝时附上自动生成给学生的评语。",
     },
     privasi: "检查在你的浏览器内进行。学生的文字和姓名不会发送到 NEXa——只记录记录数量作监测用途。",
-    syarat: "仅支持电脑版 Chrome/Edge。通过和拒绝都以你的 AINS 账号名义执行；审核责任仍在 GPM。",
+    syarat: "电脑：Chrome 或 Edge。手机/平板：Chrome（Android）或 Safari（iPhone/iPad）。通过和拒绝都以你的 AINS 账号名义执行；审核责任仍在 GPM。",
   },
   penanda: {
     gagalMuat: "无法加载书签，请刷新页面。",
@@ -100,6 +104,36 @@ export const zh: Kamus = {
     sekat2: (penanda) => `在那里安装书签“${penanda}”。`,
     sekat3: "照常登录 AINS，然后点击书签。",
     notaBahasa: "书签会以上方选择的语言打开。之后可随时在工具内切换语言。",
+    telefon: {
+      kodPanjang: "代码很长——这个按钮会复制全部内容。",
+      salinGagal: "自动复制失败。请长按下面的方框 → 全选 → 复制。",
+      pelayarLain: (pelayar) =>
+        `请使用 ${pelayar} 运行这个书签。其他浏览器或应用内浏览器（例如从 WhatsApp/Facebook 打开的链接）可能无法运行书签。`,
+      caraPasang: "安装方法（只需一次）",
+      android: (penanda) => [
+        "按上方的“复制书签代码”。",
+        "在 Chrome 中按 ⋮（菜单），再按 ☆ 把此页加入书签。在下方出现的提示中按“修改 / Edit”（或 ⋮ → 书签 / Bookmarks → 长按该书签 → 修改）。",
+        `把名称改为 ${penanda}。在网址栏删除全部内容，粘贴已复制的代码，然后按返回（←）保存。`,
+      ],
+      androidGuna: (penanda) =>
+        `使用方法：在 AINS 标签页（Papan Pemuka）点击地址栏，输入 ${penanda}，然后选择带书签图标 ☆ 的建议项——不要选搜索建议。`,
+      ios: (penanda) => [
+        "按上方的“复制书签代码”。",
+        "在 Safari 中按“分享”按钮（带向上箭头的方框）→ 添加书签 / Add Bookmark → 存储。",
+        `按书本图标（书签）→ 编辑 → 选择刚才的书签。把名称改为 ${penanda}；在地址栏删除全部内容，粘贴已复制的代码。按“完成”。`,
+      ],
+      iosGuna: (penanda) => `使用方法：在 AINS 标签页（Papan Pemuka）按书本图标（书签）→ ${penanda}。`,
+      bantuan: "书签在手机上无法使用？",
+      bantuanKod: "确认已粘贴完整代码：书签网址必须以 javascript: 开头，而且很长。",
+      bantuanAndroid: "Android：请选择带书签图标的建议项。如果直接按 Enter，Chrome 会进行 Google 搜索，而不是运行书签。",
+      bantuanPopup:
+        "没有打开 Verix 标签页？请允许 ains.moe.gov.my 的弹出窗口——Chrome：⋮ → 设置 → 网站设置 → 弹出式窗口和重定向；iPhone：设置 → Safari → 关闭“阻止弹出式窗口”。",
+      bantuanSekolah:
+        "Verix 里没有显示学校名称？在 AINS 标签页开启“桌面版网站 / Desktop site”（Chrome：⋮；Safari：aA 图标），然后再打开书签。",
+      bantuanDiurus: "由机构管理的手机（moe-dl 账号）可能会禁止书签——请使用个人浏览器或个人配置。",
+      komputer: "要在手机或平板上使用？",
+      komputerIsi: "在该设备上用 Chrome（Android）或 Safari（iPhone/iPad）打开本页——会显示手机版的安装说明。每个浏览器都需要分别安装书签。",
+    },
   },
   tapisan: {
     tajuk: "选择要检查的记录",
@@ -129,6 +163,8 @@ export const zh: Kamus = {
     membaca: "正在从 AINS 读取记录…",
     membacaKeterangan: (halaman, jumlah, rekod) => `第 ${halaman} / ${jumlah} 页 · 已收到 ${rekod} 条记录`,
     janganTutupBaca: "读取完成前，请不要关闭或刷新此窗口。",
+    telefonSkrin: "在手机上，请让此标签页保持在屏幕上——完成前不要切换应用或锁屏。",
+    sekolahTakDikesan: "无法从 AINS 页面识别学校名称。如果使用手机，请在 AINS 标签页开启“桌面版网站 / Desktop site”，然后再打开书签。",
     bacaanTakLengkap: "读取不完整",
     halamanGagalTajuk: (n) => `有 ${n} 页无法读取`,
     halamanGagalIsi: (senarai) => `第 ${senarai} 页。这些页面上的记录没有被检查——请重新读取再试。`,

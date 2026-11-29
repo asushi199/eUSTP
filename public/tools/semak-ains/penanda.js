@@ -6,7 +6,7 @@
  * dibaca dalam sesi ini. Ubah fail ini = naikkan VERSI_PENANDA. */
 (function utama() {
   "use strict";
-  var VERSI_PENANDA = 10;
+  var VERSI_PENANDA = 11;
   var NEXA = "__NEXA_ORIGIN__";
   /* Bahasa paparan semasa penanda dipasang (ms / zh / ta; diganti oleh ButangPenanda). Menentukan
    * bahasa mesej amaran di bawah dan dibawa ke alat sebagai ?bahasa= (storan NEXa dalam tetingkap
@@ -70,9 +70,13 @@
   function tulisTetingkap(w, info) {
     w.document.open();
     w.document.write(
-      '<!doctype html><html lang="ms"><head><meta charset="utf-8"><title>Verix</title>' +
+      /* viewport (v11): tanpanya telefon memaparkan pembalut ini sebagai halaman desktop 980px yang
+       * dikecilkan (teks halus). screen-wake-lock: alat mengekalkan skrin hidup semasa membaca/
+       * melaksana (telefon menggantung JavaScript apabila skrin dikunci). */
+      '<!doctype html><html lang="ms"><head><meta charset="utf-8">' +
+      '<meta name="viewport" content="width=device-width,initial-scale=1"><title>Verix</title>' +
       "<style>html,body{margin:0;height:100%;overflow:hidden;background:#fff}iframe{display:block;border:0;width:100%;height:100%}</style>" +
-      '</head><body><iframe id="bingkai" title="Verix" allow="clipboard-write" src="' + NEXA +
+      '</head><body><iframe id="bingkai" title="Verix" allow="clipboard-write; screen-wake-lock" src="' + NEXA +
       '/tools/semak-ains/tetingkap?bahasa=' + BAHASA + '"></iframe></body></html>'
     );
     w.document.close();
@@ -100,6 +104,31 @@
         tulisTetingkap(w, info);
       } catch (e) {}
     }, 1500);
+  }
+
+  /* Nama sekolah = baris sebelum ID pengguna (x@y) dalam menu profil; jika tiada, baris pertama
+   * yang bermula "SEKOLAH ". Kod = ID gpm@<kod>. */
+  function kesanSekolah(baris) {
+    var iId = baris.findIndex(function (s) { return /^[\w.-]+@[\w.-]+$/.test(s); });
+    var nama = (iId > 0 && /^SEKOLAH\s/i.test(baris[iId - 1]) ? baris[iId - 1] : "") ||
+      baris.find(function (s) { return /^SEKOLAH\s/i.test(s); }) || "";
+    var idGpm = baris.find(function (s) { return /^gpm@[A-Za-z]{3}\d{4}$/i.test(s); }) || "";
+    return { nama: nama, kod: idGpm ? idGpm.split("@")[1].toUpperCase() : null };
+  }
+  /* Semua nod teks halaman, TERMASUK yang tersorok (innerText melangkau display:none). */
+  function barisSemuaTeks() {
+    var hasil = [];
+    var jalan = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
+    var n;
+    while ((n = jalan.nextNode())) {
+      var ibu = n.parentNode ? n.parentNode.nodeName : "";
+      if (ibu === "SCRIPT" || ibu === "STYLE" || ibu === "NOSCRIPT" || ibu === "TEMPLATE") continue;
+      String(n.nodeValue || "").split("\n").forEach(function (s) {
+        s = s.trim();
+        if (s) hasil.push(s);
+      });
+    }
+    return hasil;
   }
 
   var namaSekolah = "", kodSekolah = null;
@@ -130,17 +159,20 @@
     .map(function (s) { return s.trim(); })
     .filter(Boolean);
   /* Portal Guru dikenal pasti melalui pautan senarai rekod guru (kepala "PORTAL GURU"
-   * tersembunyi pada tetingkap sempit). Nama sekolah = baris sebelum ID pengguna
-   * (x@y) dalam menu profil; jika tiada, baris pertama yang bermula "SEKOLAH ". */
+   * tersembunyi pada tetingkap sempit). */
   if (!document.querySelector('a[href*="teacher-record-list"]')) {
     alert(T.bukanPortal);
     return;
   }
-  var iId = baris.findIndex(function (s) { return /^[\w.-]+@[\w.-]+$/.test(s); });
-  namaSekolah = (iId > 0 && /^SEKOLAH\s/i.test(baris[iId - 1]) ? baris[iId - 1] : "") ||
-    baris.find(function (s) { return /^SEKOLAH\s/i.test(s); }) || "";
-  var idGpm = baris.find(function (s) { return /^gpm@[A-Za-z]{3}\d{4}$/i.test(s); }) || "";
-  kodSekolah = idGpm ? idGpm.split("@")[1].toUpperCase() : null;
+  var sekolah = kesanSekolah(baris);
+  /* v11: susun atur telefon boleh menyorok menu profil (display:none) sehingga innerText tiada
+   * nama/ID — cuba semula dengan semua nod teks. Hanya sandaran: keputusan innerText diutamakan. */
+  if (!sekolah.nama || !sekolah.kod) {
+    var sandaran = kesanSekolah(barisSemuaTeks());
+    sekolah = { nama: sekolah.nama || sandaran.nama, kod: sekolah.kod || sandaran.kod };
+  }
+  namaSekolah = sekolah.nama;
+  kodSekolah = sekolah.kod;
 
   if (MOD !== "tab") {
     var info = { nama: namaSekolah, kod: kodSekolah };

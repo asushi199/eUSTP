@@ -164,6 +164,17 @@ GPICT/DELIMa/GPM, Tempahan PKG, Portal Sumber/Analisis/Maklumat Asas). Sumber as
   `javascript:` — semua penanda gagal senyap, bukan pepijat kita (disahkan 2026-11-27); penyelesaian: Edge
   atau profil Chrome tanpa akaun moe-dl; log masuk AINS seperti biasa (akaun AINS tidak terjejas). Aliran ini TIDAK boleh diuji dalam pelayar
   terbina Claude (pop-up & localhost disekat) — minta pengguna uji dalam Chrome.
+  **Telefon/tablet (penanda v11, 2026-11-29):** Chrome Android (taip nama penanda dalam bar alamat →
+  cadangan berikon penanda) / Safari iPhone-iPad (menu Penanda). `kesanPeranti`
+  (`lib/tools/semak-ains/peranti.ts`) memilih panduan; telefon dapat butang "Salin kod" + langkah
+  platform (tiada seret). Pembalut tetingkap dalam `penanda.js` MESTI ada `<meta name="viewport">`
+  (tanpanya iframe dipapar 980px dikecilkan) dan `allow="screen-wake-lock"` (`useKunciSkrin` kekalkan
+  skrin hidup semasa membaca/melaksana). Nama sekolah: jika `innerText` tiada (menu profil tersorok
+  pada skrin sempit), sandaran = semua nod teks. Simulasi aliran penuh (bukan ganti ujian telefon
+  sebenar): Playwright + pelayan https AINS palsu, `--host-resolver-rules=MAP ains.moe.gov.my
+  127.0.0.1:<port>` + `--proxy-server=direct://` (jangan guna `route` Playwright — `fetch` dari
+  tetingkap `about:blank` tergantung), dan `next dev` **tanpa `DATABASE_URL`** (persekitaran Claude
+  mungkin ada URL DB sebenar; API log akan cuba menulis).
 - Petak statistik DPD/PSS halaman utama disorok (`SHOW_LAPORAN_TILES=false`
   dalam `app/(public)/page.tsx`) — pelaporan 2026 masih guna Looker Studio.
 - **MJKD 2026 = satu acara, satu rekod `mjkd_mesyuarat`** (kehadiran, minit +

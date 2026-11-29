@@ -18,6 +18,7 @@ import LaciTetapan from "./LaciTetapan";
 import PanelTapisan, { labelTapisan } from "./PanelTapisan";
 import PanelTindakan from "./PanelTindakan";
 import Pengenalan from "./Pengenalan";
+import { telefon, useKunciSkrin, usePeranti } from "./peranti";
 import SenaraiRekod, { PENAPIS_KOSONG, type Penapis } from "./SenaraiRekod";
 import { Ikon, KadKemajuan, Notis } from "./Ui";
 import { useSambunganAins } from "./useSambunganAins";
@@ -85,6 +86,9 @@ function Isi({ s, tanpaLog = false }: { s: Sambungan; tanpaLog?: boolean }) {
   const ringkasan = useMemo(() => ringkaskan(keputusan), [keputusan]);
   const rekodIkutId = useMemo(() => new Map(s.rekod.map((r) => [r.id, r])), [s.rekod]);
   const penandaLama = !!s.sekolah && s.sekolah.versiPenanda < VERSI_PENANDA_MIN;
+  const diTelefon = telefon(usePeranti());
+  /* Telefon menggantung JavaScript apabila skrin dikunci — kekalkan skrin hidup semasa proses panjang. */
+  useKunciSkrin(s.fasa === "membaca" || melaksana);
   /* Hanya bermakna semasa melahu; membaca/melaksana ada had masa sendiri. */
   const terputus = s.terputus && (s.fasa === "sedia" || s.fasa === "keputusan");
   /* Pop-up muncul setiap kali sambungan terputus; "Faham" menutupnya (notis sebaris kekal). */
@@ -264,7 +268,7 @@ function Isi({ s, tanpaLog = false }: { s: Sambungan; tanpaLog?: boolean }) {
             <Ikon nama="sekolah" className="h-5 w-5" />
           </span>
           <div className="min-w-0">
-            <p className="truncate font-semibold text-ink">{s.sekolah?.nama ?? k.umum.sekolah}</p>
+            <p className="truncate font-semibold text-ink">{s.sekolah?.nama || k.umum.sekolah}</p>
             {subtajuk ? <p className="text-xs text-graphite">{subtajuk}</p> : null}
           </div>
         </div>
@@ -303,6 +307,8 @@ function Isi({ s, tanpaLog = false }: { s: Sambungan; tanpaLog?: boolean }) {
         </div>
       </section>
 
+      {s.sekolah && !s.sekolah.nama ? <p className="px-1 text-xs leading-relaxed text-graphite">{k.app.sekolahTakDikesan}</p> : null}
+
       {terputus ? (
         <Notis tajuk={k.app.terputusTajuk}>{k.app.terputusIsi(NAMA_PENANDA)}</Notis>
       ) : null}
@@ -336,7 +342,7 @@ function Isi({ s, tanpaLog = false }: { s: Sambungan; tanpaLog?: boolean }) {
             s.rekod.length.toLocaleString("ms-MY"),
           )}
           peratus={s.bacaan.jumlahHalaman ? Math.round((s.bacaan.halaman / s.bacaan.jumlahHalaman) * 100) : null}
-          nota={k.app.janganTutupBaca}
+          nota={diTelefon ? `${k.app.janganTutupBaca} ${k.app.telefonSkrin}` : k.app.janganTutupBaca}
           labelHenti={k.umum.henti}
           onHenti={s.henti}
         />
