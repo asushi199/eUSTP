@@ -1,5 +1,21 @@
 # AI Context Log — NEXa Manjung
 
+## 2026-11-30 — Kemas kini data: ESN + mesej GPICT
+
+- `scripts/data/esn-2026-11-30.json` diimport — murid selesai 6,987/8,725 = **80.1%** (27 Nov
+  6,902/9,385 = 73.5%; penyebut turun 660 kerana sekolah memadam murid berlebihan). Sekolah rendah
+  51/24/6 (selesai/proses/belum), menengah 12/6/3. Enam bertukar status: SJKC Uk Ing, SJKT Kg
+  Columbia, SMK Nan Hwa → Selesai; SJKT Ldg Walbrook Belum → Selesai; SK Panchor, SK Muhammad Saman
+  Belum → Proses. Rekod ujian ABC1234 dibuang. Halaman utama langsung papar 80.1%.
+- Untuk mesej WhatsApp GPICT, 39 sekolah belum selesai dibaca hingga peringkat kelas melalui
+  `GET /teacher/progress/class-list?school_id=<id>` (JSON; `grade` + `render_data.student_completed`
+  "a / b"). **Perangkap:** API ini mengabaikan `start`/`length` dan memulangkan SEMUA kelas setiap
+  panggilan — buang pendua ikut `id` kelas (Σ kelas & murid kemudian sama dengan senarai sekolah).
+  Pengelasan (sasaran SR T3 & T6, SM T2 & T4: 20 selesai setiap tahun; SKM ikut bilangan sebenar):
+  12 "sudah cukup, padam lebihan", 18 "belum cukup", 9 belum mula. Semua 39 ada nombor GPICT sah
+  dalam direktori (semakan bilangan sahaja; nama/telefon tidak dicetak). Mesej + senarai kod
+  diberikan dalam sembang (tidak disimpan dalam repo).
+
 ## 2026-11-30 — Verix: penanda ringkas untuk Chrome Android (v12)
 
 - Laporan pengguna (Android + Chrome): menekan penanda Verix tiada respons. Punca 1: penanda dibuka
