@@ -1,5 +1,13 @@
 # AI Context Log — NEXa Manjung
 
+## 2026-11-30 — Kemas kini data: DCS (semua 5 PKG 100%)
+
+- `scripts/data/dcs-2026-11-30.json` diimport — murid **2,459/2,459 = 100%**, sekolah siap **101/101**
+  (27 Nov 2,457/2,459; SK Panchor 18/20 → 20/20). Hanya akaun Pantai Remis dibaca semula (arahan
+  pengguna); Sitiawan, Seri Manjung, Beruas, Ayer Tawar: angka murid pada Ranking sama seperti 27 Nov,
+  jadi baris sekolah disalin dan hanya kedudukan dikemas kini. Kedudukan Perak: Sitiawan 9, Seri
+  Manjung 11, Pantai Remis 15, Beruas 30, Ayer Tawar 31. Halaman utama langsung papar 100% / 101.
+
 ## 2026-11-30 (petang) — Verix: penanda PEMUAT untuk telefon
 
 - Selepas v12 ringkas (15 650 aksara) di produksi: penanda Verix **muncul** dalam cadangan bar alamat
@@ -55,6 +63,9 @@
   **86.4%**; sekolah rendah 60/17/4, menengah 15/3/3. Sepuluh bertukar status (8 → Selesai: SK
   Panchor, SK Gugusan Lekir, SK Methodist, SJKC Hwa Lian (2), SJKC Ayer Tawar, SJKT Pengkalan Baru,
   SMK Ahmad Boestamam, SMK Ayer Tawar; SK Kampung Baharu & SJKT Ayer Tawar Belum → Proses).
+- Dibaca kali keempat (18:55), snapshot 30 Nov ditimpa: murid 7,210/8,346 → **7,228/8,273 = 87.4%**;
+  sekolah rendah 63/16/2, menengah 15/3/3. SK Changkat Chermin, SK Batu Sepuluh, SJKC Min Te →
+  Selesai; SK Pengkalan Baharu & SK Nakhoda Muhammad Taib Belum → Proses. Belum mula tinggal 5.
 
 ## 2026-11-30 — Verix: penanda ringkas untuk Chrome Android (v12)
 
