@@ -23,9 +23,11 @@
   pemuat dijalankan melalui navigasi `javascript:`): cap salah → mesej, tiada tetingkap; cap betul →
   Verix dibuka, baca, lulus pukal (ID 101/103, 2 berjaya), pemulihan selepas muat semula; zh/ta baca
   OK; halaman bukan AINS → mesej serta-merta. Halaman pasang: telefon menyalin pemuat (1 391),
-  komputer masih penanda kendiri (15 650). Build & typecheck lulus. **Belum:** pengguna menguji
-  pemuat pada Android sebenar (perkara terbuka: `window.open` selepas muat tak segerak — jika
-  disekat, penanda memaparkan mesej "benarkan pop-up").
+  komputer masih penanda kendiri (15 650). Build & typecheck lulus.
+- **Disahkan pengguna (2026-11-30): pemuat berfungsi pada Chrome Android sebenar** ("大成功") —
+  `window.open` selepas muat tak segerak tidak disekat. Perangkap semasa ujian: penanda yang disalin
+  sebelum deploy selesai (atau halaman pasang lama dalam cache PWA) masih versi panjang — pastikan teks
+  di bawah butang Salin berbunyi "Penanda pendek untuk telefon…". **Belum:** Safari iPhone/iPad.
 
 ## 2026-11-30 — Kemas kini data: ESN + mesej GPICT
 

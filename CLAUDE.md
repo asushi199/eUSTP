@@ -174,6 +174,7 @@ GPICT/DELIMa/GPM, Tempahan PKG, Portal Sumber/Analisis/Maklumat Asas). Sumber as
   (`binaPemuat` dalam `penanda-pautan.ts`, ~1.4–2.3 ribu aksara): iframe tersorok
   `/tools/semak-ains/muat.html` (`frame-ancestors` AINS sahaja) → postMessage kod ringkas → semak
   SHA-256 = `cap` dalam `penanda.min.json` (dibenamkan semasa dipasang) → `eval` dalam tab AINS.
+  **Disahkan pengguna pada Chrome Android sebenar (2026-11-30).**
   Komputer kekal penanda kendiri (seret). Ubah `penanda.js` = cap berubah = pemuat telefon lama
   memaparkan "pasang semula" (dijangka). `kesanPeranti`
   (`lib/tools/semak-ains/peranti.ts`) memilih panduan; telefon dapat butang "Salin kod" + langkah
