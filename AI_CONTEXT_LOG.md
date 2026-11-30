@@ -15,6 +15,13 @@
   12 "sudah cukup, padam lebihan", 18 "belum cukup", 9 belum mula. Semua 39 ada nombor GPICT sah
   dalam direktori (semakan bilangan sahaja; nama/telefon tidak dicetak). Mesej + senarai kod
   diberikan dalam sembang (tidak disimpan dalam repo).
+- Dibaca semula petang yang sama selepas mesej GPICT dihantar (snapshot 30 Nov ditimpa): murid
+  7,043/8,431 = **83.5%**; sekolah rendah 54/21/6, menengah 13/5/3. SK Sitiawan, SK Convent, SJKC
+  Kok Ming, SMK Methodist (ACS) → Selesai (semua daripada kumpulan "padam lebihan"); SJKC Ayer
+  Tawar, SJKC Min Te, SMK Ayer Tawar sedang memadam. **Perangkap:** angka Dashboard (`donut(...)`
+  dalam HTML) dicache di pelayan ESN dan ketinggalan beberapa minit ketika sekolah aktif memadam
+  murid, jadi Σ senarai sekolah ≠ Dashboard. Dashboard dengan penapis `?state_id=7&location_id=50
+  &school_id=<id>` adalah segar — ringkasan dibina daripada 102 Dashboard per sekolah (Σ = senarai).
 
 ## 2026-11-30 — Verix: penanda ringkas untuk Chrome Android (v12)
 
