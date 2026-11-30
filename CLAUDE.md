@@ -147,7 +147,8 @@ GPICT/DELIMa/GPM, Tempahan PKG, Portal Sumber/Analisis/Maklumat Asas). Sumber as
   `penanda.js` kekal BM dan diterjemah di UI oleh `terjemahRalatPenanda` — ubah teks itu dalam
   `penanda.js` = kemas kini `ms.ralatPenanda` (ada ujian). Terjemahan Tamil belum disemak penutur jati.
   Ubah standard lalai (`standard.ts`) atau peraturan (`peraturan.ts`/`pendua.ts`/`rawak.ts`) = naikkan `VERSI_ENJIN`; ubah `penanda.js` = naikkan
-  `VERSI_PENANDA` (+ `VERSI_PENANDA_MIN` jika tidak serasi). Pemantauan bilangan sahaja
+  `VERSI_PENANDA` (+ `VERSI_PENANDA_MIN` jika tidak serasi) **dan jalankan `npm run penanda:jana`** —
+  yang dipasang ialah versi ringkas `penanda.min.json` (terser, satu bahasa; ujian gagal jika tidak selari). Pemantauan bilangan sahaja
   `semak_ains_log` → `/admin/semak-ains`. Ujian `npm run test:tools`. Fixture mesti sintetik
   (jangan komit teks/nama murid sebenar). Semak reka letak semua fasa tanpa AINS di
   `/dev/semak-ains?fasa=keputusan` (data sintetik, tiada log, dev sahaja). Spesifikasi
@@ -164,8 +165,10 @@ GPICT/DELIMa/GPM, Tempahan PKG, Portal Sumber/Analisis/Maklumat Asas). Sumber as
   `javascript:` — semua penanda gagal senyap, bukan pepijat kita (disahkan 2026-11-27); penyelesaian: Edge
   atau profil Chrome tanpa akaun moe-dl; log masuk AINS seperti biasa (akaun AINS tidak terjejas). Aliran ini TIDAK boleh diuji dalam pelayar
   terbina Claude (pop-up & localhost disekat) — minta pengguna uji dalam Chrome.
-  **Telefon/tablet (penanda v11, 2026-11-29):** Chrome Android (taip nama penanda dalam bar alamat →
-  cadangan berikon penanda) / Safari iPhone-iPad (menu Penanda). `kesanPeranti`
+  **Telefon/tablet (penanda v11, 2026-11-29; v12 ringkas 2026-11-30):** Chrome Android (taip nama penanda
+  dalam bar alamat → cadangan berikon penanda; dari senarai Penanda TIDAK berjalan) / Safari iPhone-iPad
+  (menu Penanda). Chrome Android tidak mencadangkan penanda > 32 KB (`kMaxURLDisplayChars`) — penanda
+  penuh 42 KB tidak muncul (disahkan pengguna); versi ringkas ≈ 16–18 KB, had ujian 24 000 aksara. `kesanPeranti`
   (`lib/tools/semak-ains/peranti.ts`) memilih panduan; telefon dapat butang "Salin kod" + langkah
   platform (tiada seret). Pembalut tetingkap dalam `penanda.js` MESTI ada `<meta name="viewport">`
   (tanpanya iframe dipapar 980px dikecilkan) dan `allow="screen-wake-lock"` (`useKunciSkrin` kekalkan

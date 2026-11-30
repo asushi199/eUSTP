@@ -2,13 +2,17 @@
 
 import { useEffect, useRef, useState } from "react";
 import { NAMA_PENANDA } from "@/lib/tools/semak-ains/nama";
+import { binaPautanPenanda } from "@/lib/tools/semak-ains/penanda-pautan";
 import { useBahasa } from "./Bahasa";
 import { telefon, usePeranti } from "./peranti";
 import { Ikon } from "./Ui";
 
+type PenandaMin = { versi: number; ms: string; zh: string; ta: string };
+
 /**
- * Butang penanda boleh seret (pautan javascript: dijana daripada public/tools/semak-ains/penanda.js
- * dengan asal NEXa semasa) + cara tambah manual. Telefon/tablet tiada bar penanda untuk diseret:
+ * Butang penanda boleh seret (pautan javascript: dijana daripada versi RINGKAS
+ * public/tools/semak-ains/penanda.min.json — `npm run penanda:jana` — dengan asal NEXa semasa)
+ * + cara tambah manual. Versi ringkas wajib: Chrome Android tidak mencadangkan penanda > 32 KB. Telefon/tablet tiada bar penanda untuk diseret:
  * paparan khas (salin kod + langkah Chrome Android / Safari iOS) — lihat `PasangTelefon`.
  */
 export default function ButangPenanda() {
@@ -16,7 +20,7 @@ export default function ButangPenanda() {
   const t = k.penanda;
   const peranti = usePeranti();
   const pautan = useRef<HTMLAnchorElement>(null);
-  const [sumber, setSumber] = useState<string | null>(null);
+  const [sumber, setSumber] = useState<PenandaMin | null>(null);
   const [kod, setKod] = useState<string | null>(null);
   const [ralat, setRalat] = useState(false);
   const [disalin, setDisalin] = useState(false);
@@ -29,15 +33,18 @@ export default function ButangPenanda() {
 
   useEffect(() => {
     let batal = false;
-    fetch("/tools/semak-ains/penanda.js", { cache: "no-store" })
+    fetch("/tools/semak-ains/penanda.min.json", { cache: "no-store" })
       .then((r) => {
         if (!r.ok) throw new Error(String(r.status));
-        return r.text();
+        return r.json() as Promise<PenandaMin>;
       })
-      .then((teks) => {
+      .then((min) => {
         if (batal) return;
+        if (!min || typeof min.ms !== "string" || typeof min.zh !== "string" || typeof min.ta !== "string") {
+          throw new Error("format");
+        }
         setModTab(new URLSearchParams(window.location.search).get("mod") === "tab");
-        setSumber(teks);
+        setSumber(min);
       })
       .catch(() => {
         if (!batal) setRalat(true);
@@ -51,18 +58,18 @@ export default function ButangPenanda() {
    * setiap kali bahasa ditukar pada halaman ini. */
   useEffect(() => {
     if (!sumber) return;
-    const js = sumber
-      .replace(/__NEXA_ORIGIN__/g, window.location.origin)
-      .replace(/__SAHPANTAS_MOD__/g, modTab ? "tab" : "tetingkap")
-      .replace(/__VERIX_BAHASA__/g, bahasa);
-    const url = `javascript:${encodeURIComponent(js)}`;
+    const url = binaPautanPenanda(sumber[bahasa], {
+      nexa: window.location.origin,
+      mod: modTab ? "tab" : "tetingkap",
+      bahasa,
+    });
     pautan.current?.setAttribute("href", url);
     setKod(url);
     setDisalin(false);
     setSalinGagal(false);
   }, [sumber, modTab, bahasa]);
 
-  const versi = sumber?.match(/VERSI_PENANDA\s*=\s*(\d+)/)?.[1] ?? "";
+  const versi = sumber ? String(sumber.versi) : "";
 
   const salin = async () => {
     if (!kod) return;

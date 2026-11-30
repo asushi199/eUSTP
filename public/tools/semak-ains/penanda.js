@@ -3,37 +3,40 @@
  * Fail ini dijana menjadi pautan javascript: oleh /tools/semak-ains (ButangPenanda)
  * (__NEXA_ORIGIN__ diganti dengan asal NEXa). Kendiri: tidak memuat skrip luar.
  * Hanya menerima arahan daripada __NEXA_ORIGIN__ dan hanya untuk ID rekod yang
- * dibaca dalam sesi ini. Ubah fail ini = naikkan VERSI_PENANDA. */
+ * dibaca dalam sesi ini. Ubah fail ini = naikkan VERSI_PENANDA, kemudian `npm run penanda:jana`
+ * (penanda.min.json — versi ringkas yang sebenarnya dipasang; ujian menolak jika tidak selari). */
 (function utama() {
   "use strict";
-  var VERSI_PENANDA = 11;
+  var VERSI_PENANDA = 12;
   var NEXA = "__NEXA_ORIGIN__";
   /* Bahasa paparan semasa penanda dipasang (ms / zh / ta; diganti oleh ButangPenanda). Menentukan
    * bahasa mesej amaran di bawah dan dibawa ke alat sebagai ?bahasa= (storan NEXa dalam tetingkap
    * dipartisi di bawah AINS, jadi pilihan pada halaman pasang tidak kelihatan di sana). */
   var BAHASA = "__VERIX_BAHASA__";
+  /* Penanda <bahasa>…</bahasa> dibuang oleh penjana (penanda.min.json) bagi bahasa yang tidak
+   * dipilih — penanda telefon mesti pendek (Chrome Android tidak mencadangkan penanda 42 000 aksara). */
   var TEKS = {
-    ms: {
+    /*<ms>*/ms: {
       bukanAins: "Verix: sila klik penanda ini semasa berada di laman AINS (ains.moe.gov.my) selepas log masuk sebagai guru.",
       bukanPortal: "Verix: sila buka Papan Pemuka guru AINS (Portal Guru) dahulu, kemudian klik penanda ini sekali lagi.",
       popup: "Verix: tetingkap baharu disekat. Sila benarkan pop-up untuk ains.moe.gov.my dan cuba lagi.",
       takSedia: "Verix: tetingkap Verix tidak dapat disediakan. Tutup tetingkap itu, kemudian klik penanda ini sekali lagi."
-    },
-    zh: {
+    },/*</ms>*/
+    /*<zh>*/zh: {
       bukanAins: "Verix：请在以教师身份登录 AINS（ains.moe.gov.my）之后，在 AINS 页面上点击这个书签。",
       bukanPortal: "Verix：请先打开 AINS 教师的 Papan Pemuka（Portal Guru），然后再点击一次这个书签。",
       popup: "Verix：新窗口被拦截。请允许 ains.moe.gov.my 的弹出窗口，然后再试一次。",
       takSedia: "Verix：无法准备 Verix 窗口。请关闭该窗口，然后再点击一次这个书签。"
-    },
-    ta: {
+    },/*</zh>*/
+    /*<ta>*/ta: {
       bukanAins: "Verix: ஆசிரியராக உள்நுழைந்த பிறகு, AINS தளத்தில் (ains.moe.gov.my) இருக்கும்போது இந்தப் புக்மார்க்கைச் சொடுக்குங்கள்.",
       bukanPortal: "Verix: முதலில் AINS ஆசிரியர் Papan Pemuka-ஐ (Portal Guru) திறந்து, பின்னர் இந்தப் புக்மார்க்கை மீண்டும் சொடுக்குங்கள்.",
       popup: "Verix: புதிய சாளரம் தடுக்கப்பட்டது. ains.moe.gov.my-க்கு பாப்-அப்பை அனுமதித்து மீண்டும் முயலுங்கள்.",
       takSedia: "Verix: Verix சாளரத்தைத் தயார்செய்ய முடியவில்லை. அந்தச் சாளரத்தை மூடிவிட்டு, இந்தப் புக்மார்க்கை மீண்டும் சொடுக்குங்கள்."
-    }
+    }/*</ta>*/
   };
   if (!TEKS[BAHASA]) BAHASA = "ms";
-  var T = TEKS[BAHASA];
+  var T = TEKS[BAHASA] || TEKS[Object.keys(TEKS)[0]];
   /* Mod tetingkap (LALAI; mod tab = ?mod=tab): jambatan ini + halaman SahPantas (iframe
    * /tools/semak-ains/tetingkap) berjalan dalam tetingkap berasingan berasal AINS, supaya tab AINS
    * asal boleh dimuat semula/dinavigasi tanpa memutuskan sambungan. Kod ini berjalan dalam 3 peranan:

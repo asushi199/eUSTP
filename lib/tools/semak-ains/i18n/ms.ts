@@ -94,7 +94,7 @@ export const ms = {
         `Tukar nama kepada ${penanda}. Pada URL, padam semua dan tampal kod yang disalin, kemudian tekan kembali (←) untuk menyimpan.`,
       ],
       androidGuna: (penanda: string) =>
-        `Cara guna: dalam tab AINS (Papan Pemuka), tekan bar alamat, taip ${penanda}, kemudian pilih cadangan yang berikon penanda ☆ — bukan cadangan carian.`,
+        `Cara guna: dalam tab AINS (Papan Pemuka), tekan bar alamat, taip ${penanda}, kemudian pilih cadangan yang berikon penanda ☆ (mungkin bukan yang teratas). Jangan buka dari senarai Penanda — Chrome Android tidak menjalankan penanda dari situ.`,
       ios: (penanda: string) => [
         "Tekan Salin kod penanda di atas.",
         "Dalam Safari, tekan butang Kongsi (petak dengan anak panah ke atas) → Tambah Penanda / Add Bookmark → Simpan.",
@@ -104,7 +104,7 @@ export const ms = {
       bantuan: "Penanda tidak berfungsi pada telefon?",
       bantuanKod: "Pastikan seluruh kod ditampal: URL penanda mesti bermula dengan javascript: dan sangat panjang.",
       bantuanAndroid:
-        "Android: pilih cadangan yang berikon penanda. Jika anda menekan Enter, Chrome membuat carian Google dan bukan menjalankan penanda.",
+        "Android: pilih cadangan yang berikon penanda — menekan Enter hanya membuat carian Google. Penanda Verix yang dipasang sebelum 30 Nov 2026 terlalu panjang dan tidak muncul dalam cadangan: padam dan pasang semula.",
       bantuanPopup:
         "Tab Verix tidak dibuka? Benarkan pop-up untuk ains.moe.gov.my — Chrome: ⋮ → Tetapan → Tetapan tapak → Pop-up dan ubah hala; iPhone: Tetapan → Safari → matikan Sekat Pop-up.",
       bantuanSekolah:

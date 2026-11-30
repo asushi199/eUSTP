@@ -9,6 +9,7 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test:tools": "tsx --test \"lib/tools/**/*.test.ts\"",
+    "penanda:jana": "tsx scripts/jana-penanda.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx scripts/migrate.ts",
     "db:seed": "tsx scripts/seed.ts",
@@ -65,6 +66,7 @@
     "eslint-config-next": "^15.5.18",
     "postcss": "^8.4.49",
     "tailwindcss": "^3.4.14",
+    "terser": "5.48.0",
     "tsx": "^4.19.2",
     "typescript": "^5.6.3"
   },

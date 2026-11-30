@@ -116,7 +116,7 @@ export const zh: Kamus = {
         `把名称改为 ${penanda}。在网址栏删除全部内容，粘贴已复制的代码，然后按返回（←）保存。`,
       ],
       androidGuna: (penanda) =>
-        `使用方法：在 AINS 标签页（Papan Pemuka）点击地址栏，输入 ${penanda}，然后选择带书签图标 ☆ 的建议项——不要选搜索建议。`,
+        `使用方法：在 AINS 标签页（Papan Pemuka）点击地址栏，输入 ${penanda}，然后选择带书签图标 ☆ 的建议项（不一定排在最上面）。不要从书签列表打开——Android 版 Chrome 不会从那里运行书签。`,
       ios: (penanda) => [
         "按上方的“复制书签代码”。",
         "在 Safari 中按“分享”按钮（带向上箭头的方框）→ 添加书签 / Add Bookmark → 存储。",
@@ -125,7 +125,8 @@ export const zh: Kamus = {
       iosGuna: (penanda) => `使用方法：在 AINS 标签页（Papan Pemuka）按书本图标（书签）→ ${penanda}。`,
       bantuan: "书签在手机上无法使用？",
       bantuanKod: "确认已粘贴完整代码：书签网址必须以 javascript: 开头，而且很长。",
-      bantuanAndroid: "Android：请选择带书签图标的建议项。如果直接按 Enter，Chrome 会进行 Google 搜索，而不是运行书签。",
+      bantuanAndroid:
+        "Android：请选择带书签图标的建议项——直接按 Enter 只会进行 Google 搜索。2026 年 11 月 30 日之前安装的 Verix 书签太长，不会出现在建议里：请删除后重新安装。",
       bantuanPopup:
         "没有打开 Verix 标签页？请允许 ains.moe.gov.my 的弹出窗口——Chrome：⋮ → 设置 → 网站设置 → 弹出式窗口和重定向；iPhone：设置 → Safari → 关闭“阻止弹出式窗口”。",
       bantuanSekolah:

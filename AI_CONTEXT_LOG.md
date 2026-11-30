@@ -1,5 +1,30 @@
 # AI Context Log — NEXa Manjung
 
+## 2026-11-30 — Verix: penanda ringkas untuk Chrome Android (v12)
+
+- Laporan pengguna (Android + Chrome): menekan penanda Verix tiada respons. Punca 1: penanda dibuka
+  dari senarai Penanda — Chrome Android tidak menjalankan `javascript:` dari situ (hanya dari cadangan
+  bar alamat). Punca 2: menaip "Verix" dalam bar alamat tidak memunculkan penanda itu, sedangkan
+  penanda ujian pendek (`javascript:alert(1)`, nama "Ujian") muncul — penanda v11 = 42 847 aksara,
+  melebihi had URL bar alamat Chromium 32 KB (`kMaxURLDisplayChars`).
+- Penyelesaian: versi ringkas dijana `npm run penanda:jana` → `public/tools/semak-ains/penanda.min.json`
+  (`{ versi, ms, zh, ta }`): blok TEKS bahasa lain dibuang (penanda komen `/*<xx>*/…/*</xx>*/` dalam
+  `penanda.js`), terser `compress: false, mangle: true`, tiada komen. Panjang pautan: ms 15 650,
+  zh 16 150, ta 18 133 (dahulu 42 847). `ButangPenanda` kini memuat `penanda.min.json` (pembina
+  `lib/tools/semak-ains/penanda-pautan.ts`); penjana `lib/tools/semak-ains/penanda-jana.ts` (Node,
+  terser 5.48.0 kini `devDependency` tepat — fail kunci hanya ditambah satu baris). Ujian
+  `penanda-jana.test.ts`: fail dikomit selari dengan penanda.js, JS sah, satu bahasa sahaja, < 24 000.
+  `penanda.min.json` dikecualikan daripada pra-cache PWA. `VERSI_PENANDA` 12 (MIN kekal 5).
+- Panduan Android (3 bahasa): jangan buka dari senarai Penanda; cadangan berikon penanda mungkin bukan
+  yang teratas (susunan ditentukan Chrome — tidak boleh "disematkan"); penanda dipasang sebelum
+  30 Nov 2026 terlalu panjang → padam dan pasang semula.
+- Disahkan (simulasi Playwright, AINS palsu data sintetik, `next dev` tanpa `DATABASE_URL`): kod
+  ringkas pada Pixel 7, iPhone 13 dan Desktop Chrome — baca, lulus pukal (ID 101/103, "2 berjaya,
+  0 gagal"), dan pemulihan (`utama.toString()` dimampatkan): tab AINS dimuat semula → penjaga
+  disuntik semula; tetingkap Verix dimuat semula → ditulis semula. Varian zh/ta: sambung + baca OK.
+  `test:tools` 75/75, typecheck & build lulus. **Belum:** pengguna memasang semula penanda ringkas
+  pada Android dan mengesahkan ia muncul dalam cadangan bar alamat.
+
 ## 2026-11-29 — Verix: sokongan telefon/tablet (penanda v11)
 
 - Permintaan pengguna: "Verix boleh guna di telefon?" Semakan: UI Verix sudah responsif (390px tanpa
