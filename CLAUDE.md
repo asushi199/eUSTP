@@ -229,6 +229,10 @@ Vercel), bukan Storage. Okt–Nov 2026 pernah capai ~550 MB–1 GB/hari (diagnos
 - Tag dalam `lib/cache-tags.ts` (`home`, `home-perkhidmatan`, `ains`, `direktori`,
   `resources-cards`, `media-cards`). Data import/admin: `LONG_REVALIDATE_S` (24 jam);
   Perkhidmatan halaman utama (tempahan/Khidmat Bantu/pinjaman) kekal 15 minit.
+- **API kongsi sekolah** `GET /api/kongsi/sekolah/[kod]` (kunci `KONGSI_SEKOLAH_KUNCI`) dibaca oleh
+  portal SJK (C) Uk Ing (F:\UkIngDashboard, `app/src/lib/eustp-shared.ts`) untuk DELIMa/DCS/ESN; cache
+  tag `home`. Jangan ubah/buang medan `KongsiSekolah` tanpa menaikkan `KONGSI_VERSI` dan mengemas kini
+  portal itu (penambahan medan selamat). AINS sengaja tidak dikongsi.
 - **Setiap laluan tulis** ke data yang dicache MESTI `revalidateTag(...)`: server action,
   `lib/*/publish.ts` (NexaBot), dan skrip import (`await revalidateSite([...])` dari
   `scripts/revalidate-site.ts` → POST `/api/revalidate`, `CRON_SECRET`). Ciri/skrip baharu

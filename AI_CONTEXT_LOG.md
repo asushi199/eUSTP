@@ -1,5 +1,32 @@
 # AI Context Log — NEXa Manjung
 
+## 2026-11-30 (malam) — API kongsi: data analisis satu sekolah untuk portal SJK (C) Uk Ing
+
+- Permintaan pengguna: portal sekolah Uk Ing (projek F:\UkIngDashboard, kod ABC1053) mahu DELIMa, DCS
+  dan ESN terus daripada NEXa — "bila NEXa dikemas kini, portal sekolah dapat yang terkini" — dan
+  tidak lagi diisi tangan. **AINS tidak dikongsi** (pengguna: cara kutipan data belum stabil).
+- `GET /api/kongsi/sekolah/[kod]` (`app/api/kongsi/sekolah/[kod]/route.ts`): `Authorization: Bearer
+  <KONGSI_SEKOLAH_KUNCI>` (kunci BARU, berasingan daripada `CRON_SECRET` supaya sistem luar tidak
+  boleh membatalkan cache; dibanding `timingSafeEqual` atas SHA-256). 401 kunci salah/tiada, 400 kod
+  tidak sah (3 huruf + 4 digit; huruf kecil diterima), 404 tiada data, 503 DB gagal.
+- Jawapan `KongsiSekolah` v1 (`lib/analisis/kongsi-sekolah.ts`, tulen + 7 ujian
+  `tests/analisis/kongsi-sekolah.test.ts`): DELIMa (snapshot terbaharu yang ada baris sekolah itu:
+  guru/murid aktif, % murid sekolah + % murid PPD, tarikh = hujung `tempoh`; trend bulanan tahun yang
+  sama), DCS (murid/kelas T6, skor T6, PKG + % T6 PKG, kedudukan skor T6 dalam daerah — skor sama =
+  kedudukan sama, tarikh akhir `DCS_TARIKH_AKHIR`), ESN (status, murid/kelas, % murid selesai semua
+  sekolah sejenis dalam daerah, `ESN_TARIKH_AKHIR`). Angka sahaja, tiada nama. Disemak dengan snapshot
+  16 Okt: sama seperti angka permulaan portal sekolah (DCS 20/20, 3/3, 4.03, PKG 83, kedudukan 3;
+  ESN 2/166, 0/6, daerah 14%).
+- Egress: `getKongsiSekolah` = `unstable_cache` tag `home` + 24 jam (semua import DELIMa/DCS/ESN
+  membatalkan `home`); DELIMa ≤ 24 baris kecil, DCS/ESN satu baris jsonb terbaharu sahaja. Portal
+  sekolah pula menyimpan jawapan 10 minit, jadi DB NEXa disentuh hanya selepas import.
+- Disahkan setempat (Postgres sementara embedded-postgres + `next dev` worktree, kunci ujian): 401/401/
+  400/404/200, snapshot DCS/ESN terbaharu (30 Nov) dipilih, trend tidak termasuk 2025; portal sekolah
+  (dev) papar angka itu. Nota: PGlite socket TIDAK sesuai untuk NEXa — postgres.js menghantar query
+  serentak dan PGlite mencampurkannya ("bind message supplies 2 parameters").
+- **Untuk dihidupkan:** tetapkan `KONGSI_SEKOLAH_KUNCI` di Vercel (Production) projek ini dan nilai
+  yang SAMA sebagai `EUSTP_KUNCI` di projek portal sekolah, kemudian deploy kedua-duanya.
+
 ## 2026-11-30 — Kemas kini data: DCS (semua 5 PKG 100%)
 
 - `scripts/data/dcs-2026-11-30.json` diimport — murid **2,459/2,459 = 100%**, sekolah siap **101/101**
