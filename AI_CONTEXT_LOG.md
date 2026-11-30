@@ -51,6 +51,10 @@
   dalam HTML) dicache di pelayan ESN dan ketinggalan beberapa minit ketika sekolah aktif memadam
   murid, jadi Σ senarai sekolah ≠ Dashboard. Dashboard dengan penapis `?state_id=7&location_id=50
   &school_id=<id>` adalah segar — ringkasan dibina daripada 102 Dashboard per sekolah (Σ = senarai).
+- Dibaca kali ketiga (12:57) atas permintaan guru, snapshot 30 Nov ditimpa lagi: murid 7,210/8,346 =
+  **86.4%**; sekolah rendah 60/17/4, menengah 15/3/3. Sepuluh bertukar status (8 → Selesai: SK
+  Panchor, SK Gugusan Lekir, SK Methodist, SJKC Hwa Lian (2), SJKC Ayer Tawar, SJKT Pengkalan Baru,
+  SMK Ahmad Boestamam, SMK Ayer Tawar; SK Kampung Baharu & SJKT Ayer Tawar Belum → Proses).
 
 ## 2026-11-30 — Verix: penanda ringkas untuk Chrome Android (v12)
 
