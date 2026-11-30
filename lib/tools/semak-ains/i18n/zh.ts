@@ -105,7 +105,8 @@ export const zh: Kamus = {
     sekat3: "照常登录 AINS，然后点击书签。",
     notaBahasa: "书签会以上方选择的语言打开。之后可随时在工具内切换语言。",
     telefon: {
-      kodPanjang: "代码很长——这个按钮会复制全部内容。",
+      kodPanjang: "手机专用的短书签——它会从 NEXa 加载 Verix 并核对安全校验码。",
+      pemuatGagal: "无法加载 Verix。请确认你在 AINS 页面并已连接网络；如果仍然失败，请删除并重新安装 Verix 书签。",
       salinGagal: "自动复制失败。请长按下面的方框 → 全选 → 复制。",
       pelayarLain: (pelayar) =>
         `请使用 ${pelayar} 运行这个书签。其他浏览器或应用内浏览器（例如从 WhatsApp/Facebook 打开的链接）可能无法运行书签。`,
@@ -124,9 +125,9 @@ export const zh: Kamus = {
       ],
       iosGuna: (penanda) => `使用方法：在 AINS 标签页（Papan Pemuka）按书本图标（书签）→ ${penanda}。`,
       bantuan: "书签在手机上无法使用？",
-      bantuanKod: "确认已粘贴完整代码：书签网址必须以 javascript: 开头，而且很长。",
+      bantuanKod: "确认已粘贴完整代码：书签网址必须以 javascript:(function 开头。",
       bantuanAndroid:
-        "Android：请选择带书签图标的建议项——直接按 Enter 只会进行 Google 搜索。2026 年 11 月 30 日之前安装的 Verix 书签太长，不会出现在建议里：请删除后重新安装。",
+        "Android：请选择带书签图标的建议项——直接按 Enter 只会进行 Google 搜索。2026 年 12 月 1 日之前安装的手机版 Verix 书签在 Android Chrome 上无法运行：请删除后重新安装。",
       bantuanPopup:
         "没有打开 Verix 标签页？请允许 ains.moe.gov.my 的弹出窗口——Chrome：⋮ → 设置 → 网站设置 → 弹出式窗口和重定向；iPhone：设置 → Safari → 关闭“阻止弹出式窗口”。",
       bantuanSekolah:

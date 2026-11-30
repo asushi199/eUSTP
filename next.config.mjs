@@ -27,6 +27,11 @@ const nextConfig = {
         source: "/tools/semak-ains/tetingkap",
         headers: [{ key: "Content-Security-Policy", value: "frame-ancestors 'self' https://ains.moe.gov.my" }],
       },
+      {
+        /* Pemuat penanda telefon Verix (iframe tersorok dalam tab AINS): hanya AINS boleh membingkainya. */
+        source: "/tools/semak-ains/muat.html",
+        headers: [{ key: "Content-Security-Policy", value: "frame-ancestors https://ains.moe.gov.my" }],
+      },
     ];
   },
   async redirects() {
@@ -51,7 +56,7 @@ const withPWA = withPWAInit({
   skipWaiting: true,
   disable: process.env.NODE_ENV === "development",
   // Slaid utama MJKD (~50 MB, termasuk video) hanya untuk mod pembentangan — jangan precache.
-  publicExcludes: ["!noprecache/**/*", "!mjkd/slaid-utama/**/*", "!tools/semak-ains/penanda.js", "!tools/semak-ains/penanda.min.json"],
+  publicExcludes: ["!noprecache/**/*", "!mjkd/slaid-utama/**/*", "!tools/semak-ains/penanda.js", "!tools/semak-ains/penanda.min.json", "!tools/semak-ains/muat.html"],
   workboxOptions: {
     disableDevLogs: true,
     runtimeCaching: [

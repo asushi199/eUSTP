@@ -2,18 +2,20 @@
 
 import { useEffect, useRef, useState } from "react";
 import { NAMA_PENANDA } from "@/lib/tools/semak-ains/nama";
-import { binaPautanPenanda } from "@/lib/tools/semak-ains/penanda-pautan";
+import { binaPautanPenanda, binaPemuat } from "@/lib/tools/semak-ains/penanda-pautan";
 import { useBahasa } from "./Bahasa";
 import { telefon, usePeranti } from "./peranti";
 import { Ikon } from "./Ui";
 
-type PenandaMin = { versi: number; ms: string; zh: string; ta: string };
+type PenandaMin = { versi: number; ms: string; zh: string; ta: string; cap: { ms: string; zh: string; ta: string } };
 
 /**
- * Butang penanda boleh seret (pautan javascript: dijana daripada versi RINGKAS
+ * Komputer: butang penanda boleh seret (pautan javascript: kendiri dijana daripada versi RINGKAS
  * public/tools/semak-ains/penanda.min.json — `npm run penanda:jana` — dengan asal NEXa semasa)
- * + cara tambah manual. Versi ringkas wajib: Chrome Android tidak mencadangkan penanda > 32 KB. Telefon/tablet tiada bar penanda untuk diseret:
- * paparan khas (salin kod + langkah Chrome Android / Safari iOS) — lihat `PasangTelefon`.
+ * + cara tambah manual.
+ * Telefon/tablet: tiada bar penanda untuk diseret, dan Chrome Android tidak menjalankan penanda
+ * sepanjang 15 000+ aksara → butang "Salin" menyalin PENANDA PEMUAT pendek (`binaPemuat`: memuat kod
+ * yang sama daripada NEXa dan menyemak cap SHA-256-nya) + langkah Chrome Android / Safari iOS.
  */
 export default function ButangPenanda() {
   const { bahasa, k } = useBahasa();
@@ -40,7 +42,7 @@ export default function ButangPenanda() {
       })
       .then((min) => {
         if (batal) return;
-        if (!min || typeof min.ms !== "string" || typeof min.zh !== "string" || typeof min.ta !== "string") {
+        if (!min || typeof min.ms !== "string" || typeof min.zh !== "string" || typeof min.ta !== "string" || !min.cap) {
           throw new Error("format");
         }
         setModTab(new URLSearchParams(window.location.search).get("mod") === "tab");
@@ -56,18 +58,21 @@ export default function ButangPenanda() {
 
   /* Penanda membawa bahasa semasa (mesej amarannya + `?bahasa=` pada alat), jadi ia dijana semula
    * setiap kali bahasa ditukar pada halaman ini. */
+  const diTelefon = telefon(peranti);
   useEffect(() => {
     if (!sumber) return;
-    const url = binaPautanPenanda(sumber[bahasa], {
-      nexa: window.location.origin,
-      mod: modTab ? "tab" : "tetingkap",
-      bahasa,
-    });
+    const url = diTelefon
+      ? binaPemuat({ nexa: window.location.origin, bahasa, cap: sumber.cap[bahasa], mesej: t.telefon.pemuatGagal })
+      : binaPautanPenanda(sumber[bahasa], {
+          nexa: window.location.origin,
+          mod: modTab ? "tab" : "tetingkap",
+          bahasa,
+        });
     pautan.current?.setAttribute("href", url);
     setKod(url);
     setDisalin(false);
     setSalinGagal(false);
-  }, [sumber, modTab, bahasa]);
+  }, [sumber, modTab, bahasa, diTelefon, t.telefon.pemuatGagal]);
 
   const versi = sumber ? String(sumber.versi) : "";
 
@@ -83,7 +88,7 @@ export default function ButangPenanda() {
     }
   };
 
-  if (peranti && telefon(peranti)) {
+  if (peranti && diTelefon) {
     const tt = t.telefon;
     const android = peranti.jenis === "android";
     return (

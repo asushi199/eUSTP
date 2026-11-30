@@ -1,5 +1,32 @@
 # AI Context Log — NEXa Manjung
 
+## 2026-11-30 (petang) — Verix: penanda PEMUAT untuk telefon
+
+- Selepas v12 ringkas (15 650 aksara) di produksi: penanda Verix **muncul** dalam cadangan bar alamat
+  Chrome Android tetapi **tiada respons** apabila diketuk — termasuk pada halaman bukan AINS (sepatutnya
+  amaran "bukan AINS"). Penanda ujian `javascript:alert(1)` berjalan, juga di AINS (CSP AINS tidak
+  menyekat). Chrome dilog masuk dengan Gmail peribadi (bukan moe-dl). Kod yang sama melalui navigasi
+  `javascript:` dalam Chromium (Playwright) berjalan betul → Chrome Android tidak menjalankan penanda
+  sepanjang itu (had pelaksanaan atau URL terpotong semasa disimpan; tiada dokumentasi rasmi ditemui).
+- Penyelesaian (telefon sahaja; komputer kekal penanda kendiri boleh seret): `binaPemuat`
+  (`lib/tools/semak-ains/penanda-pautan.ts`) → pautan ms 1 391 / zh 1 566 / ta 2 310 aksara. Aliran:
+  semak hos AINS → iframe tersorok `public/tools/semak-ains/muat.html` (`frame-ancestors
+  https://ains.moe.gov.my` dalam next.config, `referrerPolicy no-referrer`, dikecualikan pra-cache PWA)
+  → halaman itu postMessage kod ringkas dari `penanda.min.json` → pemuat menyemak SHA-256 dengan `cap`
+  yang dibenamkan semasa dipasang → `(0,eval)` dalam tab AINS. Gagal/cap lain/20 s tiada jawapan →
+  `pemuatGagal` (3 bahasa). Keselamatan setara penanda kendiri: hanya kod yang sama seperti semasa
+  dipasang boleh berjalan. Kesan: setiap perubahan `penanda.js` → pengguna telefon perlu pasang semula.
+- `penanda.min.json` kini ada `cap` (SHA-256 setiap bahasa; kod ringkas tidak berubah). Ujian:
+  cap = SHA-256 kod, pemuat < 3 000 aksara & JS sah (76/76). Teks telefon dikemas kini (kodPanjang,
+  bantuanKod, bantuanAndroid).
+- Disahkan (simulasi Playwright Pixel 7, AINS palsu https tempatan, `next dev` tanpa `DATABASE_URL`,
+  pemuat dijalankan melalui navigasi `javascript:`): cap salah → mesej, tiada tetingkap; cap betul →
+  Verix dibuka, baca, lulus pukal (ID 101/103, 2 berjaya), pemulihan selepas muat semula; zh/ta baca
+  OK; halaman bukan AINS → mesej serta-merta. Halaman pasang: telefon menyalin pemuat (1 391),
+  komputer masih penanda kendiri (15 650). Build & typecheck lulus. **Belum:** pengguna menguji
+  pemuat pada Android sebenar (perkara terbuka: `window.open` selepas muat tak segerak — jika
+  disekat, penanda memaparkan mesej "benarkan pop-up").
+
 ## 2026-11-30 — Verix: penanda ringkas untuk Chrome Android (v12)
 
 - Laporan pengguna (Android + Chrome): menekan penanda Verix tiada respons. Punca 1: penanda dibuka

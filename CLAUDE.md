@@ -168,7 +168,14 @@ GPICT/DELIMa/GPM, Tempahan PKG, Portal Sumber/Analisis/Maklumat Asas). Sumber as
   **Telefon/tablet (penanda v11, 2026-11-29; v12 ringkas 2026-11-30):** Chrome Android (taip nama penanda
   dalam bar alamat → cadangan berikon penanda; dari senarai Penanda TIDAK berjalan) / Safari iPhone-iPad
   (menu Penanda). Chrome Android tidak mencadangkan penanda > 32 KB (`kMaxURLDisplayChars`) — penanda
-  penuh 42 KB tidak muncul (disahkan pengguna); versi ringkas ≈ 16–18 KB, had ujian 24 000 aksara. `kesanPeranti`
+  penuh 42 KB tidak muncul (disahkan pengguna); versi ringkas ≈ 16–18 KB, had ujian 24 000 aksara.
+  **Tetapi Chrome Android juga TIDAK menjalankan penanda 15 000+ aksara** (muncul, diketuk, tiada
+  respons — `javascript:alert(1)` berjalan; disahkan 2026-11-30) → telefon memasang **penanda pemuat**
+  (`binaPemuat` dalam `penanda-pautan.ts`, ~1.4–2.3 ribu aksara): iframe tersorok
+  `/tools/semak-ains/muat.html` (`frame-ancestors` AINS sahaja) → postMessage kod ringkas → semak
+  SHA-256 = `cap` dalam `penanda.min.json` (dibenamkan semasa dipasang) → `eval` dalam tab AINS.
+  Komputer kekal penanda kendiri (seret). Ubah `penanda.js` = cap berubah = pemuat telefon lama
+  memaparkan "pasang semula" (dijangka). `kesanPeranti`
   (`lib/tools/semak-ains/peranti.ts`) memilih panduan; telefon dapat butang "Salin kod" + langkah
   platform (tiada seret). Pembalut tetingkap dalam `penanda.js` MESTI ada `<meta name="viewport">`
   (tanpanya iframe dipapar 980px dikecilkan) dan `allow="screen-wake-lock"` (`useKunciSkrin` kekalkan

@@ -11,11 +11,17 @@
  * Output: public/tools/semak-ains/penanda.min.json — dijana oleh `npm run penanda:jana`, dikomit,
  * dan ujian penanda-jana.test.ts menolak jika ia tidak selari dengan penanda.js.
  */
+import { createHash } from "node:crypto";
 import { minify } from "terser";
 
 export const BAHASA_PENANDA = ["ms", "zh", "ta"] as const;
 export type BahasaPenanda = (typeof BAHASA_PENANDA)[number];
-export type PenandaMin = { versi: number } & Record<BahasaPenanda, string>;
+/** `cap` = SHA-256 (hex) kod setiap bahasa — dibenamkan dalam penanda pemuat telefon (penanda-pautan.ts). */
+export type PenandaMin = { versi: number; cap: Record<BahasaPenanda, string> } & Record<BahasaPenanda, string>;
+
+export function capKod(kod: string): string {
+  return createHash("sha256").update(kod, "utf8").digest("hex");
+}
 
 /** Buang blok TEKS bagi bahasa selain `bahasa` (penanda komen /*<xx>*\/ … /*</xx>*\/). */
 export function pilihBahasaPenanda(sumber: string, bahasa: BahasaPenanda): string {
@@ -29,7 +35,7 @@ export function versiPenanda(sumber: string): number {
 }
 
 export async function janaPenandaMin(sumber: string): Promise<PenandaMin> {
-  const hasil = { versi: versiPenanda(sumber) } as PenandaMin;
+  const hasil = { versi: versiPenanda(sumber), cap: {} } as PenandaMin;
   for (const bahasa of BAHASA_PENANDA) {
     const r = await minify(pilihBahasaPenanda(sumber, bahasa), {
       compress: false,
@@ -38,6 +44,7 @@ export async function janaPenandaMin(sumber: string): Promise<PenandaMin> {
     });
     if (!r.code) throw new Error(`terser gagal (${bahasa})`);
     hasil[bahasa] = r.code;
+    hasil.cap[bahasa] = capKod(r.code);
   }
   return hasil;
 }

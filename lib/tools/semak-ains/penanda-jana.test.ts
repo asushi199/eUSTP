@@ -3,8 +3,9 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { Script } from "node:vm";
-import { BAHASA_PENANDA, janaPenandaMin, pilihBahasaPenanda, versiPenanda, type PenandaMin } from "./penanda-jana";
-import { binaPautanPenanda } from "./penanda-pautan";
+import { KAMUS } from "./i18n";
+import { BAHASA_PENANDA, capKod, janaPenandaMin, pilihBahasaPenanda, versiPenanda, type PenandaMin } from "./penanda-jana";
+import { binaPautanPenanda, binaPemuat } from "./penanda-pautan";
 
 const DIR = join(process.cwd(), "public", "tools", "semak-ains");
 const sumber = readFileSync(join(DIR, "penanda.js"), "utf8");
@@ -42,4 +43,21 @@ test("pilihBahasaPenanda membuang blok bahasa lain sahaja; penanda.js asal kekal
   const ta = pilihBahasaPenanda(sumber, "ta");
   assert.doesNotThrow(() => new Script(ta));
   assert.ok(ta.includes("/*<ta>*/") && !ta.includes("/*<ms>*/"));
+});
+
+/** Penanda telefon: Chrome Android menjalankan penanda pendek (alert(1)) tetapi tidak 15 000+ aksara. */
+const HAD_PEMUAT = 3_000;
+
+test("pemuat telefon: pendek, JS sah, membenamkan cap kod bahasanya", () => {
+  for (const b of BAHASA_PENANDA) {
+    assert.equal(dikomit.cap[b], capKod(dikomit[b]), `${b}: cap tidak sepadan dengan kod`);
+    const url = binaPemuat({ nexa: NEXA, bahasa: b, cap: dikomit.cap[b], mesej: KAMUS[b].penanda.telefon.pemuatGagal });
+    assert.ok(url.length < HAD_PEMUAT, `${b}: pemuat ${url.length} aksara ≥ ${HAD_PEMUAT}`);
+    const js = decodeURIComponent(url.slice("javascript:".length));
+    assert.doesNotThrow(() => new Script(js), `${b}: pemuat bukan JS sah`);
+    assert.ok(js.includes(dikomit.cap[b]) && js.includes("/tools/semak-ains/muat.html"));
+  }
+  // Petikan dalam mesej tidak memecahkan rentetan JS.
+  const js = decodeURIComponent(binaPemuat({ nexa: NEXA, bahasa: "ms", cap: "x", mesej: "a'b\\c" }).slice(11));
+  assert.doesNotThrow(() => new Script(js));
 });

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<title>Verix</title>
+<!--
+  Pemuat penanda TELEFON Verix. Penanda telefon (pendek, ~1 000 aksara — Chrome Android tidak
+  menjalankan penanda 15 000+ aksara) membenamkan halaman ini sebagai iframe tersorok dalam tab
+  AINS. Halaman ini menghantar kod penanda ringkas (penanda.min.json) kepada AINS melalui
+  postMessage; penanda menyemak cap SHA-256 kod itu (dibenamkan semasa dipasang) sebelum
+  menjalankannya. Tiada data AINS dihantar ke NEXa. Hanya AINS boleh membingkai halaman ini
+  (frame-ancestors dalam next.config.mjs).
+-->
+</head>
+<body>
+<script>
+(function () {
+  var AINS = "https://ains.moe.gov.my";
+  if (window.parent === window) return;
+  var b = new URLSearchParams(location.search).get("b");
+  function hantar(d) {
+    d.sumber = "verix-muat";
+    window.parent.postMessage(d, AINS);
+  }
+  fetch("/tools/semak-ains/penanda.min.json", { cache: "no-store" })
+    .then(function (r) {
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.json();
+    })
+    .then(function (j) {
+      var kod = j && typeof j[b] === "string" ? j[b] : j && j.ms;
+      hantar({ versi: j.versi, kod: kod });
+    })
+    .catch(function (e) {
+      hantar({ ralat: String((e && e.message) || e) });
+    });
+})();
+</script>
+</body>
+</html>

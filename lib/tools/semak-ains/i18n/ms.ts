@@ -83,7 +83,9 @@ export const ms = {
     notaBahasa: "Penanda dibuka dalam bahasa yang dipilih di atas. Bahasa boleh ditukar bila-bila masa dalam alat.",
     /** Telefon/tablet: tiada bar penanda untuk diseret — salin kod, simpan sebagai penanda. */
     telefon: {
-      kodPanjang: "Kod ini panjang — butang ini menyalin keseluruhannya.",
+      kodPanjang: "Penanda pendek untuk telefon — ia memuatkan Verix dari NEXa dan menyemak cap keselamatannya.",
+      pemuatGagal:
+        "Verix tidak dapat dimuatkan. Pastikan anda di laman AINS dan ada sambungan internet; jika masih gagal, padam dan pasang semula penanda Verix.",
       salinGagal: "Salinan automatik gagal. Tekan lama kotak di bawah → Pilih semua → Salin.",
       pelayarLain: (pelayar: string) =>
         `Untuk penanda ini, gunakan ${pelayar}. Pelayar lain atau pelayar dalam aplikasi (cth. pautan yang dibuka dari WhatsApp/Facebook) mungkin tidak menjalankan penanda.`,
@@ -102,9 +104,9 @@ export const ms = {
       ],
       iosGuna: (penanda: string) => `Cara guna: dalam tab AINS (Papan Pemuka), tekan ikon buku (Penanda) → ${penanda}.`,
       bantuan: "Penanda tidak berfungsi pada telefon?",
-      bantuanKod: "Pastikan seluruh kod ditampal: URL penanda mesti bermula dengan javascript: dan sangat panjang.",
+      bantuanKod: "Pastikan seluruh kod ditampal: URL penanda mesti bermula dengan javascript:(function.",
       bantuanAndroid:
-        "Android: pilih cadangan yang berikon penanda — menekan Enter hanya membuat carian Google. Penanda Verix yang dipasang sebelum 30 Nov 2026 terlalu panjang dan tidak muncul dalam cadangan: padam dan pasang semula.",
+        "Android: pilih cadangan yang berikon penanda — menekan Enter hanya membuat carian Google. Penanda Verix telefon yang dipasang sebelum 1 Dis 2026 tidak berjalan pada Chrome Android: padam dan pasang semula.",
       bantuanPopup:
         "Tab Verix tidak dibuka? Benarkan pop-up untuk ains.moe.gov.my — Chrome: ⋮ → Tetapan → Tetapan tapak → Pop-up dan ubah hala; iPhone: Tetapan → Safari → matikan Sekat Pop-up.",
       bantuanSekolah:
