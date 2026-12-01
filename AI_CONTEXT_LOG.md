@@ -1,5 +1,14 @@
 # AI Context Log — NEXa Manjung
 
+## 2026-12-01 — Kemas kini data: ESN
+
+- `scripts/data/esn-2026-12-01.json` diimport — murid selesai 7,329/8,063 = **90.9%** (30 Nov malam
+  7,228/8,273 = 87.4%); sekolah rendah 66/14/1, menengah 15/6/0. SK Beruas, SK Sungai Ramai, SK Seri
+  Pangkor → Selesai; SJKT Kg Kayan, SMK Kg. Dato' Seri Kamaruddin, Maahad Islahiah Addiniah, KV Seri
+  Manjung Belum → Proses. Tinggal satu belum mula: SJKT Ladang Huntly (7 murid didaftar, 0 selesai).
+  Dibaca dengan Dashboard per sekolah (lihat catatan 30 Nov); Σ senarai = Σ Dashboard per sekolah.
+  Halaman utama langsung papar 90.9%.
+
 ## 2026-11-30 (malam) — API kongsi: data analisis satu sekolah untuk portal SJK (C) Uk Ing
 
 - Permintaan pengguna: portal sekolah Uk Ing (projek F:\UkIngDashboard, kod ABC1053) mahu DELIMa, DCS
