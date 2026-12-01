@@ -8,6 +8,9 @@
   Manjung Belum → Proses. Tinggal satu belum mula: SJKT Ladang Huntly (7 murid didaftar, 0 selesai).
   Dibaca dengan Dashboard per sekolah (lihat catatan 30 Nov); Σ senarai = Σ Dashboard per sekolah.
   Halaman utama langsung papar 90.9%.
+- Dibaca semula 17:37 (snapshot 1 Dis ditimpa): murid 7,410/7,950 = **93.2%**; sekolah rendah
+  69/12/0, menengah 15/6/0 — **tiada lagi sekolah belum mula**. SK Nakhoda Muhammad Taib, SK Muhammad
+  Saman, SJKT Kg Kayan → Selesai; SJKT Ladang Huntly Belum → Proses (5/7).
 
 ## 2026-11-30 (malam) — API kongsi: data analisis satu sekolah untuk portal SJK (C) Uk Ing
 
