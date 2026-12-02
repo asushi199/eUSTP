@@ -17,11 +17,10 @@ const LABEL: Record<string, string> = {
   PENTAKSIRAN: "Unit Pentaksiran dan Peperiksaan",
   PSIKOLOGI_KAUNSELING: "Unit Psikologi dan Kaunseling",
   USTP: "Unit Sumber dan Teknologi Pendidikan (USTP)",
-  PPD_PENTADBIRAN: "Pentadbiran PPD",
 };
 
-test("SEKTOR_PPD: 9 sektor/unit, sama dengan kumpulan pegawai_ppd", () => {
-  assert.equal(SEKTOR_PPD.length, 9);
+test("SEKTOR_PPD: 8 sektor/unit (kumpulan pegawai_ppd tanpa PPD_PENTADBIRAN)", () => {
+  assert.equal(SEKTOR_PPD.length, 8);
   assert.deepEqual([...SEKTOR_PPD].sort(), Object.values(LABEL).sort());
 });
 
@@ -63,7 +62,8 @@ test("sektorDariJawatan: sepadan dengan pengelasan pegawai_ppd (Dis 2026)", () =
     ["USTP", "PENOLONG PPD (SUMBER DAN TEKNOLOGI PENDIDIKAN)"],
   ];
   for (const [kod, jawatan] of pegawaiPpd) {
-    assert.equal(sektorDariJawatan(jawatan), LABEL[kod], jawatan);
+    // PPD_PENTADBIRAN tidak disenaraikan → PPD sendiri tiada sektor (null).
+    assert.equal(sektorDariJawatan(jawatan), LABEL[kod] ?? null, jawatan);
   }
 });
 

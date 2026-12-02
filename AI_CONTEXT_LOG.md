@@ -10,6 +10,9 @@
   Sekolah** (bukan Pembelajaran); Pentaksiran, Kaunselor, Sumber & Teknologi = unit masing-masing; PPD =
   Pentadbiran PPD; Juruteknik/Pemandu/Pembantu Operasi/PPTM = Pengurusan. Ujian membandingkan SEMUA 33
   gabungan jawatan→sektor aktif dalam `pegawai_ppd`.
+- (susulan) Pengguna minta **"Pentadbiran PPD" dibuang** → `SEKTOR_PPD` kini **8**; jawatan "PEGAWAI
+  PENDIDIKAN DAERAH" → tiada sektor (PPD masih boleh dipilih di bawah "Pegawai lain"). Borang yang sudah
+  menyimpan "Pentadbiran PPD" (jika ada) dipapar sebagai "(lama)" dan masih boleh disimpan.
 - **Domain pautan:** pautan urus yang dijana di produksi bermula `https://e-ustp-sigma.vercel.app` kerana
   pemboleh ubah Vercel **`APP_BASE_URL` (Production) masih domain lama** (disahkan: permintaan melalui
   nexa-ustpmanjung pun menjana e-ustp-sigma). Bukan pepijat kod — semua modul (tempahan, Khidmat Bantu,

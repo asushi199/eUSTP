@@ -5,9 +5,10 @@
  */
 
 /**
- * 9 sektor/unit PPD Manjung — sama dengan kumpulan `pegawai_ppd.sektor` (senarai pegawai PPD yang
- * diselenggara USTP): PEMBELAJARAN, PENGURUSAN_SEKOLAH, PEMBANGUNAN_MURID, PERANCANGAN, PENGURUSAN,
- * PENTAKSIRAN, PSIKOLOGI_KAUNSELING, USTP, PPD_PENTADBIRAN.
+ * 8 sektor/unit PPD Manjung — kumpulan `pegawai_ppd.sektor` (senarai pegawai PPD yang diselenggara
+ * USTP): PEMBELAJARAN, PENGURUSAN_SEKOLAH, PEMBANGUNAN_MURID, PERANCANGAN, PENGURUSAN, PENTAKSIRAN,
+ * PSIKOLOGI_KAUNSELING, USTP. PPD_PENTADBIRAN (PPD sendiri) sengaja tidak disenaraikan (pengguna,
+ * 2026-12-02) — PPD masih boleh dipilih sebagai pegawai di bawah "Pegawai lain".
  */
 export const SEKTOR_PPD = [
   "Sektor Pembelajaran",
@@ -18,7 +19,6 @@ export const SEKTOR_PPD = [
   "Unit Pentaksiran dan Peperiksaan",
   "Unit Psikologi dan Kaunseling",
   "Unit Sumber dan Teknologi Pendidikan (USTP)",
-  "Pentadbiran PPD",
 ] as const;
 export type SektorPpd = (typeof SEKTOR_PPD)[number];
 
@@ -38,7 +38,6 @@ function normal(s: string): string {
 export function sektorDariJawatan(jawatan: string): SektorPpd | null {
   const j = normal(jawatan);
   if (!j) return null;
-  if (j === "PEGAWAI PENDIDIKAN DAERAH") return "Pentadbiran PPD";
   if (/SUMBER DAN TEKNOLOGI/.test(j)) return "Unit Sumber dan Teknologi Pendidikan (USTP)";
   if (/PENTAKSIRAN|PEPERIKSAAN/.test(j)) return "Unit Pentaksiran dan Peperiksaan";
   if (/KAUNSEL|PSIKOLOGI/.test(j)) return "Unit Psikologi dan Kaunseling";
