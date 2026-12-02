@@ -12,6 +12,7 @@ export const metadata: Metadata = {
 
 const SECTION_TAG: Record<string, string> = {
   "/tools/semak-ains": "GPM · AINS · Semakan pukal",
+  "/tools/maklum-balas": "Sektor PPD · Sekolah · Maklum balas",
 };
 
 export default function ToolsHubPage() {

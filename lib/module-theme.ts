@@ -159,6 +159,16 @@ export const MODULES = [
     iconKey: "semakAins" as const,
   },
   {
+    href: "/tools/maklum-balas",
+    internalHref: "/tools/maklum-balas",
+    external: false,
+    title: "Maklum Balas Sekolah",
+    description:
+      "Sektor/unit PPD mengumpul maklum balas pelaksanaan daripada sekolah — perkara dimuat naik sendiri, pautan dikongsi kepada sekolah.",
+    accent: "#0E7490",
+    iconKey: "maklumBalas" as const,
+  },
+  {
     href: "/tempahan/bilik",
     internalHref: "/tempahan/bilik",
     external: false,
@@ -245,7 +255,7 @@ export const TEMPAHAN_SECTIONS = MODULES.filter((m) =>
 
 /** Alat di bawah hub /tools — dipapar dalam halaman CoE Tools dan kad Tools halaman utama. Alat baharu: tambah modul dalam MODULES + href di sini. */
 export const TOOLS_SECTIONS = MODULES.filter((m) =>
-  ["/tools/semak-ains"].includes(m.internalHref),
+  ["/tools/semak-ains", "/tools/maklum-balas"].includes(m.internalHref),
 );
 
 export function getModuleThemeForPath(path: string): ModuleTheme {

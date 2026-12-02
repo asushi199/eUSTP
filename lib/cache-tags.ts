@@ -17,6 +17,8 @@ export const CACHE_TAGS = {
   direktori: "direktori",
   resources: "resources-cards",
   media: "media-cards",
+  /** Alat Maklum Balas Sekolah: definisi borang + senarai sekolah sudah hantar (tag per borang juga). */
+  maklumBalas: "maklum-balas",
 } as const;
 
 export type CacheTag = (typeof CACHE_TAGS)[keyof typeof CACHE_TAGS];

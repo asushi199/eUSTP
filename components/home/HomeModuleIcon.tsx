@@ -195,5 +195,12 @@ export function HomeModuleIcon({ iconKey }: { iconKey: IconKey }) {
           <path d="m9 13 2 2 4-4" />
         </svg>
       );
+    case "maklumBalas":
+      return (
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" className={iconClass}>
+          <path d="M4 5h16v11H9l-5 4z" />
+          <path d="m9 10.5 2 2 4-4" />
+        </svg>
+      );
   }
 }

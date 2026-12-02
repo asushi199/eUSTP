@@ -1872,3 +1872,139 @@ export const semakAinsLog = pgTable(
     kodMasaIdx: index("semak_ains_log_kod_masa_idx").on(t.kodSekolah, t.diciptaPada),
   }),
 );
+
+/* ============================== CoE Tools: Maklum Balas Sekolah ============================== */
+
+/**
+ * Satu borang maklum balas sekolah milik satu sektor/unit (alat CoE Tools, dipecah daripada MJKD).
+ * USTP mencipta baris ini dan memberi **pautan urus** sekali guna kepada sektor — hanya hash
+ * SHA-256 token disimpan (`tokenUrusHash`); jana semula = pautan lama mati. Had (`hadItem`,
+ * `tarikhTutupMaks`, `bolehGambar`) ditetapkan USTP; selebihnya diisi sektor melalui pautan urus.
+ * Borang terbuka kepada sekolah = `dibuka` && !`digantung` && hari ini ≤ `tarikhTutup` ≤ `tarikhTutupMaks`.
+ * `kodAwam` = kod pendek dalam pautan sekolah (/tools/maklum-balas/isi/{kodAwam}).
+ */
+export const mbBorang = pgTable(
+  "mb_borang",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    kodAwam: text("kod_awam").notNull(),
+    tokenUrusHash: text("token_urus_hash").notNull(),
+    /* --- ditetapkan USTP --- */
+    sektor: text("sektor").notNull(),
+    pegawai: text("pegawai").notNull(),
+    tujuan: text("tujuan").notNull().default(""),
+    hadItem: integer("had_item").notNull().default(30),
+    tarikhTutupMaks: date("tarikh_tutup_maks").notNull(),
+    bolehGambar: boolean("boleh_gambar").notNull().default(true),
+    digantung: boolean("digantung").notNull().default(false),
+    /** E-mel staf USTP yang mencipta. */
+    dibuatOleh: text("dibuat_oleh").notNull().default(""),
+    /* --- diisi sektor --- */
+    tajuk: text("tajuk").notNull().default(""),
+    penerangan: text("penerangan").notNull().default(""),
+    pautanRujukan: text("pautan_rujukan").notNull().default(""),
+    dibuka: boolean("dibuka").notNull().default(false),
+    tarikhTutup: date("tarikh_tutup"),
+    /** Aksara minimum catatan (0 = catatan pilihan). */
+    catatanMin: integer("catatan_min").notNull().default(30),
+    /** Papar panduan & contoh 5W1H pada catatan. */
+    gaya5w1h: boolean("gaya_5w1h").notNull().default(true),
+    /** TIADA | PILIHAN | WAJIB (wajib hanya bagi status Selesai / Dalam Pelaksanaan). */
+    modBukti: text("mod_bukti").notNull().default("PILIHAN"),
+    pertamaDibuka: timestamp("pertama_dibuka", { withTimezone: true }),
+    /** Masa terakhir pautan urus digunakan untuk mengubah borang (audit USTP). */
+    urusTerakhir: timestamp("urus_terakhir", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => ({
+    kodAwamUq: uniqueIndex("mb_borang_kod_awam_uq").on(t.kodAwam),
+    tokenUrusUq: uniqueIndex("mb_borang_token_urus_uq").on(t.tokenUrusHash),
+  }),
+);
+
+/** Perkara dalam borang. `sasaran`: SEMUA | SR | SM | SJK; `sekolahKhusus` tidak kosong = override. */
+export const mbItem = pgTable(
+  "mb_item",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    borangId: uuid("borang_id")
+      .notNull()
+      .references(() => mbBorang.id, { onDelete: "cascade" }),
+    bil: text("bil").notNull(),
+    perkara: text("perkara").notNull(),
+    tindakan: text("tindakan").notNull().default(""),
+    panduan: text("panduan").notNull().default(""),
+    sasaran: text("sasaran").notNull().default("SEMUA"),
+    sekolahKhusus: text("sekolah_khusus").array().notNull().default([]),
+    sort: integer("sort").notNull().default(0),
+    aktif: boolean("aktif").notNull().default(true),
+  },
+  (t) => ({
+    borangSortIdx: index("mb_item_borang_sort_idx").on(t.borangId, t.sort),
+  }),
+);
+
+/** Satu jawapan setiap sekolah setiap borang. `receiptToken` = nombor tiket kemaskini. */
+export const mbJawapan = pgTable(
+  "mb_jawapan",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    borangId: uuid("borang_id")
+      .notNull()
+      .references(() => mbBorang.id, { onDelete: "cascade" }),
+    schoolCode: text("school_code")
+      .notNull()
+      .references(() => schools.code, { onDelete: "restrict" }),
+    namaPengisi: text("nama_pengisi").notNull(),
+    jawatanPengisi: text("jawatan_pengisi").notNull(),
+    receiptToken: text("receipt_token").notNull(),
+    tarikhHantar: timestamp("tarikh_hantar", { withTimezone: true }).defaultNow().notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => ({
+    borangSekolahUq: uniqueIndex("mb_jawapan_borang_sekolah_uq").on(t.borangId, t.schoolCode),
+  }),
+);
+
+/** Jawapan satu sekolah bagi satu perkara. `status`: SELESAI | DALAM_PELAKSANAAN | BELUM | TIDAK_BERKAITAN. */
+export const mbJawapanItem = pgTable(
+  "mb_jawapan_item",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    jawapanId: uuid("jawapan_id")
+      .notNull()
+      .references(() => mbJawapan.id, { onDelete: "cascade" }),
+    itemId: uuid("item_id")
+      .notNull()
+      .references(() => mbItem.id, { onDelete: "cascade" }),
+    status: text("status").notNull(),
+    catatan: text("catatan").notNull().default(""),
+    pautanBukti: text("pautan_bukti").notNull().default(""),
+    /** Gambar bukti (maks 3) di Google Drive: "drive/{fileId}". */
+    fotoBukti: text("foto_bukti").array().notNull().default([]),
+  },
+  (t) => ({
+    jawapanItemUq: uniqueIndex("mb_jawapan_item_jawapan_item_uq").on(t.jawapanId, t.itemId),
+    itemIdx: index("mb_jawapan_item_item_idx").on(t.itemId),
+  }),
+);
+
+/** Draf belum dihantar — satu per sekolah setiap borang, dikongsi merentas peranti; dipadam selepas dihantar. */
+export const mbDraf = pgTable(
+  "mb_draf",
+  {
+    borangId: uuid("borang_id")
+      .notNull()
+      .references(() => mbBorang.id, { onDelete: "cascade" }),
+    schoolCode: text("school_code")
+      .notNull()
+      .references(() => schools.code, { onDelete: "cascade" }),
+    data: jsonb("data").notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => ({
+    pk: primaryKey({ columns: [t.borangId, t.schoolCode] }),
+  }),
+);

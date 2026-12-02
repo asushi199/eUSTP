@@ -449,6 +449,13 @@
       "when": 1795650556686,
       "tag": "0063_semak_ains_log",
       "breakpoints": true
+    },
+    {
+      "idx": 64,
+      "version": "7",
+      "when": 1796169738229,
+      "tag": "0064_mb_maklum_balas",
+      "breakpoints": true
     }
   ]
 }

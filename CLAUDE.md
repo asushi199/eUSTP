@@ -186,6 +186,16 @@ GPICT/DELIMa/GPM, Tempahan PKG, Portal Sumber/Analisis/Maklumat Asas). Sumber as
   127.0.0.1:<port>` + `--proxy-server=direct://` (jangan guna `route` Playwright — `fetch` dari
   tetingkap `about:blank` tergantung), dan `next dev` **tanpa `DATABASE_URL`** (persekitaran Claude
   mungkin ada URL DB sebenar; API log akan cuba menulis).
+- **CoE Tools — Maklum Balas Sekolah** `/tools/maklum-balas` (dipecah daripada maklum balas MJKD, 2026-12-02):
+  sektor/unit lain kumpul maklum balas sekolah (status 4 pilihan + catatan + bukti). **Kawalan USTP = satu
+  pautan urus untuk satu penggunaan** — dijana di `/admin/maklum-balas` (had perkara, tarikh tutup
+  maksimum, gambar ya/tidak); hanya hash SHA-256 token disimpan, token dipapar sekali; jana semula =
+  pautan lama mati; gantung = sekolah ditutup + sektor baca sahaja. Sektor urus di
+  `/tools/maklum-balas/urus/<token>` (tiada log masuk — setiap action mengesahkan token); sekolah isi di
+  `/tools/maklum-balas/isi/<KOD6>`. Kod `lib/maklum-balas/`, jadual `mb_*` (migrasi 0064). Modul ini
+  BERDIRI SENDIRI — jangan import dari `lib/mjkd/` (MJKD akan dibuang); helper sekolah dikongsi di
+  `lib/sekolah/`. Borang awam dicache (tag `maklum-balas` + `mb:<KOD>`); tulisan baharu mesti
+  `revalidateTag(tagBorangMb(kod))`.
 - Petak statistik DPD/PSS halaman utama disorok (`SHOW_LAPORAN_TILES=false`
   dalam `app/(public)/page.tsx`) — pelaporan 2026 masih guna Looker Studio.
 - **MJKD 2026 = satu acara, satu rekod `mjkd_mesyuarat`** (kehadiran, minit +

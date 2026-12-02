@@ -1,5 +1,45 @@
 # AI Context Log — NEXa Manjung
 
+## 2026-12-02 — CoE Tools: Maklum Balas Sekolah (dipecah daripada MJKD)
+
+- Permintaan pengurusan: bahagian MJKD yang mengutip & memaparkan maklum balas sekolah dijadikan alat
+  CoE Tools untuk sektor/unit lain — sektor muat naik perkara sendiri (satu-satu atau pukal), kongsi
+  pautan kepada sekolah; USTP mengawal setiap penggunaan. Keputusan pengguna: **satu pautan urus untuk
+  satu penggunaan** (bukan kod pengaktifan / log masuk moe-dl) + **format jawapan MJKD** (status 4 pilihan
+  + catatan + bukti pautan/gambar).
+- Aliran: USTP `/admin/maklum-balas` (kad dalam CoE Reports) jana pautan urus (had perkara ≤ 100, tarikh
+  tutup maksimum ≤ 365 hari, gambar ya/tidak) → token dipapar SEKALI + mesej WhatsApp sedia salin; DB
+  simpan hash SHA-256 sahaja (`mb_borang.token_urus_hash`). Sektor `/tools/maklum-balas/urus/<token>`
+  (tiada log masuk; noindex, referrer no-referrer): Tetapan (tajuk, penerangan, rujukan, tarikh tutup ≤
+  had, aksara minimum catatan 0–500, panduan 5W1H, bukti TIADA/PILIHAN/WAJIB-bagi-Selesai&Dalam
+  Pelaksanaan) · Perkara (tambah/sunting/aktif/susun/padam-jika-tiada-jawapan + import pukal .xlsx/.csv
+  atau tampal dari Excel, pratonton & ralat per baris, templat Excel) · Buka & kongsi (syarat, pautan
+  sekolah, QR, mesej hebahan) · Keputusan (analisis per perkara, kemajuan ikut PKG, mengikut perkara,
+  matriks, CSV, jawapan satu sekolah + jana semula tiket). Sekolah `/tools/maklum-balas/isi/<KOD6>`:
+  sama seperti borang MJKD (draf pelayar + pelayan merentas peranti, prefill PGB, tiket, semak/kemaskini,
+  kira hari tutup). USTP boleh gantung (sekolah ditutup, sektor baca/eksport sahaja), jana semula pautan
+  (pautan lama 404 serta-merta), padam (taip kod).
+- Kod: `lib/maklum-balas/*`, `lib/actions/maklum-balas{,-urus,-admin}.ts`, `components/maklum-balas/*`.
+  MJKD TIDAK diubah kecuali `lib/mjkd/jenis-sekolah.ts` & `jawatan-pgb.ts` dipindah ke `lib/sekolah/`
+  (fail lama = re-export) supaya alat ini tidak bergantung pada modul MJKD yang akan dibuang.
+- DB: migrasi `0064_mb_maklum_balas` (5 jadual `mb_*`, RLS dikunci). Egress: borang awam (definisi +
+  perkara aktif + kod sekolah sudah hantar) `unstable_cache` 24 jam, tag `maklum-balas` + `mb:<KOD>`
+  dibatalkan oleh setiap tulisan; Keputusan "Kemajuan/Matriks" tarik status sahaja (tanpa catatan).
+  Gambar bukti → Drive `MaklumBalas/<tahun>/<KOD>/<kod sekolah>` (token HMAC `mb-foto:`).
+- Disahkan: typecheck, eslint fail baharu, `tests/maklum-balas` (12) + `tests/mjkd` (92), `npm run build`.
+  Smoke penuh setempat (embedded-postgres sementara, semua migrasi 0000–0064 dari kosong, 6 sekolah
+  sintetik, GAS dihalakan ke port mati): jana pautan (hash sahaja dalam DB) → tetapan (tarikh > had
+  ditolak pelayan) → import tampal (baris sasaran salah ditandakan, 4 perkara diimport) → buka → 2
+  sekolah hantar (bukti wajib dikuatkuasa, sasaran SR/SM/khusus betul, draf pelayan dicipta & dipadam
+  selepas hantar, ✓ sekolah sudah hantar selepas cache dibatalkan) → semak (tiket salah ditolak) →
+  kemaskini → keputusan/matriks/CSV → jana tiket → gantung → jana semula pautan. Muat naik gambar ke Drive
+  TIDAK diuji (sama seperti MJKD).
+- **Migrasi 0064 sudah dijalankan pada DB sebenar** (2026-12-02, arahan pengguna): 5 jadual `mb_*` wujud,
+  RLS hidup, 0 polisi, 0 baris. (Nota: `drizzle.__drizzle_migrations` sebenar ada 67 baris walaupun fail
+  hanya 0000–0064 — baris sejarah berganda; migrator berpandukan `created_at` terakhir, jadi tidak
+  menjejaskan.) Untuk dihidupkan: merge cabang `feat/coe-tools-maklum-balas` + deploy.
+- Belum: pemadaman automatik data borang lama, notifikasi Telegram kepada USTP, jenis soalan lain.
+
 ## 2026-12-01 — Kemas kini data: ESN
 
 - `scripts/data/esn-2026-12-01.json` diimport — murid selesai 7,329/8,063 = **90.9%** (30 Nov malam

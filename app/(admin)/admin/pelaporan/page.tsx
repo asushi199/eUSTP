@@ -38,6 +38,11 @@ const CARDS: AdminCard[] = [
     description: "Muat naik CSV JPN setiap minggu untuk kemas kini status tebus dan guna.",
   },
   {
+    href: "/admin/maklum-balas",
+    title: "Maklum Balas Sekolah",
+    description: "Jana pautan urus untuk sektor lain mengumpul maklum balas sekolah; pantau dan gantung penggunaan.",
+  },
+  {
     href: "/admin/semak-ains",
     title: "Verix",
     description: "Penggunaan alat semakan AINS oleh GPM mengikut sekolah (bilangan sahaja).",
