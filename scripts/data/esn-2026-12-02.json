@@ -4,8 +4,8 @@
  "sumber": "https://esn.moe.edu.my/admin/admin/dashboard",
  "ppd": "PPD Manjung",
  "ringkasan": [
-  {"jenis":"rendah","label":"Sekolah Rendah","sekolah":{"selesai":70,"proses":11,"belum":0,"jumlah":81},"murid":[{"label":"Murid Tahap 1","selesai":2289,"proses":50,"belum":181,"jumlah":2520},{"label":"Murid Tahap 2","selesai":2580,"proses":21,"belum":77,"jumlah":2678}]},
-  {"jenis":"menengah","label":"Sekolah Menengah","sekolah":{"selesai":15,"proses":6,"belum":0,"jumlah":21},"murid":[{"label":"Murid Menengah Rendah","selesai":1275,"proses":35,"belum":41,"jumlah":1351},{"label":"Murid Menengah Atas","selesai":1306,"proses":26,"belum":52,"jumlah":1384}]}
+  {"jenis":"rendah","label":"Sekolah Rendah","sekolah":{"selesai":70,"proses":11,"belum":0,"jumlah":81},"murid":[{"label":"Murid Tahap 1","selesai":2301,"proses":44,"belum":175,"jumlah":2520},{"label":"Murid Tahap 2","selesai":2583,"proses":7,"belum":5,"jumlah":2595}]},
+  {"jenis":"menengah","label":"Sekolah Menengah","sekolah":{"selesai":15,"proses":6,"belum":0,"jumlah":21},"murid":[{"label":"Murid Menengah Rendah","selesai":1297,"proses":24,"belum":59,"jumlah":1380},{"label":"Murid Menengah Atas","selesai":1308,"proses":26,"belum":51,"jumlah":1385}]}
  ],
  "sekolah": [
 {"kod":"ABA1001","nama":"SEKOLAH KEBANGSAAN DENDANG","jenis":"rendah","status":"selesai","kelasSiap":2,"kelasJumlah":2,"muridSiap":23,"muridJumlah":23},
@@ -32,9 +32,9 @@
 {"kod":"ABA1022","nama":"SEKOLAH KEBANGSAAN LUMUT","jenis":"rendah","status":"selesai","kelasSiap":2,"kelasJumlah":2,"muridSiap":40,"muridJumlah":40},
 {"kod":"ABA1023","nama":"SEKOLAH KEBANGSAAN SERI PANGKOR","jenis":"rendah","status":"selesai","kelasSiap":4,"kelasJumlah":4,"muridSiap":52,"muridJumlah":52},
 {"kod":"ABA1024","nama":"SEKOLAH KEBANGSAAN TELAGA NENAS","jenis":"rendah","status":"selesai","kelasSiap":2,"kelasJumlah":2,"muridSiap":17,"muridJumlah":17},
-{"kod":"ABA1025","nama":"SEKOLAH KEBANGSAAN KAMPUNG BAHARU","jenis":"rendah","status":"proses","kelasSiap":0,"kelasJumlah":2,"muridSiap":27,"muridJumlah":41},
+{"kod":"ABA1025","nama":"SEKOLAH KEBANGSAAN KAMPUNG BAHARU","jenis":"rendah","status":"proses","kelasSiap":1,"kelasJumlah":2,"muridSiap":40,"muridJumlah":41},
 {"kod":"ABA1026","nama":"SEKOLAH KEBANGSAAN KAYAN","jenis":"rendah","status":"selesai","kelasSiap":2,"kelasJumlah":2,"muridSiap":39,"muridJumlah":39},
-{"kod":"ABA1027","nama":"SEKOLAH KEBANGSAAN PANGKALAN TLDM","jenis":"rendah","status":"proses","kelasSiap":1,"kelasJumlah":14,"muridSiap":51,"muridJumlah":240},
+{"kod":"ABA1027","nama":"SEKOLAH KEBANGSAAN PANGKALAN TLDM","jenis":"rendah","status":"proses","kelasSiap":4,"kelasJumlah":11,"muridSiap":52,"muridJumlah":157},
 {"kod":"ABA1028","nama":"SEKOLAH KEBANGSAAN SERI MANJUNG","jenis":"rendah","status":"selesai","kelasSiap":4,"kelasJumlah":4,"muridSiap":77,"muridJumlah":77},
 {"kod":"ABA1029","nama":"SEKOLAH KEBANGSAAN PANTAI REMIS","jenis":"rendah","status":"selesai","kelasSiap":4,"kelasJumlah":4,"muridSiap":75,"muridJumlah":75},
 {"kod":"ABA1030","nama":"SEKOLAH KEBANGSAAN GUGUSAN LEKIR","jenis":"rendah","status":"selesai","kelasSiap":2,"kelasJumlah":2,"muridSiap":40,"muridJumlah":40},
@@ -87,16 +87,16 @@
 {"kod":"ABD1087","nama":"SEKOLAH JENIS KEBANGSAAN (TAMIL) LADANG SG WANGI II","jenis":"rendah","status":"selesai","kelasSiap":2,"kelasJumlah":2,"muridSiap":42,"muridJumlah":42},
 {"kod":"ABD1089","nama":"SEKOLAH JENIS KEBANGSAAN (TAMIL) MUKIM PUNDUT","jenis":"rendah","status":"proses","kelasSiap":1,"kelasJumlah":2,"muridSiap":33,"muridJumlah":34},
 {"kod":"ABD1091","nama":"SEKOLAH JENIS KEBANGSAAN (TAMIL) KAMPUNG KAYAN","jenis":"rendah","status":"selesai","kelasSiap":2,"kelasJumlah":2,"muridSiap":7,"muridJumlah":7},
-{"kod":"ABD1092","nama":"SEKOLAH JENIS KEBANGSAAN (TAMIL) AYER TAWAR","jenis":"rendah","status":"proses","kelasSiap":0,"kelasJumlah":4,"muridSiap":12,"muridJumlah":39},
+{"kod":"ABD1092","nama":"SEKOLAH JENIS KEBANGSAAN (TAMIL) AYER TAWAR","jenis":"rendah","status":"proses","kelasSiap":0,"kelasJumlah":4,"muridSiap":13,"muridJumlah":39},
 {"kod":"ABD1093","nama":"SEKOLAH JENIS KEBANGSAAN (TAMIL) BERUAS","jenis":"rendah","status":"selesai","kelasSiap":2,"kelasJumlah":2,"muridSiap":6,"muridJumlah":6},
 {"kod":"AEA1109","nama":"SEKOLAH MENENGAH KEBANGSAAN SERI MANJUNG","jenis":"menengah","status":"selesai","kelasSiap":9,"kelasJumlah":9,"muridSiap":172,"muridJumlah":172},
 {"kod":"AEA1110","nama":"SEKOLAH MENENGAH KEBANGSAAN AHMAD BOESTAMAM","jenis":"menengah","status":"selesai","kelasSiap":16,"kelasJumlah":16,"muridSiap":412,"muridJumlah":412},
 {"kod":"AEA1111","nama":"SEKOLAH MENENGAH KEBANGSAAN PANGKALAN TLDM","jenis":"menengah","status":"selesai","kelasSiap":11,"kelasJumlah":11,"muridSiap":217,"muridJumlah":217},
-{"kod":"AEA1112","nama":"SEKOLAH MENENGAH KEBANGSAAN BATU SEPULUH","jenis":"menengah","status":"proses","kelasSiap":2,"kelasJumlah":6,"muridSiap":44,"muridJumlah":70},
-{"kod":"AEA1113","nama":"SEKOLAH MENENGAH KEBANGSAAN PANTAI REMIS","jenis":"menengah","status":"proses","kelasSiap":1,"kelasJumlah":6,"muridSiap":54,"muridJumlah":116},
+{"kod":"AEA1112","nama":"SEKOLAH MENENGAH KEBANGSAAN BATU SEPULUH","jenis":"menengah","status":"proses","kelasSiap":2,"kelasJumlah":6,"muridSiap":51,"muridJumlah":72},
+{"kod":"AEA1113","nama":"SEKOLAH MENENGAH KEBANGSAAN PANTAI REMIS","jenis":"menengah","status":"proses","kelasSiap":1,"kelasJumlah":6,"muridSiap":55,"muridJumlah":116},
 {"kod":"AEA1114","nama":"SEKOLAH MENENGAH KEBANGSAAN SERI SAMUDERA","jenis":"menengah","status":"proses","kelasSiap":9,"kelasJumlah":11,"muridSiap":117,"muridJumlah":154},
 {"kod":"AEA1115","nama":"SEKOLAH MENENGAH KEBANGSAAN CHANGKAT BERUAS","jenis":"menengah","status":"selesai","kelasSiap":2,"kelasJumlah":2,"muridSiap":40,"muridJumlah":40},
-{"kod":"AEA1116","nama":"SEKOLAH MENENGAH KEBANGSAAN KG. DATO' SERI KAMARUDDIN","jenis":"menengah","status":"proses","kelasSiap":0,"kelasJumlah":2,"muridSiap":12,"muridJumlah":28},
+{"kod":"AEA1116","nama":"SEKOLAH MENENGAH KEBANGSAAN KG. DATO' SERI KAMARUDDIN","jenis":"menengah","status":"proses","kelasSiap":0,"kelasJumlah":2,"muridSiap":28,"muridJumlah":40},
 {"kod":"AEB1027","nama":"SEKOLAH MENENGAH KEBANGSAAN CONVENT","jenis":"menengah","status":"selesai","kelasSiap":6,"kelasJumlah":6,"muridSiap":121,"muridJumlah":121},
 {"kod":"AEB1031","nama":"SEKOLAH MENENGAH KEBANGSAAN NAN HWA","jenis":"menengah","status":"selesai","kelasSiap":10,"kelasJumlah":10,"muridSiap":92,"muridJumlah":92},
 {"kod":"AEB1033","nama":"SEKOLAH MENENGAH KEBANGSAAN DINDINGS","jenis":"menengah","status":"selesai","kelasSiap":6,"kelasJumlah":6,"muridSiap":114,"muridJumlah":114},
@@ -108,7 +108,7 @@
 {"kod":"AEE1036","nama":"SEKOLAH MENENGAH KEBANGSAAN AMBROSE","jenis":"menengah","status":"selesai","kelasSiap":12,"kelasJumlah":12,"muridSiap":152,"muridJumlah":152},
 {"kod":"AEE1037","nama":"SEKOLAH MENENGAH KEBANGSAAN PANGKOR","jenis":"menengah","status":"selesai","kelasSiap":5,"kelasJumlah":5,"muridSiap":40,"muridJumlah":40},
 {"kod":"AEE1038","nama":"SEKOLAH MENENGAH KEBANGSAAN DATO' IDRIS","jenis":"menengah","status":"selesai","kelasSiap":8,"kelasJumlah":8,"muridSiap":101,"muridJumlah":101},
-{"kod":"AFT1001","nama":"MAAHAD ISLAHIAH ADDINIAH","jenis":"menengah","status":"proses","kelasSiap":2,"kelasJumlah":3,"muridSiap":20,"muridJumlah":24},
+{"kod":"AFT1001","nama":"MAAHAD ISLAHIAH ADDINIAH","jenis":"menengah","status":"proses","kelasSiap":2,"kelasJumlah":3,"muridSiap":20,"muridJumlah":40},
 {"kod":"AHA1002","nama":"KOLEJ VOKASIONAL SERI MANJUNG","jenis":"menengah","status":"proses","kelasSiap":0,"kelasJumlah":1,"muridSiap":11,"muridJumlah":20}
  ]
 }

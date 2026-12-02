@@ -8,6 +8,14 @@
   (SK Seri Selamat T3 61/62, SK Methodist (ACS) T3 30/113), empat kurang seorang (SK St. Francis,
   SK Gangga, SJKT Ladang Huntly, SJKT Mukim Pundut). Dibaca dengan Dashboard per sekolah; halaman
   utama langsung papar 93.9%.
+- Dibaca semula (hari sama, fail ditimpa): murid **7,489/7,880 = 95.0%**; tiada sekolah bertukar status
+  (masih 85 selesai / 17 proses). Berubah: SK Pangkalan TLDM buang kelas lebihan (240 → 157 murid,
+  T3 12/117), SK Kampung Baharu 40/41 (T3 19/20), SMK Kg. Dato' Seri Kamaruddin 28/40, SMK Batu
+  Sepuluh 51/72, Maahad Islahiah Addiniah daftar T2 baharu (0/20; jumlah 24 → 40). Cukup sasaran
+  tetapi terlebih daftar kini empat: SK Seri Selamat, SK Methodist (ACS), SMK Batu Sepuluh (T2 20/39,
+  T4 28/29 + kelas T1), SMK Pantai Remis (T2 35/38, T4 20/78). Kurang seorang: SK Kampung Baharu,
+  SK St. Francis, SK Gangga, SJKT Ladang Huntly, SJKT Mukim Pundut. Halaman utama langsung papar
+  7,489/7,880 (95%).
 
 ## 2026-12-02 — Maklum Balas Sekolah: susun atur halaman urus (tab Keputusan) dikemas
 
