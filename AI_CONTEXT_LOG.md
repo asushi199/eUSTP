@@ -1,5 +1,14 @@
 # AI Context Log — NEXa Manjung
 
+## 2026-12-02 — Kemas kini data: ESN
+
+- `scripts/data/esn-2026-12-02.json` diimport — murid selesai 7,450/7,933 = **93.9%** (1 Dis petang
+  7,410/7,950 = 93.2%); sekolah rendah 70/11/0, menengah 15/6/0. Satu bertukar status: SK Pengkalan
+  Baharu → Selesai. Tinggal 17 sekolah Dalam Proses; dua sudah cukup sasaran tetapi terlebih daftar
+  (SK Seri Selamat T3 61/62, SK Methodist (ACS) T3 30/113), empat kurang seorang (SK St. Francis,
+  SK Gangga, SJKT Ladang Huntly, SJKT Mukim Pundut). Dibaca dengan Dashboard per sekolah; halaman
+  utama langsung papar 93.9%.
+
 ## 2026-12-02 — Maklum Balas Sekolah: susun atur halaman urus (tab Keputusan) dikemas
 
 - Pengguna: susun atur Keputusan "sangat bersepah" — empat baris butang hitam/putih yang serupa (tab
