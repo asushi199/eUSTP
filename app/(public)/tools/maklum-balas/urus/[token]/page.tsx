@@ -12,6 +12,7 @@ import ImportPukalMb from "@/components/maklum-balas/urus/ImportPukalMb";
 import KongsiBorangMb from "@/components/maklum-balas/urus/KongsiBorangMb";
 import PerkaraUrusMb from "@/components/maklum-balas/urus/PerkaraUrusMb";
 import TetapanBorangMb from "@/components/maklum-balas/urus/TetapanBorangMb";
+import { Segmen, TabGaris } from "@/components/maklum-balas/ui";
 import { withDbTimeout } from "@/lib/db";
 import { listSchoolOptions } from "@/lib/direktori/queries";
 import { qrDataUrl, resolveBaseUrl } from "@/lib/maklum-balas/base-url";
@@ -57,8 +58,8 @@ type Tab = (typeof TAB)[number]["value"];
 
 const PAPARAN = [
   { value: "kemajuan", label: "Kemajuan" },
-  { value: "perkara", label: "Mengikut perkara" },
-  { value: "matriks", label: "Matriks sekolah × perkara" },
+  { value: "perkara", label: "Ikut perkara" },
+  { value: "matriks", label: "Matriks" },
 ] as const;
 type Paparan = (typeof PAPARAN)[number]["value"];
 
@@ -174,18 +175,12 @@ export default async function UrusBorangMbPage({ params, searchParams }: Props) 
         </p>
       )}
 
-      <nav aria-label="Bahagian urus borang" className="mt-6 flex flex-wrap gap-2">
-        {TAB.map((t) => (
-          <Link
-            key={t.value}
-            href={href({ tab: t.value })}
-            className={tab === t.value ? "btn-ink btn-sm" : "btn-outline-ink btn-sm"}
-            aria-current={tab === t.value ? "page" : undefined}
-          >
-            {t.label}
-          </Link>
-        ))}
-      </nav>
+      <div className="mt-8">
+        <TabGaris
+          label="Bahagian urus borang"
+          item={TAB.map((t) => ({ href: href({ tab: t.value }), label: t.label, aktif: tab === t.value }))}
+        />
+      </div>
 
       <div className="mt-6">
         {tab === "tetapan" ? (
@@ -262,21 +257,16 @@ export default async function UrusBorangMbPage({ params, searchParams }: Props) 
           />
         ) : keputusan ? (
           <div className="space-y-6">
-            <TabelAnalisisMb data={keputusan} />
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <nav aria-label="Paparan keputusan" className="flex flex-wrap gap-2">
-                {PAPARAN.map((v) => (
-                  <Link
-                    key={v.value}
-                    href={href({ tab: "keputusan", view: v.value })}
-                    className={paparan === v.value ? "btn-ink btn-sm" : "btn-outline-ink btn-sm"}
-                    aria-current={paparan === v.value ? "page" : undefined}
-                  >
-                    {v.label}
-                  </Link>
-                ))}
-              </nav>
-              <div className="flex flex-wrap gap-2">
+            <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+              <Segmen
+                label="Paparan keputusan"
+                item={PAPARAN.map((v) => ({
+                  href: href({ tab: "keputusan", view: v.value }),
+                  label: v.label,
+                  aktif: paparan === v.value,
+                }))}
+              />
+              <div className="grid grid-cols-[auto_1fr] gap-2 sm:flex">
                 <a href={`${laluan}/eksport`} className="btn-outline-ink btn-sm">
                   Eksport CSV
                 </a>
@@ -285,8 +275,20 @@ export default async function UrusBorangMbPage({ params, searchParams }: Props) 
                 </a>
               </div>
             </div>
-            {paparan === "kemajuan" ? (
-              <PaparanKemajuanMb data={keputusan} sekolahHref={sekolahHref} />
+            {!keputusan.items.some((p) => p.aktif) ? (
+              <div className="card p-8 text-center">
+                <p className="text-lg font-semibold text-ink">Belum ada perkara aktif</p>
+                <p className="mx-auto mt-1 max-w-md text-sm text-graphite">
+                  Keputusan dipaparkan di sini selepas perkara ditambah dan borang dibuka kepada sekolah.
+                </p>
+                <Link href={href({ tab: "perkara" })} className="btn-outline-ink btn-sm mt-5 inline-flex">
+                  Ke tab Perkara
+                </Link>
+              </div>
+            ) : paparan === "kemajuan" ? (
+              <div className="space-y-6">
+                <PaparanKemajuanMb data={keputusan} sekolahHref={sekolahHref} analisis={<TabelAnalisisMb data={keputusan} />} />
+              </div>
             ) : paparan === "matriks" ? (
               <PaparanMatriksMb
                 data={keputusan}

@@ -1,5 +1,19 @@
 # AI Context Log — NEXa Manjung
 
+## 2026-12-02 — Maklum Balas Sekolah: susun atur halaman urus (tab Keputusan) dikemas
+
+- Pengguna: susun atur Keputusan "sangat bersepah" — empat baris butang hitam/putih yang serupa (tab
+  utama, paparan, status, jenis sekolah) + butang tindakan jatuh ke baris sendiri + jadual analisis
+  kosong. Kini tiga aras visual (`components/maklum-balas/ui.tsx`): **TabGaris** (tab utama bergaris,
+  muat 4 tab pada 375px), **Segmen** (Kemajuan / Ikut perkara / Matriks; sebaris dengan Eksport CSV +
+  Mod Pembentangan dari `md`), **cip** tapisan dalam satu **PanelTapis** (Perkara / Status dengan
+  kiraan / Jenis sekolah; petunjuk matriks di kaki panel). Jadual analisis hanya dalam paparan
+  Kemajuan (selepas kad ringkasan, tanpa kiraan berganda). Tiada perkara aktif = satu kad kosong +
+  "Ke tab Perkara". Togol ★ Sorotan jadi cip.
+- Disahkan setempat 1000px & 375px (tiada limpahan mendatar), build/typecheck/eslint. Nota: `next dev`
+  sekali memulangkan 404 sejurus HMR (laluan `urus/[token]` dalam dua pokok — (public) dan
+  `app/tools/.../pembentangan`); tidak berulang, dan produksi disemak dengan curl: kedua-dua laluan 200.
+
 ## 2026-12-02 — Maklum Balas Sekolah: Mod Pembentangan (maklum balas sahaja)
 
 - Pengguna: mod pembentangan MJKD "masih diperlukan, hanya untuk jawapan ini". Dek dipindah daripada

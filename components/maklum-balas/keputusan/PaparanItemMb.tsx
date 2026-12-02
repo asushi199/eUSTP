@@ -9,6 +9,7 @@ import { urusSorotanMb } from "@/lib/actions/maklum-balas-urus";
 import { kiraStatus } from "@/lib/maklum-balas/ringkasan";
 import { itemUntukSekolah } from "@/lib/maklum-balas/sasaran";
 import { JENIS_SEKOLAH, labelJenisSekolah, type JenisSekolah } from "@/lib/sekolah/jenis-sekolah";
+import { BarisTapis, PanelTapis, kelasCip } from "@/components/maklum-balas/ui";
 
 type Props = {
   /** Token pautan urus (togol ★ Sorotan). */
@@ -86,81 +87,73 @@ export default function PaparanItemMb({ token, bolehSorot, laluan, data, ...awal
       router.refresh();
     });
   }
-  const kelas = (a: boolean) => (a ? "btn-ink btn-sm" : "btn-outline-ink btn-sm");
+  const belumJawab = Math.max(dijangka - semua.length, 0);
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap gap-2">
-        {aktif.map((p) => (
-          <button
-            key={p.id}
-            type="button"
-            onClick={() => tukar({ p: p.id })}
-            className={kelas(p.id === item.id)}
-            aria-pressed={p.id === item.id}
-            title={p.perkara}
-          >
-            {p.bil}
-          </button>
-        ))}
-      </div>
-
-      <div className="card p-5">
-        <p className="text-xs font-semibold uppercase tracking-[0.08em] text-graphite">Perkara {item.bil}</p>
-        <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-ink">{item.perkara}</p>
-        {item.tindakan ? (
-          <p className="mt-2 text-sm text-graphite">
-            <span className="font-medium text-charcoal">Tindakan:</span> {item.tindakan}
-          </p>
-        ) : null}
-        <ul className="mt-3 flex flex-wrap gap-2">
-          {STATUS_MB.map((s) => (
-            <li key={s} className="status-badge">
-              {STATUS_MB_LABEL[s]} {bilangan[s]}
-            </li>
+      <PanelTapis>
+        <BarisTapis label="Perkara">
+          {aktif.map((p) => (
+            <button
+              key={p.id}
+              type="button"
+              onClick={() => tukar({ p: p.id })}
+              className={`${kelasCip(p.id === item.id)} min-w-10 justify-center tabular-nums`}
+              aria-pressed={p.id === item.id}
+              title={p.perkara}
+            >
+              {p.bil}
+            </button>
           ))}
-          <li className="status-badge">Belum menjawab {Math.max(dijangka - semua.length, 0)}</li>
-        </ul>
-        <p className="mt-2 text-xs text-graphite">
-          {semua.length} / {dijangka} sekolah telah menjawab · {semua.filter((x) => disorot(x.it)).length} ★ Sorotan
-        </p>
-      </div>
-
-      <div className="space-y-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs font-semibold uppercase tracking-wide text-graphite">Status</span>
-          <button type="button" className={kelas(!status)} aria-pressed={!status} onClick={() => tukar({ status: "" })}>
-            Semua
+        </BarisTapis>
+        <BarisTapis label="Status">
+          <button type="button" className={kelasCip(!status)} aria-pressed={!status} onClick={() => tukar({ status: "" })}>
+            Semua <span className="tabular-nums opacity-70">{semua.length}</span>
           </button>
           {STATUS_MB.map((s) => (
             <button
               key={s}
               type="button"
-              className={kelas(status === s)}
+              className={kelasCip(status === s)}
               aria-pressed={status === s}
               onClick={() => tukar({ status: s })}
             >
-              {STATUS_MB_LABEL[s]}
+              {STATUS_MB_LABEL[s]} <span className="tabular-nums opacity-70">{bilangan[s]}</span>
             </button>
           ))}
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs font-semibold uppercase tracking-wide text-graphite">Jenis sekolah</span>
-          <button type="button" className={kelas(!jenis)} aria-pressed={!jenis} onClick={() => tukar({ jenis: "" })}>
+        </BarisTapis>
+        <BarisTapis label="Jenis sekolah">
+          <button type="button" className={kelasCip(!jenis)} aria-pressed={!jenis} onClick={() => tukar({ jenis: "" })}>
             Semua
           </button>
           {JENIS_SEKOLAH.map((j) => (
             <button
               key={j}
               type="button"
-              className={kelas(jenis === j)}
+              className={kelasCip(jenis === j)}
               aria-pressed={jenis === j}
               onClick={() => tukar({ jenis: j })}
             >
               {labelJenisSekolah(j)}
             </button>
           ))}
-        </div>
+        </BarisTapis>
+      </PanelTapis>
+
+      <div className="card p-5">
+        <p className="text-xs font-semibold uppercase tracking-[0.08em] text-graphite">Perkara {item.bil}</p>
+        <p className="mt-2 whitespace-pre-line text-[15px] leading-relaxed text-ink">{item.perkara}</p>
+        {item.tindakan ? (
+          <p className="mt-2 text-sm text-graphite">
+            <span className="font-medium text-charcoal">Tindakan:</span> {item.tindakan}
+          </p>
+        ) : null}
+        <p className="mt-3 text-sm text-graphite">
+          <span className="font-semibold tabular-nums text-ink">
+            {semua.length} / {dijangka}
+          </span>{" "}
+          sekolah telah menjawab · {belumJawab} belum · {semua.filter((x) => disorot(x.it)).length} ★ Sorotan
+        </p>
       </div>
 
       {ralatSorot ? <p className="text-sm text-bloom-deep">{ralatSorot}</p> : null}
@@ -206,7 +199,7 @@ export default function PaparanItemMb({ token, bolehSorot, laluan, data, ...awal
               {bolehSorot ? (
                 <button
                   type="button"
-                  className={`${disorot(it) ? "btn-ink" : "btn-outline-ink"} btn-sm mt-4`}
+                  className={`${kelasCip(disorot(it))} mt-4`}
                   aria-pressed={disorot(it)}
                   onClick={() => togolSorotan(it.id, !disorot(it))}
                   title="Tanda jawapan untuk dipaparkan / dibaca dalam Mod Pembentangan (kekunci S)"

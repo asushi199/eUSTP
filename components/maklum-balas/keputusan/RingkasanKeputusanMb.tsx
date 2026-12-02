@@ -1,4 +1,6 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
+import { BarisTapis, PanelTapis, kelasCip } from "@/components/maklum-balas/ui";
 import {
   STATUS_MB,
   STATUS_MB_LABEL,
@@ -24,17 +26,12 @@ export function TabelAnalisisMb({ data }: { data: DataKeputusan }) {
   });
   return (
     <section className="space-y-3">
-      <div className="flex flex-wrap items-end justify-between gap-2">
-        <h3 className="text-lg font-semibold text-ink">Analisis maklum balas</h3>
-        <p className="text-sm font-semibold tabular-nums text-charcoal">
-          Sekolah telah menghantar: {analisis.sekolahDihantar} / {analisis.sekolahJumlah}
-        </p>
-      </div>
+      <h3 className="text-lg font-semibold text-ink">Analisis mengikut perkara</h3>
       <div className="card overflow-x-auto">
-        <table className="w-full text-left text-sm">
+        <table className="w-full min-w-[720px] text-left text-sm">
           <thead>
             <tr className="border-b hairline text-xs uppercase tracking-wide text-graphite">
-              <th className="px-4 py-3 font-semibold">Bil</th>
+              <th className="w-16 px-4 py-3 font-semibold">Bil</th>
               <th className="px-4 py-3 font-semibold">Perkara</th>
               {STATUS_MB.map((s) => (
                 <th key={s} className="px-3 py-3 text-right font-semibold">
@@ -79,9 +76,12 @@ export function TabelAnalisisMb({ data }: { data: DataKeputusan }) {
 export function PaparanKemajuanMb({
   data,
   sekolahHref,
+  analisis,
 }: {
   data: DataKeputusan;
   sekolahHref: (kod: string) => string;
+  /** Jadual analisis (dipapar selepas kad ringkasan). */
+  analisis?: ReactNode;
 }) {
   const aktif = data.items.filter((p) => p.aktif);
   const kemajuan = hitungKemajuan(data.sekolah, aktif, new Set(data.jawapan.map((j) => j.schoolCode)));
@@ -117,6 +117,8 @@ export function PaparanKemajuanMb({
           ))}
         </ul>
       </div>
+
+      {analisis}
 
       <section>
         <h3 className="text-lg font-semibold text-ink">Belum menghantar (mengikut PKG)</h3>
@@ -225,48 +227,51 @@ export function PaparanMatriksMb({
     })
     .filter((b) => !status || b.sel.some((c) => c.jenis === "jawab" && c.status === status));
 
-  const kelas = (aktifKah: boolean) => (aktifKah ? "btn-ink btn-sm" : "btn-outline-ink btn-sm");
-
   return (
     <div className="space-y-4">
-      <div className="space-y-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs font-semibold uppercase tracking-wide text-graphite">Status</span>
-          <Link href={tapisHref({ status: "" })} className={kelas(!status)}>
+      <PanelTapis
+        kaki={
+          <ul className="flex flex-wrap gap-x-4 gap-y-2 text-xs text-graphite">
+            {STATUS_MB.map((s) => (
+              <li key={s} className="flex items-center gap-1.5">
+                <span
+                  className={`inline-flex h-5 w-5 items-center justify-center rounded text-[11px] font-semibold ${STATUS_MB_WARNA[s]}`}
+                >
+                  {STATUS_MB_SINGKAT[s]}
+                </span>
+                {STATUS_MB_LABEL[s]}
+              </li>
+            ))}
+            <li className="flex items-center gap-1.5">
+              <span className="inline-flex h-5 w-5 items-center justify-center text-steel">·</span>belum hantar
+            </li>
+            <li className="flex items-center gap-1.5">
+              <span className="inline-flex h-5 w-5 items-center justify-center text-steel">–</span>tidak terpakai
+            </li>
+          </ul>
+        }
+      >
+        <BarisTapis label="Status">
+          <Link href={tapisHref({ status: "" })} className={kelasCip(!status)}>
             Semua
           </Link>
           {STATUS_MB.map((s) => (
-            <Link key={s} href={tapisHref({ status: s })} className={kelas(status === s)}>
+            <Link key={s} href={tapisHref({ status: s })} className={kelasCip(status === s)}>
               {STATUS_MB_LABEL[s]}
             </Link>
           ))}
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs font-semibold uppercase tracking-wide text-graphite">Jenis sekolah</span>
-          <Link href={tapisHref({ jenis: "" })} className={kelas(!jenis)}>
+        </BarisTapis>
+        <BarisTapis label="Jenis sekolah">
+          <Link href={tapisHref({ jenis: "" })} className={kelasCip(!jenis)}>
             Semua
           </Link>
           {JENIS_SEKOLAH.map((j) => (
-            <Link key={j} href={tapisHref({ jenis: j })} className={kelas(jenis === j)}>
+            <Link key={j} href={tapisHref({ jenis: j })} className={kelasCip(jenis === j)}>
               {labelJenisSekolah(j)}
             </Link>
           ))}
-        </div>
-      </div>
-      <ul className="flex flex-wrap gap-3 text-xs text-graphite">
-        {STATUS_MB.map((s) => (
-          <li key={s} className="flex items-center gap-1.5">
-            <span
-              className={`inline-flex h-5 w-5 items-center justify-center rounded text-[11px] font-semibold ${STATUS_MB_WARNA[s]}`}
-            >
-              {STATUS_MB_SINGKAT[s]}
-            </span>
-            {STATUS_MB_LABEL[s]}
-          </li>
-        ))}
-        <li>· belum hantar</li>
-        <li>– tidak terpakai</li>
-      </ul>
+        </BarisTapis>
+      </PanelTapis>
       <div className="card overflow-x-auto">
         <table className="w-full border-collapse text-left text-sm">
           <thead>
