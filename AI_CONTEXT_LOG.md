@@ -1,5 +1,22 @@
 # AI Context Log — NEXa Manjung
 
+## 2026-12-02 — Sektor jadi 9 (ikut pegawai_ppd) + domain pautan lama
+
+- Pengguna: senarai sektor sepatutnya 9. Disemak `pegawai_ppd.sektor` (senarai pegawai PPD diselenggara
+  USTP): PEMBELAJARAN, PENGURUSAN_SEKOLAH, PEMBANGUNAN_MURID, PERANCANGAN, PENGURUSAN, PENTAKSIRAN,
+  PSIKOLOGI_KAUNSELING, USTP, PPD_PENTADBIRAN → `SEKTOR_PPD` kini 9 label (tambah Unit Pentaksiran dan
+  Peperiksaan, Unit Psikologi dan Kaunseling, Unit Sumber dan Teknologi Pendidikan (USTP), Pentadbiran PPD).
+  `sektorDariJawatan` dibetulkan ikut pengelasan sebenar: Prasekolah/Rendah & Menengah/T6 = **Pengurusan
+  Sekolah** (bukan Pembelajaran); Pentaksiran, Kaunselor, Sumber & Teknologi = unit masing-masing; PPD =
+  Pentadbiran PPD; Juruteknik/Pemandu/Pembantu Operasi/PPTM = Pengurusan. Ujian membandingkan SEMUA 33
+  gabungan jawatan→sektor aktif dalam `pegawai_ppd`.
+- **Domain pautan:** pautan urus yang dijana di produksi bermula `https://e-ustp-sigma.vercel.app` kerana
+  pemboleh ubah Vercel **`APP_BASE_URL` (Production) masih domain lama** (disahkan: permintaan melalui
+  nexa-ustpmanjung pun menjana e-ustp-sigma). Bukan pepijat kod — semua modul (tempahan, Khidmat Bantu,
+  peralatan, Telegram, Maklum Balas) guna `APP_BASE_URL`. Domain lama 307 → nexa-ustpmanjung dengan
+  laluan kekal, jadi pautan lama masih berfungsi. Tindakan pengguna: tukar `APP_BASE_URL` di Vercel kepada
+  `https://nexa-ustpmanjung.vercel.app` + Redeploy.
+
 ## 2026-12-02 — Maklum Balas Sekolah: sektor senarai tetap + pegawai dari Direktori PPD
 
 - Permintaan pengguna: borang jana pautan urus — **Sektor** jadi senarai juntai (tetap), **Pegawai

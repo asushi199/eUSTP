@@ -1,39 +1,78 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { sektorDariJawatan, susunCadanganPegawai, type PegawaiPilihan } from "../../lib/direktori-ppd/sektor";
+import {
+  SEKTOR_PPD,
+  sektorDariJawatan,
+  susunCadanganPegawai,
+  type PegawaiPilihan,
+} from "../../lib/direktori-ppd/sektor";
 
-test("sektorDariJawatan: semua jawatan dalam Direktori PPD Manjung (Dis 2026)", () => {
-  const jangka: [string, string | null][] = [
-    ["PEGAWAI PENDIDIKAN DAERAH", null],
-    ["TIMBALAN PEGAWAI PENDIDIKAN DAERAH (PERANCANGAN)", "Sektor Perancangan"],
-    ["TIMBALAN PEGAWAI PENDIDIKAN DAERAH (PEMBELAJARAN)", "Sektor Pembelajaran"],
-    ["TIMBALAN PEGAWAI PENDIDIKAN DAERAH (PENGURUSAN SEKOLAH)", "Sektor Pengurusan Sekolah"],
-    ["TIMBALAN PEGAWAI PENDIDIKAN DAERAH (PEMBANGUNAN MURID)", "Sektor Pembangunan Murid"],
-    ["SIP+", "Sektor Pengurusan Sekolah"],
-    ["SISC+ ( MATEMATIK)", "Sektor Pembelajaran"],
-    ["SISC+ (BAHASA MELAYU)", "Sektor Pembelajaran"],
-    ["PENOLONG PPD (PERANCANGAN)", "Sektor Perancangan"],
-    ["PENOLONG PPD (PENDIDIKAN ISLAM)", "Sektor Pembelajaran"],
-    ["PENOLONG PPD (PENDIDIKAN KHAS)", "Sektor Pembelajaran"],
-    ["PENOLONG PPD (PEMULIHAN KHAS)", "Sektor Pembelajaran"],
-    ["PENOLONG PPD (SUMBER DAN TEKNOLOGI MAKLUMAT)", "Sektor Pembelajaran"],
-    ["PENOLONG PPD (SUMBER DAN TEKNOLOGI PENDIDIKAN)", "Sektor Pembelajaran"],
-    ["PENOLONG PPD (PRASEKOLAH DAN RENDAH)", "Sektor Pembelajaran"],
-    ["PENOLONG PPD (MENENGAH DAN TINGKATAN 6)", "Sektor Pembelajaran"],
-    ["PENOLONG PPD (PENDIDIKAN SWASTA)", "Sektor Pengurusan Sekolah"],
-    ["PENOLONG PPD (PEMBANGUNAN BAKAT MURID)", "Sektor Pembangunan Murid"],
-    ["PENOLONG PPD (HAL EHWAL MURID)", "Sektor Pembangunan Murid"],
-    ["KAUNSELOR PENDIDIKAN DAERAH", "Sektor Pembangunan Murid"],
-    ["PENOLONG PPD (PENTAKSIRAN & PEPERIKSAAN", "Sektor Pengurusan Sekolah"],
-    ["PENOLONG PEGAWAI TADBIR", "Sektor Pengurusan"],
-    ["PENOLONG AKAUNTAN", "Sektor Pengurusan"],
-    ["PEMBANTU TADBIR (P/O)", "Sektor Pengurusan"],
-    ["PENOLONG JURUTERA (COS)", "Sektor Pengurusan"],
-    ["", null],
+/** Kod `pegawai_ppd.sektor` → label SEKTOR_PPD. */
+const LABEL: Record<string, string> = {
+  PEMBELAJARAN: "Sektor Pembelajaran",
+  PENGURUSAN_SEKOLAH: "Sektor Pengurusan Sekolah",
+  PEMBANGUNAN_MURID: "Sektor Pembangunan Murid",
+  PERANCANGAN: "Sektor Perancangan",
+  PENGURUSAN: "Sektor Pengurusan",
+  PENTAKSIRAN: "Unit Pentaksiran dan Peperiksaan",
+  PSIKOLOGI_KAUNSELING: "Unit Psikologi dan Kaunseling",
+  USTP: "Unit Sumber dan Teknologi Pendidikan (USTP)",
+  PPD_PENTADBIRAN: "Pentadbiran PPD",
+};
+
+test("SEKTOR_PPD: 9 sektor/unit, sama dengan kumpulan pegawai_ppd", () => {
+  assert.equal(SEKTOR_PPD.length, 9);
+  assert.deepEqual([...SEKTOR_PPD].sort(), Object.values(LABEL).sort());
+});
+
+test("sektorDariJawatan: sepadan dengan pengelasan pegawai_ppd (Dis 2026)", () => {
+  // [kod sektor pegawai_ppd, jawatan] — semua gabungan aktif dalam pegawai_ppd.
+  const pegawaiPpd: [string, string][] = [
+    ["PEMBANGUNAN_MURID", "PENOLONG PPD (HAL EHWAL MURID)"],
+    ["PEMBANGUNAN_MURID", "PENOLONG PPD (PEMBANGUNAN BAKAT MURID)"],
+    ["PEMBANGUNAN_MURID", "TIMBALAN PEGAWAI PENDIDIKAN DAERAH (PEMBANGUNAN MURID)"],
+    ["PEMBELAJARAN", "PENOLONG PPD (PEMULIHAN KHAS)"],
+    ["PEMBELAJARAN", "PENOLONG PPD (PENDIDIKAN ISLAM)"],
+    ["PEMBELAJARAN", "PENOLONG PPD (PENDIDIKAN KHAS)"],
+    ["PEMBELAJARAN", "SISC+ (BAHASA)"],
+    ["PEMBELAJARAN", "SISC+ (SAINS & MATEMATIK)"],
+    ["PEMBELAJARAN", "SISC+ (SAINS SOSIAL)"],
+    ["PEMBELAJARAN", "SISC+ (TVET)"],
+    ["PEMBELAJARAN", "TIMBALAN PEGAWAI PENDIDIKAN DAERAH (PEMBELAJARAN)"],
+    ["PENGURUSAN", "JURUTEKNIK KOMPUTER"],
+    ["PENGURUSAN", "PEMANDU KENDERAAN"],
+    ["PENGURUSAN", "PEMBANTU OPERASI"],
+    ["PENGURUSAN", "PEMBANTU TADBIR (KEWANGAN)"],
+    ["PENGURUSAN", "PEMBANTU TADBIR (P/O)"],
+    ["PENGURUSAN", "PENOLONG AKAUNTAN"],
+    ["PENGURUSAN", "PENOLONG JURUTERA"],
+    ["PENGURUSAN", "PENOLONG JURUTERA (COS)"],
+    ["PENGURUSAN", "PENOLONG PEGAWAI TADBIR"],
+    ["PENGURUSAN", "PENOLONG PEGAWAI TEKNOLOGI MAKLUMAT"],
+    ["PENGURUSAN_SEKOLAH", "PENOLONG PPD (MENENGAH DAN TINGKATAN 6)"],
+    ["PENGURUSAN_SEKOLAH", "PENOLONG PPD (PENDIDIKAN SWASTA)"],
+    ["PENGURUSAN_SEKOLAH", "PENOLONG PPD (PRASEKOLAH DAN RENDAH)"],
+    ["PENGURUSAN_SEKOLAH", "SIP+"],
+    ["PENGURUSAN_SEKOLAH", "TIMBALAN PEGAWAI PENDIDIKAN DAERAH (PENGURUSAN SEKOLAH)"],
+    ["PENTAKSIRAN", "PENOLONG PPD (PENTAKSIRAN & PEPERIKSAAN)"],
+    ["PERANCANGAN", "PENOLONG PPD (PERANCANGAN)"],
+    ["PERANCANGAN", "TIMBALAN PEGAWAI PENDIDIKAN DAERAH (PERANCANGAN)"],
+    ["PPD_PENTADBIRAN", "PEGAWAI PENDIDIKAN DAERAH"],
+    ["PSIKOLOGI_KAUNSELING", "KAUNSELOR PENDIDIKAN DAERAH"],
+    ["USTP", "PENOLONG PPD (SUMBER DAN TEKNOLOGI MAKLUMAT)"],
+    ["USTP", "PENOLONG PPD (SUMBER DAN TEKNOLOGI PENDIDIKAN)"],
   ];
-  for (const [jawatan, sektor] of jangka) {
-    assert.equal(sektorDariJawatan(jawatan), sektor, jawatan);
+  for (const [kod, jawatan] of pegawaiPpd) {
+    assert.equal(sektorDariJawatan(jawatan), LABEL[kod], jawatan);
   }
+});
+
+test("sektorDariJawatan: variasi ejaan dalam direktori_ppd", () => {
+  assert.equal(sektorDariJawatan("SISC+ ( MATEMATIK)"), "Sektor Pembelajaran");
+  assert.equal(sektorDariJawatan("SISC+ (MATEMATIK )"), "Sektor Pembelajaran");
+  assert.equal(sektorDariJawatan("PENOLONG PPD (PENTAKSIRAN & PEPERIKSAAN"), "Unit Pentaksiran dan Peperiksaan");
+  assert.equal(sektorDariJawatan(""), null);
+  assert.equal(sektorDariJawatan("JAWATAN TIDAK DIKENALI"), null);
 });
 
 test("susunCadanganPegawai: sektor dipilih didahulukan, carian merentas nama & jawatan", () => {

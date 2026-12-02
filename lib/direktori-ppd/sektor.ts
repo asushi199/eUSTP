@@ -4,12 +4,21 @@
  * untuk menyusun cadangan pegawai (sektor dipilih dahulu), bukan sekatan.
  */
 
+/**
+ * 9 sektor/unit PPD Manjung — sama dengan kumpulan `pegawai_ppd.sektor` (senarai pegawai PPD yang
+ * diselenggara USTP): PEMBELAJARAN, PENGURUSAN_SEKOLAH, PEMBANGUNAN_MURID, PERANCANGAN, PENGURUSAN,
+ * PENTAKSIRAN, PSIKOLOGI_KAUNSELING, USTP, PPD_PENTADBIRAN.
+ */
 export const SEKTOR_PPD = [
   "Sektor Pembelajaran",
   "Sektor Pengurusan Sekolah",
   "Sektor Pembangunan Murid",
   "Sektor Perancangan",
   "Sektor Pengurusan",
+  "Unit Pentaksiran dan Peperiksaan",
+  "Unit Psikologi dan Kaunseling",
+  "Unit Sumber dan Teknologi Pendidikan (USTP)",
+  "Pentadbiran PPD",
 ] as const;
 export type SektorPpd = (typeof SEKTOR_PPD)[number];
 
@@ -21,21 +30,28 @@ function normal(s: string): string {
   return s.toUpperCase().replace(/[^A-Z0-9+&]+/g, " ").replace(/\s+/g, " ").trim();
 }
 
-/** Sektor bagi jawatan dalam Direktori PPD; null = tidak dipadankan (cth. PPD sendiri). */
+/**
+ * Sektor bagi jawatan dalam Direktori PPD (ikut pengelasan `pegawai_ppd`, Dis 2026); null = tidak
+ * dipadankan. Susunan semakan penting: unit khusus dahulu, kemudian sektor (Timbalan PPD mengetuai
+ * sektor — nama sektor dalam kurungan), staf pentadbiran terakhir.
+ */
 export function sektorDariJawatan(jawatan: string): SektorPpd | null {
   const j = normal(jawatan);
   if (!j) return null;
-  // Timbalan PPD mengetuai sektor — nama sektor dalam kurungan.
+  if (j === "PEGAWAI PENDIDIKAN DAERAH") return "Pentadbiran PPD";
+  if (/SUMBER DAN TEKNOLOGI/.test(j)) return "Unit Sumber dan Teknologi Pendidikan (USTP)";
+  if (/PENTAKSIRAN|PEPERIKSAAN/.test(j)) return "Unit Pentaksiran dan Peperiksaan";
+  if (/KAUNSEL|PSIKOLOGI/.test(j)) return "Unit Psikologi dan Kaunseling";
   if (/PENGURUSAN SEKOLAH/.test(j)) return "Sektor Pengurusan Sekolah";
-  if (/PEMBANGUNAN MURID|BAKAT MURID|HAL EHWAL MURID|KAUNSEL|PSIKOLOGI/.test(j)) return "Sektor Pembangunan Murid";
+  if (/PEMBANGUNAN MURID|BAKAT MURID|HAL EHWAL MURID/.test(j)) return "Sektor Pembangunan Murid";
   if (/PERANCANGAN/.test(j)) return "Sektor Perancangan";
-  if (/^SIP\+|PENDIDIKAN SWASTA|PENTAKSIRAN|PEPERIKSAAN/.test(j)) return "Sektor Pengurusan Sekolah";
+  if (/^SIP\+|PENDIDIKAN SWASTA|PRASEKOLAH|RENDAH|MENENGAH|TINGKATAN 6/.test(j)) return "Sektor Pengurusan Sekolah";
+  if (/PEMBELAJARAN|SISC\+|PENDIDIKAN ISLAM|PENDIDIKAN KHAS|PEMULIHAN/.test(j)) return "Sektor Pembelajaran";
   if (
-    /PEMBELAJARAN|SISC\+|PENDIDIKAN ISLAM|PENDIDIKAN KHAS|PEMULIHAN|PRASEKOLAH|RENDAH|MENENGAH|SUMBER DAN TEKNOLOGI/.test(j)
+    /PEGAWAI TADBIR|AKAUNTAN|PEMBANTU TADBIR|PEMBANTU OPERASI|JURUTERA|JURUTEKNIK|PEMANDU|TEKNOLOGI MAKLUMAT|KEWANGAN|PENTADBIRAN|ASET/.test(j)
   ) {
-    return "Sektor Pembelajaran";
+    return "Sektor Pengurusan";
   }
-  if (/PEGAWAI TADBIR|AKAUNTAN|PEMBANTU TADBIR|JURUTERA|KEWANGAN|PENTADBIRAN|ASET/.test(j)) return "Sektor Pengurusan";
   return null;
 }
 
