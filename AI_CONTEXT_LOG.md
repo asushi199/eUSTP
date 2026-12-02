@@ -1,5 +1,15 @@
 # AI Context Log — NEXa Manjung
 
+## 2026-12-02 — Papan Admin: hub CoE Tools
+
+- Permintaan pengguna: kad **CoE Tools** pada Papan Admin dan data pentadbiran alat dipindahkan ke situ.
+  Hub baharu `/admin/tools` (Admin & Pegawai, `requireKandunganAccess`) memaut **Maklum Balas Sekolah**
+  (`/admin/maklum-balas`) dan **Verix** (`/admin/semak-ains`); kedua-dua kad dibuang daripada CoE Reports
+  (`/admin/pelaporan`) dan pautan "←" halaman itu kini ke CoE Tools. URL halaman alat TIDAK berubah
+  (ikut corak hub lain yang memaut ke laluan rata). `/admin/tools` ditambah ke `ADMIN_PAPAN_NESTED_PATHS`.
+- Disahkan: typecheck, eslint, `npm run build`, semakan setempat (Postgres sementara): kad pada Papan
+  Admin, hub, CoE Reports tanpa dua kad itu, pautan kembali; tiada ralat pelayan.
+
 ## 2026-12-02 — CoE Tools: Maklum Balas Sekolah (dipecah daripada MJKD)
 
 - Permintaan pengurusan: bahagian MJKD yang mengutip & memaparkan maklum balas sekolah dijadikan alat

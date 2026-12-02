@@ -189,7 +189,8 @@ GPICT/DELIMa/GPM, Tempahan PKG, Portal Sumber/Analisis/Maklumat Asas). Sumber as
 - **CoE Tools — Maklum Balas Sekolah** `/tools/maklum-balas` (dipecah daripada maklum balas MJKD, 2026-12-02):
   sektor/unit lain kumpul maklum balas sekolah (status 4 pilihan + catatan + bukti). **Kawalan USTP = satu
   pautan urus untuk satu penggunaan** — dijana di `/admin/maklum-balas` (had perkara, tarikh tutup
-  maksimum, gambar ya/tidak); hanya hash SHA-256 token disimpan, token dipapar sekali; jana semula =
+  maksimum, gambar ya/tidak; Papan Admin → kad CoE Tools `/admin/tools`, bersama Verix
+  `/admin/semak-ains` — alat baharu tambah kad di situ, bukan CoE Reports); hanya hash SHA-256 token disimpan, token dipapar sekali; jana semula =
   pautan lama mati; gantung = sekolah ditutup + sektor baca sahaja. Sektor urus di
   `/tools/maklum-balas/urus/<token>` (tiada log masuk — setiap action mengesahkan token); sekolah isi di
   `/tools/maklum-balas/isi/<KOD6>`. Kod `lib/maklum-balas/`, jadual `mb_*` (migrasi 0064). Modul ini

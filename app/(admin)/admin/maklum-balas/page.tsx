@@ -42,8 +42,8 @@ export default async function AdminMaklumBalasPage() {
 
   return (
     <>
-      <Link href="/admin/pelaporan" className="text-sm text-graphite hover:text-ink">
-        ← CoE Reports
+      <Link href="/admin/tools" className="text-sm text-graphite hover:text-ink">
+        ← CoE Tools
       </Link>
       <h1 className="mt-2 text-2xl font-semibold tracking-tight">{NAMA_ALAT_MB}</h1>
       <p className="mt-1 max-w-3xl text-sm text-graphite">

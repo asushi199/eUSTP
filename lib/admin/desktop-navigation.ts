@@ -19,6 +19,7 @@ export const ADMIN_PAPAN_NESTED_PATHS = [
   "/admin/laporan-akhbar",
   "/admin/mjkd",
   "/admin/kunjung-bantu",
+  "/admin/tools",
   "/admin/semak-ains",
   "/admin/maklum-balas",
   "/admin/laporan-ustp",

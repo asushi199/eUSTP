@@ -9,6 +9,7 @@ import {
   MEDIA_HUB,
   RESOURCES_HUB,
   TEMPAHAN_HUB,
+  TOOLS_HUB,
   getModuleAccent,
 } from "@/lib/module-theme";
 import {
@@ -94,6 +95,12 @@ export default async function AdminOverviewPage() {
         title: "CoE Analytics",
         description: "Kemas kini nombor DELIMa, DCS, Ains dan Pensijilan.",
         accent: getModuleAccent("/analisis"),
+      },
+      {
+        href: "/admin/tools",
+        title: TOOLS_HUB.title,
+        description: "Maklum Balas Sekolah (pautan urus sektor) dan penggunaan Verix.",
+        accent: TOOLS_HUB.accent,
       },
       {
         href: "/admin/resources",

@@ -24,8 +24,8 @@ export default async function AdminSemakAinsPage() {
 
   return (
     <>
-      <Link href="/admin/pelaporan" className="text-sm text-graphite hover:text-ink">
-        ← CoE Reports
+      <Link href="/admin/tools" className="text-sm text-graphite hover:text-ink">
+        ← CoE Tools
       </Link>
       <h1 className="mt-2 text-2xl font-semibold tracking-tight">Verix</h1>
       <p className="mt-1 text-sm text-graphite">
