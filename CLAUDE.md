@@ -196,7 +196,12 @@ GPICT/DELIMa/GPM, Tempahan PKG, Portal Sumber/Analisis/Maklumat Asas). Sumber as
   `/tools/maklum-balas/isi/<KOD6>`. Kod `lib/maklum-balas/`, jadual `mb_*` (migrasi 0064). Modul ini
   BERDIRI SENDIRI — jangan import dari `lib/mjkd/` (MJKD akan dibuang); helper sekolah dikongsi di
   `lib/sekolah/`. Borang awam dicache (tag `maklum-balas` + `mb:<KOD>`); tulisan baharu mesti
-  `revalidateTag(tagBorangMb(kod))`.
+  `revalidateTag(tagBorangMb(kod))`. **Mod Pembentangan** (salinan mod pembentangan MJKD, maklum balas
+  SAHAJA: Pembukaan → Papan Pemuka → perkara → Semua Soalan → Penutup) di
+  `components/maklum-balas/pembentangan/` + `lib/maklum-balas/pembentangan.ts`; dibuka dari tab
+  Keputusan (`/tools/maklum-balas/urus/<token>/pembentangan`, di luar kumpulan (public)) atau admin
+  (`/admin/maklum-balas/[id]/pembentangan`). Pengecualian reka bentuk sama seperti pembentangan MJKD
+  (kanvas 1920×1080, aksen emas, logo KPM/PPD). ★ Sorotan = `mb_jawapan_item.dipilih` (migrasi 0065).
 - Petak statistik DPD/PSS halaman utama disorok (`SHOW_LAPORAN_TILES=false`
   dalam `app/(public)/page.tsx`) — pelaporan 2026 masih guna Looker Studio.
 - **MJKD 2026 = satu acara, satu rekod `mjkd_mesyuarat`** (kehadiran, minit +

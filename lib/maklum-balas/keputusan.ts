@@ -23,7 +23,7 @@ export type DataKeputusan = {
   items: (Pick<ItemRow, "id" | "bil" | "perkara" | "tindakan" | "panduan" | "sasaran" | "sekolahKhusus" | "sort" | "aktif">)[];
   sekolah: SekolahKeputusan[];
   jawapan: (Pick<JawapanRow, "id" | "schoolCode" | "namaPengisi" | "jawatanPengisi"> & { tarikhHantar: string })[];
-  jawapanItem: Pick<JawapanItemRow, "id" | "jawapanId" | "itemId" | "status" | "catatan" | "pautanBukti" | "fotoBukti">[];
+  jawapanItem: Pick<JawapanItemRow, "id" | "jawapanId" | "itemId" | "status" | "catatan" | "pautanBukti" | "fotoBukti" | "dipilih">[];
 };
 
 /**
@@ -65,6 +65,7 @@ export async function muatDataKeputusan(
       catatan: it.catatan,
       pautanBukti: it.pautanBukti,
       fotoBukti: it.fotoBukti,
+      dipilih: it.dipilih,
     })),
   };
 }

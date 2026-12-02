@@ -1984,6 +1984,8 @@ export const mbJawapanItem = pgTable(
     pautanBukti: text("pautan_bukti").notNull().default(""),
     /** Gambar bukti (maks 3) di Google Drive: "drive/{fileId}". */
     fotoBukti: text("foto_bukti").array().notNull().default([]),
+    /** ★ Sorotan (tanda sektor untuk mod pembentangan) — tidak diubah semasa sekolah mengemas kini. */
+    dipilih: boolean("dipilih").notNull().default(false),
   },
   (t) => ({
     jawapanItemUq: uniqueIndex("mb_jawapan_item_jawapan_item_uq").on(t.jawapanId, t.itemId),

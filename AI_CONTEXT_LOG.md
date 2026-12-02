@@ -1,5 +1,34 @@
 # AI Context Log — NEXa Manjung
 
+## 2026-12-02 — Maklum Balas Sekolah: Mod Pembentangan (maklum balas sahaja)
+
+- Pengguna: mod pembentangan MJKD "masih diperlukan, hanya untuk jawapan ini". Dek dipindah daripada
+  MJKD v2 dan dihadkan kepada maklum balas: Pembukaan (tajuk borang, sektor, x sekolah menghantar) →
+  Papan Pemuka → satu slaid setiap perkara aktif (donut + mozek SEMUA sekolah terpakai) → Semua Soalan
+  (mozek sekolah → semua jawapan satu sekolah) → Penutup. Spotlight jawapan (catatan, bukti pautan/QR/
+  pratonton benam, gambar), lapisan status, Navigator (G), tema T, F/B/R/S/P/Esc, data langsung (versi
+  setiap 30 s + cache localStorage `mb-pentas-<id>`), denyutan BARU. TIADA kehadiran/minit/bahan/slaid
+  Canva/video. Teks "Para" → "Perkara".
+- Kod: komponen disalin ke `components/maklum-balas/pembentangan/` (Kanvas, Krom, Donut, Mozek, Spotlight*,
+  Navigator, pentas.css, slaid PapanPemuka/Perkara/SemuaSoalan + Pembukaan/Penutup baharu) — tidak
+  bergantung pada `lib/mjkd` (MJKD akan dibuang). Logik tulen `lib/maklum-balas/pembentangan.ts` (nama
+  medan `para`/`maklumBalasId`/`perkaraId` dikekalkan; pelayan memetakan `bil`→`para`). Logo disalin ke
+  `public/maklum-balas/`. Data: `lib/maklum-balas/pentas-data.ts` (`muatDataPentasMb`, `versiPentasMb` —
+  subquery Sorotan guna alias jadual kerana lajur "id" kabur, `tetapkanSorotanMb`). Tindakan: urus
+  (`urusDataPentasMb`/`urusVersiPentasMb` baca sahaja walau digantung; `urusSorotanMb` ditolak bila
+  digantung) dan admin (`adminDataPentasMb`/`adminVersiPentasMb`/`adminSorotanMb`).
+- Laluan: `/tools/maklum-balas/urus/<token>/pembentangan` (folder `app/tools/...` di luar (public) —
+  tiada menu; kanvas `position:fixed`) dan `/admin/maklum-balas/[id]/pembentangan`. Butang "Mod
+  Pembentangan" di tab Keputusan dan halaman admin borang. ★ Sorotan juga boleh ditogol dalam Keputusan →
+  Mengikut perkara (disorot di atas).
+- DB: migrasi `0065_mb_sorotan` = `mb_jawapan_item.dipilih boolean default false` (tambah lajur sahaja;
+  kemas kini sekolah TIDAK mengubahnya). **Sudah dijalankan pada DB sebenar** (2026-12-02, arahan
+  pengguna) SEBELUM kod ditolak — kod membaca lajur ini.
+- Disahkan: typecheck, eslint, ujian 113 (baharu `tests/maklum-balas/pembentangan.test.ts`), build;
+  setempat (Postgres sementara + 0065): muka depan, Papan Pemuka penuh, slaid perkara + mozek, Spotlight
+  + togol Sorotan (DB dikemas kini), R → versi "Langsung" (query versi sah), perubahan DB terus dikesan,
+  Semua Soalan → jawapan satu sekolah, togol Sorotan di Keputusan, laluan admin; tiada ralat pelayan.
+
 ## 2026-12-02 — Sektor jadi 9 (ikut pegawai_ppd) + domain pautan lama
 
 - Pengguna: senarai sektor sepatutnya 9. Disemak `pegawai_ppd.sektor` (senarai pegawai PPD diselenggara

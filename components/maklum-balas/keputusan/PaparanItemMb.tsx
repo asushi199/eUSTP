@@ -1,14 +1,20 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import FotoBuktiThumbsMb from "@/components/maklum-balas/FotoBuktiThumbsMb";
 import { STATUS_MB, STATUS_MB_LABEL, isStatusMb, type StatusMb } from "@/lib/maklum-balas/enums";
 import type { DataKeputusan } from "@/lib/maklum-balas/keputusan";
+import { urusSorotanMb } from "@/lib/actions/maklum-balas-urus";
 import { kiraStatus } from "@/lib/maklum-balas/ringkasan";
 import { itemUntukSekolah } from "@/lib/maklum-balas/sasaran";
 import { JENIS_SEKOLAH, labelJenisSekolah, type JenisSekolah } from "@/lib/sekolah/jenis-sekolah";
 
 type Props = {
+  /** Token pautan urus (togol ★ Sorotan). */
+  token: string;
+  /** false = borang digantung (Sorotan tidak boleh diubah). */
+  bolehSorot: boolean;
   /** Laluan halaman (tanpa query) — URL dikemas kini dengan replaceState. */
   laluan: string;
   data: DataKeputusan;
@@ -21,7 +27,12 @@ type Props = {
  * "Mengikut perkara": semua jawapan sekolah bagi satu perkara. Data sudah dimuat, jadi bertukar
  * perkara / tapisan dibuat di pelayar (tiada navigasi pelayan).
  */
-export default function PaparanItemMb({ laluan, data, ...awal }: Props) {
+export default function PaparanItemMb({ token, bolehSorot, laluan, data, ...awal }: Props) {
+  const router = useRouter();
+  const [, startTransition] = useTransition();
+  /** Sorotan optimistik (id jawapan item -> nilai) sehingga data pelayan disegarkan. */
+  const [sorotan, setSorotan] = useState<Record<string, boolean>>({});
+  const [ralatSorot, setRalatSorot] = useState<string | null>(null);
   const [itemId, setItemId] = useState(awal.itemId);
   const [status, setStatus] = useState<StatusMb | "">(awal.status);
   const [jenis, setJenis] = useState<JenisSekolah | "">(awal.jenis);
@@ -56,7 +67,25 @@ export default function PaparanItemMb({ laluan, data, ...awal }: Props) {
     .sort((a, b) => a.j.schoolCode.localeCompare(b.j.schoolCode));
   const bilangan = kiraStatus(semua.map((x) => x.it));
   const dijangka = data.sekolah.filter((s) => itemUntukSekolah([item], s).length > 0).length;
-  const senarai = semua.filter((x) => (!status || x.it.status === status) && (!jenis || x.sekolah!.jenis === jenis));
+  const disorot = (it: { id: string; dipilih: boolean }) => sorotan[it.id] ?? it.dipilih;
+  // ★ Sorotan di atas; tanda sahaja (susunan pembentangan ikut mozek).
+  const senarai = semua
+    .filter((x) => (!status || x.it.status === status) && (!jenis || x.sekolah!.jenis === jenis))
+    .sort((a, b) => Number(disorot(b.it)) - Number(disorot(a.it)));
+
+  function togolSorotan(id: string, nilai: boolean) {
+    setRalatSorot(null);
+    setSorotan((m) => ({ ...m, [id]: nilai }));
+    startTransition(async () => {
+      const res = await urusSorotanMb(token, id, nilai).catch(() => ({ ok: false, error: undefined }));
+      if (!res.ok) {
+        setSorotan((m) => ({ ...m, [id]: !nilai }));
+        setRalatSorot(res.error ?? "Gagal mengemas kini sorotan.");
+        return;
+      }
+      router.refresh();
+    });
+  }
   const kelas = (a: boolean) => (a ? "btn-ink btn-sm" : "btn-outline-ink btn-sm");
 
   return (
@@ -93,7 +122,7 @@ export default function PaparanItemMb({ laluan, data, ...awal }: Props) {
           <li className="status-badge">Belum menjawab {Math.max(dijangka - semua.length, 0)}</li>
         </ul>
         <p className="mt-2 text-xs text-graphite">
-          {semua.length} / {dijangka} sekolah telah menjawab
+          {semua.length} / {dijangka} sekolah telah menjawab · {semua.filter((x) => disorot(x.it)).length} ★ Sorotan
         </p>
       </div>
 
@@ -134,12 +163,14 @@ export default function PaparanItemMb({ laluan, data, ...awal }: Props) {
         </div>
       </div>
 
+      {ralatSorot ? <p className="text-sm text-bloom-deep">{ralatSorot}</p> : null}
+
       {senarai.length === 0 ? (
         <p className="card p-6 text-sm text-graphite">Tiada jawapan sepadan dengan tapisan.</p>
       ) : (
         <ul className="space-y-3">
           {senarai.map(({ it, j, sekolah }) => (
-            <li key={it.id} className="card p-5">
+            <li key={it.id} className={`card p-5 ${disorot(it) ? "border-ink" : ""}`}>
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <p className="font-semibold text-ink">
@@ -172,6 +203,17 @@ export default function PaparanItemMb({ laluan, data, ...awal }: Props) {
                 </p>
               ) : null}
               <FotoBuktiThumbsMb foto={it.fotoBukti} className="mt-3" />
+              {bolehSorot ? (
+                <button
+                  type="button"
+                  className={`${disorot(it) ? "btn-ink" : "btn-outline-ink"} btn-sm mt-4`}
+                  aria-pressed={disorot(it)}
+                  onClick={() => togolSorotan(it.id, !disorot(it))}
+                  title="Tanda jawapan untuk dipaparkan / dibaca dalam Mod Pembentangan (kekunci S)"
+                >
+                  {disorot(it) ? "★ Sorotan" : "☆ Tanda Sorotan"}
+                </button>
+              ) : null}
             </li>
           ))}
         </ul>

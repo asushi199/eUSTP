@@ -16,6 +16,8 @@ import {
   tambahHari,
 } from "@/lib/maklum-balas/enums";
 import { getBorangById, tagBorangMb } from "@/lib/maklum-balas/queries";
+import type { DataPentas, VersiPentas } from "@/lib/maklum-balas/pembentangan";
+import { muatDataPentasMb, tetapkanSorotanMb, versiPentasMb } from "@/lib/maklum-balas/pentas-data";
 import { janaKodAwam, janaTokenUrus } from "@/lib/maklum-balas/token";
 import { isRalatTimeoutDb, MESEJ_DB_PERLAHAN } from "@/lib/maklum-balas/ralat";
 
@@ -184,5 +186,47 @@ export async function adminPadamBorangMb(id: string, sahKod: string): Promise<Ad
     return { ok: true };
   } catch (e) {
     return { ok: false, error: isRalatTimeoutDb(e) ? MESEJ_DB_PERLAHAN : "Gagal memadam borang." };
+  }
+}
+
+/* ============================ Mod pembentangan (USTP) ============================ */
+
+type HasilPentas<T> = ({ ok: true } & T) | { ok: false; error: string };
+
+export async function adminDataPentasMb(id: string): Promise<HasilPentas<{ data: DataPentas }>> {
+  await requireKandunganAccess();
+  try {
+    return await withDbTimeout(
+      (async () => {
+        const borang = await getBorangById(id);
+        if (!borang) return { ok: false as const, error: "Borang tidak dijumpai." };
+        return { ok: true as const, data: await muatDataPentasMb(borang) };
+      })(),
+      12_000,
+    );
+  } catch (e) {
+    return { ok: false, error: isRalatTimeoutDb(e) ? MESEJ_DB_PERLAHAN : "Gagal memuat data." };
+  }
+}
+
+export async function adminVersiPentasMb(id: string): Promise<HasilPentas<{ versi: VersiPentas }>> {
+  await requireKandunganAccess();
+  if (!/^[0-9a-f-]{36}$/i.test(String(id ?? ""))) return { ok: false, error: "Borang tidak dijumpai." };
+  try {
+    const versi = await withDbTimeout(versiPentasMb(id));
+    return versi ? { ok: true, versi } : { ok: false, error: "Borang tidak dijumpai." };
+  } catch (e) {
+    return { ok: false, error: isRalatTimeoutDb(e) ? MESEJ_DB_PERLAHAN : "Gagal menyemak data." };
+  }
+}
+
+export async function adminSorotanMb(itemId: string, dipilih: boolean): Promise<AdminMbResult> {
+  await requireKandunganAccess();
+  if (!/^[0-9a-f-]{36}$/i.test(String(itemId ?? ""))) return { ok: false, error: "Jawapan tidak dijumpai." };
+  try {
+    const ada = await withDbTimeout(tetapkanSorotanMb(itemId, dipilih));
+    return ada ? { ok: true } : { ok: false, error: "Jawapan tidak dijumpai." };
+  } catch (e) {
+    return { ok: false, error: isRalatTimeoutDb(e) ? MESEJ_DB_PERLAHAN : "Gagal mengemas kini sorotan." };
   }
 }

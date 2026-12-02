@@ -82,6 +82,9 @@ export default async function AdminMaklumBalasDetailPage({ params }: Props) {
           <a href={`/admin/maklum-balas/${b.id}/eksport`} className="btn-outline-ink btn-sm">
             Eksport CSV
           </a>
+          <a href={`/admin/maklum-balas/${b.id}/pembentangan`} className="btn-primary btn-sm">
+            Mod Pembentangan
+          </a>
         </div>
       </div>
 

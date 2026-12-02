@@ -212,7 +212,13 @@ export async function listJawapanBorang(
   const ids = jawapan.map((j) => j.id);
   if (opts.denganTeks === false) {
     const ringkas = await db
-      .select({ id: mbJawapanItem.id, jawapanId: mbJawapanItem.jawapanId, itemId: mbJawapanItem.itemId, status: mbJawapanItem.status })
+      .select({
+        id: mbJawapanItem.id,
+        jawapanId: mbJawapanItem.jawapanId,
+        itemId: mbJawapanItem.itemId,
+        status: mbJawapanItem.status,
+        dipilih: mbJawapanItem.dipilih,
+      })
       .from(mbJawapanItem)
       .where(inArray(mbJawapanItem.jawapanId, ids));
     return {

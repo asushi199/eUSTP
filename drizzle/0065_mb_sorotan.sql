@@ -1,0 +1,1 @@
+ALTER TABLE "mb_jawapan_item" ADD COLUMN "dipilih" boolean DEFAULT false NOT NULL;

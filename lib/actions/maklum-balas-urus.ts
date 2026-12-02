@@ -18,6 +18,8 @@ import {
   MESEJ_DIGANTUNG,
   MESEJ_PAUTAN_URUS_TIDAK_SAH,
 } from "@/lib/maklum-balas/ralat";
+import type { DataPentas, VersiPentas } from "@/lib/maklum-balas/pembentangan";
+import { muatDataPentasMb, tetapkanSorotanMb, versiPentasMb } from "@/lib/maklum-balas/pentas-data";
 import { janaTiket } from "@/lib/maklum-balas/token";
 import { laluanUrus } from "@/lib/maklum-balas/url";
 import { itemInputSchema, tetapanSchema, type ItemInput } from "@/lib/maklum-balas/validation";
@@ -377,5 +379,60 @@ export async function urusJanaTiketMb(token: string, schoolCode: string): Promis
     );
   } catch (e) {
     return ralat(e, "Gagal menjana tiket.");
+  }
+}
+
+/* ============================ Mod pembentangan ============================ */
+
+type HasilPentas<T> = ({ ok: true } & T) | { ok: false; error: string };
+
+/** Data penuh mod pembentangan (baca sahaja — juga semasa digantung). */
+export async function urusDataPentasMb(token: string): Promise<HasilPentas<{ data: DataPentas }>> {
+  try {
+    return await withDbTimeout(
+      (async () => {
+        const borang = await getBorangByToken(String(token ?? ""));
+        if (!borang) return { ok: false as const, error: MESEJ_PAUTAN_URUS_TIDAK_SAH };
+        return { ok: true as const, data: await muatDataPentasMb(borang) };
+      })(),
+      12_000,
+    );
+  } catch (e) {
+    return { ok: false, error: isRalatTimeoutDb(e) ? MESEJ_DB_PERLAHAN : "Gagal memuat data." };
+  }
+}
+
+/** Tandatangan ringan untuk polling mod pembentangan. */
+export async function urusVersiPentasMb(token: string): Promise<HasilPentas<{ versi: VersiPentas }>> {
+  try {
+    return await withDbTimeout(
+      (async () => {
+        const borang = await getBorangByToken(String(token ?? ""));
+        if (!borang) return { ok: false as const, error: MESEJ_PAUTAN_URUS_TIDAK_SAH };
+        const versi = await versiPentasMb(borang.id);
+        return versi ? { ok: true as const, versi } : { ok: false as const, error: "Borang tidak dijumpai." };
+      })(),
+    );
+  } catch (e) {
+    return { ok: false, error: isRalatTimeoutDb(e) ? MESEJ_DB_PERLAHAN : "Gagal menyemak data." };
+  }
+}
+
+/** ★ Sorotan satu jawapan (tanda untuk dibaca/dipaparkan semasa pembentangan). */
+export async function urusSorotanMb(token: string, itemId: string, dipilih: boolean): Promise<UrusMbResult> {
+  if (!UUID.test(String(itemId ?? ""))) return { ok: false, error: "Jawapan tidak dijumpai." };
+  try {
+    return await withDbTimeout(
+      (async () => {
+        const sah = await sahkanUrus(token);
+        if (!sah.ok) return sah;
+        const ada = await tetapkanSorotanMb(itemId, dipilih, sah.borang.id);
+        if (!ada) return { ok: false, error: "Jawapan tidak dijumpai." };
+        revalidatePath(laluanUrus(token));
+        return { ok: true };
+      })(),
+    );
+  } catch (e) {
+    return ralat(e, "Gagal mengemas kini sorotan.");
   }
 }

@@ -276,9 +276,14 @@ export default async function UrusBorangMbPage({ params, searchParams }: Props) 
                   </Link>
                 ))}
               </nav>
-              <a href={`${laluan}/eksport`} className="btn-outline-ink btn-sm">
-                Eksport CSV
-              </a>
+              <div className="flex flex-wrap gap-2">
+                <a href={`${laluan}/eksport`} className="btn-outline-ink btn-sm">
+                  Eksport CSV
+                </a>
+                <a href={`${laluan}/pembentangan`} className="btn-primary btn-sm">
+                  Mod Pembentangan
+                </a>
+              </div>
             </div>
             {paparan === "kemajuan" ? (
               <PaparanKemajuanMb data={keputusan} sekolahHref={sekolahHref} />
@@ -302,6 +307,8 @@ export default async function UrusBorangMbPage({ params, searchParams }: Props) 
             ) : (
               <PaparanItemMb
                 key={`${sp.p ?? ""}|${status}|${jenis}`}
+                token={token}
+                bolehSorot={!borang.digantung}
                 laluan={laluan}
                 data={keputusan}
                 itemId={sp.p ?? ""}
