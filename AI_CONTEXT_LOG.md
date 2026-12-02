@@ -1,5 +1,24 @@
 # AI Context Log — NEXa Manjung
 
+## 2026-12-02 — Maklum Balas Sekolah: sektor senarai tetap + pegawai dari Direktori PPD
+
+- Permintaan pengguna: borang jana pautan urus — **Sektor** jadi senarai juntai (tetap), **Pegawai
+  bertanggungjawab** jadi combobox daripada Direktori PPD tetapi nama di luar senarai boleh ditaip (pegawai
+  baharu). Juga papan kad Papan Admin disusun ikut halaman utama awam (Analytics, Reports, Resources,
+  Directory, Services, Media, Tools, kemudian Sandaran Data).
+- `direktori_ppd` tiada lajur sektor → `lib/direktori-ppd/sektor.ts`: `SEKTOR_PPD` (Pembelajaran,
+  Pengurusan Sekolah, Pembangunan Murid, Perancangan, Pengurusan) + `sektorDariJawatan` (TPPD (X) → X;
+  SISC+/Penolong PPD kurikulum/USTP → Pembelajaran; SIP+/Pendidikan Swasta/Pentaksiran → Pengurusan
+  Sekolah; HEM/Bakat Murid/Kaunselor → Pembangunan Murid; PPT/Akauntan/PT/Jurutera → Pengurusan; PPD
+  sendiri → tiada). Padanan hanya menyusun cadangan (sektor dipilih dahulu, kemudian "Pegawai lain") —
+  bukan sekatan. Jika jawatan baharu tersalah sektor, ubah regex di situ (ada ujian
+  `tests/direktori-ppd/sektor.test.ts` dengan semua jawatan Dis 2026).
+- `listPegawaiPilihan()` (nama + jawatan sahaja, TIADA telefon; baris "Penyuraian …" dibuang). Pelayan
+  menerima sektor dalam senarai sahaja, kecuali sektor sedia ada borang lama (dipapar "(lama)").
+  Memilih pegawai ketika sektor kosong mengisi sektor secara automatik.
+- Disahkan: typecheck, eslint, ujian (14), build, setempat: pilih sektor → cadangan tersusun, carian,
+  papan kekunci, nama baharu disimpan seperti ditaip, borang lama "Sektor Ujian" kekal & boleh disimpan.
+
 ## 2026-12-02 — Papan Admin: hub CoE Tools
 
 - Permintaan pengguna: kad **CoE Tools** pada Papan Admin dan data pentadbiran alat dipindahkan ke situ.

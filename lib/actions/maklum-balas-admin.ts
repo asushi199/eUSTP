@@ -6,6 +6,7 @@ import { z } from "zod";
 import { db, withDbTimeout } from "@/lib/db";
 import { mbBorang } from "@/lib/schema";
 import { requireKandunganAccess } from "@/lib/rbac";
+import { isSektorPpd } from "@/lib/direktori-ppd/sektor";
 import {
   HAD_ITEM_LALAI,
   HAD_ITEM_MAKS,
@@ -28,7 +29,7 @@ export type AdminMbResult = {
 };
 
 const hadSchema = z.object({
-  sektor: z.string().trim().min(2, "Sila isi sektor / unit.").max(120, "Nama sektor terlalu panjang."),
+  sektor: z.string().trim().min(2, "Sila pilih sektor.").max(120, "Nama sektor terlalu panjang."),
   pegawai: z.string().trim().min(2, "Sila isi nama pegawai.").max(120, "Nama pegawai terlalu panjang."),
   tujuan: z.string().trim().max(500, "Tujuan terlalu panjang (maks 500)."),
   hadItem: z.coerce
@@ -40,7 +41,8 @@ const hadSchema = z.object({
   bolehGambar: z.boolean(),
 });
 
-function bacaHad(formData: FormData) {
+/** `sektorSediaAda` = sektor semasa borang (kemas kini) — nama lama di luar senarai tetap masih diterima. */
+function bacaHad(formData: FormData, sektorSediaAda?: string) {
   const parsed = hadSchema.safeParse({
     sektor: formData.get("sektor") ?? "",
     pegawai: formData.get("pegawai") ?? "",
@@ -51,6 +53,9 @@ function bacaHad(formData: FormData) {
   });
   if (!parsed.success) {
     return { ok: false as const, error: parsed.error.issues[0]?.message ?? "Input tidak sah." };
+  }
+  if (!isSektorPpd(parsed.data.sektor) && parsed.data.sektor !== sektorSediaAda) {
+    return { ok: false as const, error: "Sila pilih sektor daripada senarai." };
   }
   const t = parsed.data.tarikhTutupMaks;
   const hari = hariIniKl();
@@ -104,11 +109,11 @@ export async function adminCiptaBorangMb(formData: FormData): Promise<AdminMbRes
 /** Kemas kini maklumat & had borang. Tarikh tutup sektor dipendekkan jika melebihi had baharu. */
 export async function adminKemaskiniBorangMb(id: string, formData: FormData): Promise<AdminMbResult> {
   await requireKandunganAccess();
-  const had = bacaHad(formData);
-  if (!had.ok) return { ok: false, error: had.error };
   try {
     const borang = await withDbTimeout(getBorangById(id));
     if (!borang) return { ok: false, error: "Borang tidak dijumpai." };
+    const had = bacaHad(formData, borang.sektor);
+    if (!had.ok) return { ok: false, error: had.error };
     const tarikhTutup =
       borang.tarikhTutup && borang.tarikhTutup > had.data.tarikhTutupMaks
         ? had.data.tarikhTutupMaks

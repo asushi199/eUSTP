@@ -8,6 +8,7 @@ import {
   adminKemaskiniBorangMb,
   adminPadamBorangMb,
 } from "@/lib/actions/maklum-balas-admin";
+import type { PegawaiPilihan } from "@/lib/direktori-ppd/sektor";
 import MedanHadMb, { type NilaiHad } from "./MedanHadMb";
 import PautanBaharuMb from "./PautanBaharuMb";
 
@@ -18,7 +19,7 @@ export default function AdminKawalanBorangMb({
   digantung,
   baseUrl,
   nilai,
-  sektorCadangan,
+  pegawaiPilihan,
   hariIni,
   tarikhMaksMuktamad,
 }: {
@@ -27,7 +28,7 @@ export default function AdminKawalanBorangMb({
   digantung: boolean;
   baseUrl: string;
   nilai: NilaiHad;
-  sektorCadangan: string[];
+  pegawaiPilihan: PegawaiPilihan[];
   hariIni: string;
   tarikhMaksMuktamad: string;
 }) {
@@ -94,7 +95,7 @@ export default function AdminKawalanBorangMb({
         <h2 className="text-lg font-semibold">Maklumat & had</h2>
         <MedanHadMb
           awal={nilai}
-          sektorCadangan={sektorCadangan}
+          pegawaiPilihan={pegawaiPilihan}
           hariIni={hariIni}
           tarikhMaksMuktamad={tarikhMaksMuktamad}
         />

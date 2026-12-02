@@ -15,14 +15,15 @@ import {
   statusBorang,
   tambahHari,
 } from "@/lib/maklum-balas/enums";
-import { listBorangAdmin, listSektorPernah } from "@/lib/maklum-balas/queries";
+import { listPegawaiPilihan } from "@/lib/direktori-ppd/queries";
+import { listBorangAdmin } from "@/lib/maklum-balas/queries";
 
 export const dynamic = "force-dynamic";
 
 async function muat() {
   const borang = await listBorangAdmin();
-  const sektor = await listSektorPernah();
-  return { borang, sektor };
+  const pegawai = await listPegawaiPilihan();
+  return { borang, pegawai };
 }
 
 export default async function AdminMaklumBalasPage() {
@@ -55,7 +56,7 @@ export default async function AdminMaklumBalasPage() {
       <div className="mt-8">
         <AdminBorangBaharuMb
           baseUrl={baseUrl}
-          sektorCadangan={data.sektor}
+          pegawaiPilihan={data.pegawai}
           hariIni={hari}
           tarikhMaksMuktamad={tambahHari(hari, HARI_BUKA_MAKS)}
           awal={{

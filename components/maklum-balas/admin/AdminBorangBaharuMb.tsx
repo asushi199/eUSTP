@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { adminCiptaBorangMb } from "@/lib/actions/maklum-balas-admin";
+import type { PegawaiPilihan } from "@/lib/direktori-ppd/sektor";
 import MedanHadMb, { type NilaiHad } from "./MedanHadMb";
 import PautanBaharuMb from "./PautanBaharuMb";
 
@@ -11,13 +12,13 @@ type Hasil = { token: string; nilai: NilaiHad };
 /** Borang USTP: cipta borang baharu untuk satu sektor + papar pautan urus sekali. */
 export default function AdminBorangBaharuMb({
   baseUrl,
-  sektorCadangan,
+  pegawaiPilihan,
   awal,
   hariIni,
   tarikhMaksMuktamad,
 }: {
   baseUrl: string;
-  sektorCadangan: string[];
+  pegawaiPilihan: PegawaiPilihan[];
   awal: NilaiHad;
   hariIni: string;
   tarikhMaksMuktamad: string;
@@ -79,7 +80,7 @@ export default function AdminBorangBaharuMb({
       </div>
       <MedanHadMb
         awal={awal}
-        sektorCadangan={sektorCadangan}
+        pegawaiPilihan={pegawaiPilihan}
         hariIni={hariIni}
         tarikhMaksMuktamad={tarikhMaksMuktamad}
       />

@@ -15,7 +15,8 @@ import {
   statusBorang,
   tambahHari,
 } from "@/lib/maklum-balas/enums";
-import { getBorangById, listBorangAdmin, listSektorPernah } from "@/lib/maklum-balas/queries";
+import { listPegawaiPilihan } from "@/lib/direktori-ppd/queries";
+import { getBorangById, listBorangAdmin } from "@/lib/maklum-balas/queries";
 import { laluanIsi } from "@/lib/maklum-balas/url";
 
 export const dynamic = "force-dynamic";
@@ -27,8 +28,8 @@ async function muat(id: string) {
   if (!borang) return null;
   const semua = await listBorangAdmin();
   const kiraan = semua.find((b) => b.id === borang.id);
-  const sektor = await listSektorPernah();
-  return { borang, bilItem: kiraan?.bilItem ?? 0, bilJawapan: kiraan?.bilJawapan ?? 0, sektor };
+  const pegawai = await listPegawaiPilihan();
+  return { borang, bilItem: kiraan?.bilItem ?? 0, bilJawapan: kiraan?.bilJawapan ?? 0, pegawai };
 }
 
 export default async function AdminMaklumBalasDetailPage({ params }: Props) {
@@ -45,7 +46,7 @@ export default async function AdminMaklumBalasDetailPage({ params }: Props) {
     );
   }
   if (!data) notFound();
-  const { borang: b, bilItem, bilJawapan, sektor } = data;
+  const { borang: b, bilItem, bilJawapan, pegawai } = data;
   const baseUrl = await resolveBaseUrl();
   const hari = hariIniKl();
   const st = statusBorang(b);
@@ -99,7 +100,7 @@ export default async function AdminMaklumBalasDetailPage({ params }: Props) {
           kodAwam={b.kodAwam}
           digantung={b.digantung}
           baseUrl={baseUrl}
-          sektorCadangan={sektor}
+          pegawaiPilihan={pegawai}
           hariIni={hari}
           tarikhMaksMuktamad={tambahHari(hari, HARI_BUKA_MAKS)}
           nilai={{

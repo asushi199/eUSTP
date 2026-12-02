@@ -278,9 +278,3 @@ export async function listBorangAdmin(): Promise<BorangAdminBaris[]> {
     bilJawapan: bilJawapan.get(b.id) ?? 0,
   }));
 }
-
-/** Nama sektor yang pernah digunakan (cadangan borang baharu). */
-export async function listSektorPernah(): Promise<string[]> {
-  const rows = await db.selectDistinct({ sektor: mbBorang.sektor }).from(mbBorang);
-  return rows.map((r) => r.sektor).filter(Boolean).sort((a, b) => a.localeCompare(b, "ms"));
-}

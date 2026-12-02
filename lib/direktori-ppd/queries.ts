@@ -3,6 +3,7 @@ import { asc } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { requireUser } from "@/lib/rbac";
 import { direktoriPpd } from "@/lib/schema";
+import { sektorDariJawatan, type PegawaiPilihan } from "./sektor";
 
 export type DirektoriPpdItem = {
   id: number;
@@ -25,6 +26,21 @@ export async function listDirektoriPpd(): Promise<DirektoriPpdItem[]> {
     })
     .from(direktoriPpd)
     .orderBy(asc(direktoriPpd.sort), asc(direktoriPpd.id));
+}
+
+/**
+ * Pilihan pegawai (nama + jawatan + sektor dipadankan) untuk borang staf — TANPA no. telefon.
+ * Baris kekosongan ("Penyuraian …") tidak disenaraikan.
+ */
+export async function listPegawaiPilihan(): Promise<PegawaiPilihan[]> {
+  await requireUser();
+  const rows = await db
+    .select({ nama: direktoriPpd.nama, jawatan: direktoriPpd.jawatan })
+    .from(direktoriPpd)
+    .orderBy(asc(direktoriPpd.sort), asc(direktoriPpd.id));
+  return rows
+    .filter((r) => r.nama.trim() && !/^penyuraian\b/i.test(r.jawatan.trim()))
+    .map((r) => ({ nama: r.nama, jawatan: r.jawatan, sektor: sektorDariJawatan(r.jawatan) }));
 }
 
 export async function loadDirektoriPpd() {

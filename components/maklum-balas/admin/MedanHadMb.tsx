@@ -1,4 +1,9 @@
+"use client";
+
+import { useState } from "react";
+import { SEKTOR_PPD, isSektorPpd, type PegawaiPilihan } from "@/lib/direktori-ppd/sektor";
 import { HAD_ITEM_MAKS } from "@/lib/maklum-balas/enums";
+import PegawaiCombobox from "./PegawaiCombobox";
 
 export type NilaiHad = {
   sektor: string;
@@ -12,49 +17,59 @@ export type NilaiHad = {
 /** Medan had borang (cipta & kemas kini oleh USTP). */
 export default function MedanHadMb({
   awal,
-  sektorCadangan,
+  pegawaiPilihan,
   hariIni,
   tarikhMaksMuktamad,
 }: {
   awal: NilaiHad;
-  sektorCadangan: string[];
+  /** Pegawai Direktori PPD (nama + jawatan + sektor dipadankan). */
+  pegawaiPilihan: PegawaiPilihan[];
   hariIni: string;
   tarikhMaksMuktamad: string;
 }) {
+  const [sektor, setSektor] = useState(awal.sektor);
+  // Borang lama dengan nama sektor di luar senarai tetap — kekalkan sebagai pilihan.
+  const sektorLama = awal.sektor && !isSektorPpd(awal.sektor) ? awal.sektor : null;
+
   return (
     <div className="grid gap-4 sm:grid-cols-2">
       <div>
         <label className="label" htmlFor="mb-sektor">
-          Sektor / unit *
+          Sektor *
         </label>
-        <input
+        <select
           id="mb-sektor"
           name="sektor"
           className="input"
           required
-          maxLength={120}
-          list="mb-sektor-cadangan"
-          defaultValue={awal.sektor}
-          placeholder="Contoh: Sektor Pembelajaran"
-        />
-        <datalist id="mb-sektor-cadangan">
-          {sektorCadangan.map((s) => (
-            <option key={s} value={s} />
+          value={sektor}
+          onChange={(e) => setSektor(e.target.value)}
+        >
+          <option value="" disabled>
+            Pilih sektor…
+          </option>
+          {SEKTOR_PPD.map((s) => (
+            <option key={s} value={s}>
+              {s}
+            </option>
           ))}
-        </datalist>
+          {sektorLama ? <option value={sektorLama}>{sektorLama} (lama)</option> : null}
+        </select>
       </div>
       <div>
         <label className="label" htmlFor="mb-pegawai">
           Pegawai bertanggungjawab *
         </label>
-        <input
+        <PegawaiCombobox
           id="mb-pegawai"
           name="pegawai"
-          className="input"
-          required
-          maxLength={120}
-          defaultValue={awal.pegawai}
-          placeholder="Nama pegawai yang memohon"
+          senarai={pegawaiPilihan}
+          sektor={sektor}
+          nilaiAwal={awal.pegawai}
+          onPilih={(p) => {
+            // Sektor belum dipilih → isi daripada jawatan pegawai yang dipilih.
+            if (!sektor && p.sektor) setSektor(p.sektor);
+          }}
         />
       </div>
       <div className="sm:col-span-2">
