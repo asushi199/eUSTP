@@ -65,57 +65,59 @@ export default async function AdminOverviewPage() {
     peralatan: equipmentPending,
   });
 
-  const cards: AdminCard[] = [
-    {
-      href: "/admin/booking",
-      title: TEMPAHAN_HUB.title,
-      description: urusKandungan
-        ? "Khidmat Bantu, Tempahan Bilik dan Aset dalam satu tempat."
-        : "Tempahan Bilik dan Aset dalam satu tempat.",
-      accent: TEMPAHAN_HUB.accent,
-      badge: bookingPending,
-    },
-  ];
-  if (urusKandungan) {
-    cards.push(
-      {
-        href: "/admin/direktori",
-        title: "CoE Directory",
-        description: "Direktori Sekolah dan Direktori USTP — perhubungan, pegawai dan tetapan.",
-        accent: getModuleAccent("/direktori"),
-      },
-      {
-        href: "/admin/pelaporan",
-        title: "CoE Reports",
-        description: "Semak laporan DPD, PSS dan Akhbar, serta muat naik CSV Tebus Buku.",
-        accent: LAPORAN_HUB.accent,
-      },
-      {
-        href: "/admin/analisis",
-        title: "CoE Analytics",
-        description: "Kemas kini nombor DELIMa, DCS, Ains dan Pensijilan.",
-        accent: getModuleAccent("/analisis"),
-      },
-      {
-        href: "/admin/tools",
-        title: TOOLS_HUB.title,
-        description: "Maklum Balas Sekolah (pautan urus sektor) dan penggunaan Verix.",
-        accent: TOOLS_HUB.accent,
-      },
-      {
-        href: "/admin/resources",
-        title: "CoE Resources",
-        description: "Urus surat, pekeliling, nota dan arkib kertas kerja.",
-        accent: RESOURCES_HUB.accent,
-      },
-      {
-        href: "/admin/media",
-        title: "CoE Media",
-        description: "Urus video dan gambar program mengikut bulan.",
-        accent: MEDIA_HUB.accent,
-      },
-    );
-  }
+  const services: AdminCard = {
+    href: "/admin/booking",
+    title: TEMPAHAN_HUB.title,
+    description: urusKandungan
+      ? "Khidmat Bantu, Tempahan Bilik dan Aset dalam satu tempat."
+      : "Tempahan Bilik dan Aset dalam satu tempat.",
+    accent: TEMPAHAN_HUB.accent,
+    badge: bookingPending,
+  };
+
+  // Susunan ikut halaman utama awam: jalur Analytics, kemudian kad HOME_MODULES
+  // (Reports, Resources, Directory, Services, Media, Tools); Sandaran Data di hujung.
+  const cards: AdminCard[] = urusKandungan
+    ? [
+        {
+          href: "/admin/analisis",
+          title: "CoE Analytics",
+          description: "Kemas kini nombor DELIMa, DCS, Ains dan Pensijilan.",
+          accent: getModuleAccent("/analisis"),
+        },
+        {
+          href: "/admin/pelaporan",
+          title: "CoE Reports",
+          description: "Semak laporan DPD, PSS dan Akhbar, serta muat naik CSV Tebus Buku.",
+          accent: LAPORAN_HUB.accent,
+        },
+        {
+          href: "/admin/resources",
+          title: "CoE Resources",
+          description: "Urus surat, pekeliling, nota dan arkib kertas kerja.",
+          accent: RESOURCES_HUB.accent,
+        },
+        {
+          href: "/admin/direktori",
+          title: "CoE Directory",
+          description: "Direktori Sekolah dan Direktori USTP — perhubungan, pegawai dan tetapan.",
+          accent: getModuleAccent("/direktori"),
+        },
+        services,
+        {
+          href: "/admin/media",
+          title: "CoE Media",
+          description: "Urus video dan gambar program mengikut bulan.",
+          accent: MEDIA_HUB.accent,
+        },
+        {
+          href: "/admin/tools",
+          title: TOOLS_HUB.title,
+          description: "Maklum Balas Sekolah (pautan urus sektor) dan penggunaan Verix.",
+          accent: TOOLS_HUB.accent,
+        },
+      ]
+    : [services];
   if (user.peranan === "Admin") {
     cards.push({
       href: "/admin/backup",
