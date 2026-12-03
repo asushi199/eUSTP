@@ -9,6 +9,11 @@
   72 → 78). Tinggal 12 Dalam Proses; cukup sasaran tetapi terlebih daftar: SK Seri Selamat, SK
   Methodist (ACS), SMK Batu Sepuluh, SMK Pantai Remis. Dibaca dengan Dashboard per sekolah; halaman
   utama langsung papar 96.8% (Dibaca 3 Dis 2026).
+- Dibaca semula 12.27 tgh hari (fail ditimpa): SJKT Mukim Pundut → Selesai (34/34). Murid 7,544/7,795
+  (96.8%); sekolah 91 selesai / 11 proses. Soalan pengguna "bila SK Nakhoda Muhammad Taib selesai":
+  ESN tidak memaparkan tarikh selesai (class-list hanya `created_at` kelas = 30 Nov 15.59); jawapan
+  disimpul daripada sejarah git snapshot — Belum mula hingga 30 Nov tengah hari, 0/67 (30 Nov
+  malam), 29/67 (1 Dis ~11.20 pagi), Selesai 43/43 (1 Dis ~5.40 petang; 24 murid lebihan dipadam).
 
 ## 2026-12-02 — Kemas kini data: ESN
 

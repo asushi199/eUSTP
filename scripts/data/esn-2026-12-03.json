@@ -4,8 +4,8 @@
  "sumber": "https://esn.moe.edu.my/admin/admin/dashboard",
  "ppd": "PPD Manjung",
  "ringkasan": [
-  {"jenis":"rendah","label":"Sekolah Rendah","sekolah":{"selesai":73,"proses":8,"belum":0,"jumlah":81},"murid":[{"label":"Murid Tahap 1","selesai":2319,"proses":31,"belum":79,"jumlah":2429},{"label":"Murid Tahap 2","selesai":2583,"proses":7,"belum":5,"jumlah":2595}]},
-  {"jenis":"menengah","label":"Sekolah Menengah","sekolah":{"selesai":17,"proses":4,"belum":0,"jumlah":21},"murid":[{"label":"Murid Menengah Rendah","selesai":1321,"proses":23,"belum":38,"jumlah":1382},{"label":"Murid Menengah Atas","selesai":1320,"proses":20,"belum":49,"jumlah":1389}]}
+  {"jenis":"rendah","label":"Sekolah Rendah","sekolah":{"selesai":74,"proses":7,"belum":0,"jumlah":81},"murid":[{"label":"Murid Tahap 1","selesai":2320,"proses":30,"belum":79,"jumlah":2429},{"label":"Murid Tahap 2","selesai":2583,"proses":7,"belum":5,"jumlah":2595}]},
+  {"jenis":"menengah","label":"Sekolah Menengah","sekolah":{"selesai":17,"proses":4,"belum":0,"jumlah":21},"murid":[{"label":"Murid Menengah Rendah","selesai":1321,"proses":25,"belum":36,"jumlah":1382},{"label":"Murid Menengah Atas","selesai":1320,"proses":20,"belum":49,"jumlah":1389}]}
  ],
  "sekolah": [
 {"kod":"ABA1001","nama":"SEKOLAH KEBANGSAAN DENDANG","jenis":"rendah","status":"selesai","kelasSiap":2,"kelasJumlah":2,"muridSiap":23,"muridJumlah":23},
@@ -85,7 +85,7 @@
 {"kod":"ABD1085","nama":"SEKOLAH JENIS KEBANGSAAN (TAMIL) KAMPUNG COLUMBIA","jenis":"rendah","status":"selesai","kelasSiap":2,"kelasJumlah":2,"muridSiap":16,"muridJumlah":16},
 {"kod":"ABD1086","nama":"SEKOLAH JENIS KEBANGSAAN (TAMIL) LADANG WALBROOK","jenis":"rendah","status":"selesai","kelasSiap":2,"kelasJumlah":2,"muridSiap":19,"muridJumlah":19},
 {"kod":"ABD1087","nama":"SEKOLAH JENIS KEBANGSAAN (TAMIL) LADANG SG WANGI II","jenis":"rendah","status":"selesai","kelasSiap":2,"kelasJumlah":2,"muridSiap":42,"muridJumlah":42},
-{"kod":"ABD1089","nama":"SEKOLAH JENIS KEBANGSAAN (TAMIL) MUKIM PUNDUT","jenis":"rendah","status":"proses","kelasSiap":1,"kelasJumlah":2,"muridSiap":33,"muridJumlah":34},
+{"kod":"ABD1089","nama":"SEKOLAH JENIS KEBANGSAAN (TAMIL) MUKIM PUNDUT","jenis":"rendah","status":"selesai","kelasSiap":2,"kelasJumlah":2,"muridSiap":34,"muridJumlah":34},
 {"kod":"ABD1091","nama":"SEKOLAH JENIS KEBANGSAAN (TAMIL) KAMPUNG KAYAN","jenis":"rendah","status":"selesai","kelasSiap":2,"kelasJumlah":2,"muridSiap":7,"muridJumlah":7},
 {"kod":"ABD1092","nama":"SEKOLAH JENIS KEBANGSAAN (TAMIL) AYER TAWAR","jenis":"rendah","status":"proses","kelasSiap":0,"kelasJumlah":4,"muridSiap":15,"muridJumlah":39},
 {"kod":"ABD1093","nama":"SEKOLAH JENIS KEBANGSAAN (TAMIL) BERUAS","jenis":"rendah","status":"selesai","kelasSiap":2,"kelasJumlah":2,"muridSiap":6,"muridJumlah":6},
