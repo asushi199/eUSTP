@@ -1,5 +1,15 @@
 # AI Context Log — NEXa Manjung
 
+## 2026-12-03 — Kemas kini data: ESN
+
+- `scripts/data/esn-2026-12-03.json` diimport — murid selesai **7,543/7,795 = 96.8%** (2 Dis 7,489/7,880
+  = 95.0%); sekolah 90 selesai / 12 proses / 0 belum (rendah 73/8/0, menengah 17/4/0). Lima bertukar
+  Selesai: SK Kampung Baharu, SK Pangkalan TLDM (buang kelas lebihan, 66/66), SK Gangga, SMK Kg. Dato'
+  Seri Kamaruddin, Maahad Islahiah Addiniah. SMK Batu Sepuluh pula menambah kelas (T3 0/2; jumlah
+  72 → 78). Tinggal 12 Dalam Proses; cukup sasaran tetapi terlebih daftar: SK Seri Selamat, SK
+  Methodist (ACS), SMK Batu Sepuluh, SMK Pantai Remis. Dibaca dengan Dashboard per sekolah; halaman
+  utama langsung papar 96.8% (Dibaca 3 Dis 2026).
+
 ## 2026-12-02 — Kemas kini data: ESN
 
 - `scripts/data/esn-2026-12-02.json` diimport — murid selesai 7,450/7,933 = **93.9%** (1 Dis petang
