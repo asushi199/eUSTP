@@ -1,5 +1,14 @@
 # AI Context Log — NEXa Manjung
 
+## 2026-12-04 — Direktori PPD: reka letak telefon dibaiki
+
+- `/admin/direktori-ppd` (`components/direktori-ppd/DirektoriPpdList.tsx`) melimpah pada telefon: blok kanan
+  (gred + no. + Telefon + WhatsApp) `shrink-0` ≈ 390px > lebar kad, jadi butang WhatsApp terkeluar kad
+  (halaman 423px pada skrin 375px); baris tanpa WhatsApp pula memerah nama jadi satu perkataan sebaris.
+- Kini: nama (+ gred di kanan atas) → jawatan → no. telefon → butang Telefon/WhatsApp sama lebar, 44px
+  (sasaran sentuh). md+: butang kecil sebaris di kanan, lajur butang lebar tetap (`md:w-52`) supaya gred
+  sejajar. Disemak Playwright 320/375/820px dengan data sintetik (tiada limpahan). typecheck + build lulus.
+
 ## 2026-12-04 — Kemas kini data: ESN
 
 - `scripts/data/esn-2026-12-04.json` diimport — murid selesai **7,557/7,760 = 97.4%** (3 Dis 7,544/7,795

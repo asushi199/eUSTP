@@ -6,20 +6,22 @@ import type { DirektoriPpdItem } from "@/lib/direktori-ppd/queries";
 
 const norm = (v: string) => v.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 
-function Kenalan({ telefon }: { telefon: string }) {
-  if (!telefon) return <span className="text-graphite">—</span>;
+/**
+ * Butang hubungi. Telefon: dua butang sama lebar, tinggi 44px (sasaran sentuh); md+: butang kecil sebaris.
+ */
+function ButangHubungi({ telefon }: { telefon: string }) {
   const mobile = normalizeMalaysianMobile(telefon);
   const digits = telefon.replace(/\D/g, "");
+  const kelas = "btn-outline-ink min-w-0 flex-1 px-3 md:h-9 md:flex-none md:px-4 md:text-xs";
   return (
-    <>
-      <span className="tabular-nums text-graphite">{telefon}</span>
-      <a href={`tel:${mobile ? `+${mobile}` : digits}`} className="btn-outline-ink btn-sm">Telefon</a>
+    <div className="mt-3 flex gap-2 md:mt-0 md:w-52 md:shrink-0 md:justify-end">
+      <a href={`tel:${mobile ? `+${mobile}` : digits}`} className={kelas}>Telefon</a>
       {mobile && (
-        <a href={`https://wa.me/${mobile}`} target="_blank" rel="noopener noreferrer" className="btn-outline-ink btn-sm">
+        <a href={`https://wa.me/${mobile}`} target="_blank" rel="noopener noreferrer" className={kelas}>
           WhatsApp
         </a>
       )}
-    </>
+    </div>
   );
 }
 
@@ -56,15 +58,16 @@ export default function DirektoriPpdList({ rows }: { rows: DirektoriPpdItem[] })
       ) : (
         <ul className="card divide-y divide-fog">
           {filtered.map((r) => (
-            <li key={r.id} className="flex flex-wrap items-start justify-between gap-x-6 gap-y-1 px-4 py-3">
-              <div className="min-w-0 flex-1">
-                <p className="font-semibold text-ink">{r.nama}</p>
-                <p className="mt-0.5 text-sm text-graphite">{r.jawatan || "—"}</p>
+            <li key={r.id} className="px-4 py-4 md:flex md:items-center md:gap-6">
+              <div className="min-w-0 md:flex-1">
+                <div className="flex items-start justify-between gap-3">
+                  <p className="min-w-0 break-words font-semibold text-ink">{r.nama}</p>
+                  {r.gred && <span className="status-badge mt-0.5 shrink-0 whitespace-nowrap">{r.gred}</span>}
+                </div>
+                <p className="mt-0.5 break-words text-sm text-graphite">{r.jawatan || "—"}</p>
+                <p className="mt-1 break-words text-sm tabular-nums text-graphite">{r.telefon || "Tiada no. telefon"}</p>
               </div>
-              <div className="flex shrink-0 flex-wrap items-center gap-2 text-sm">
-                {r.gred && <span className="status-badge">{r.gred}</span>}
-                <Kenalan telefon={r.telefon} />
-              </div>
+              {r.telefon ? <ButangHubungi telefon={r.telefon} /> : <div className="hidden md:block md:w-52 md:shrink-0" aria-hidden />}
             </li>
           ))}
         </ul>
