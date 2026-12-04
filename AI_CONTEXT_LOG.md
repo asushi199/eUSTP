@@ -19,6 +19,12 @@
   murid T3 belum menjawab dan 3 murid 6A — **termasuk 2 yang sudah selesai** (T6 6/9 → 4/6), sebab itu
   jumlah murid selesai daerah turun 2. Tinggal 6: SK Gelong Gajah, SK St. Francis, SJKC Pei Ching,
   SJKT Ladang Huntly, SMK Batu Sepuluh, KV Seri Manjung.
+- Dibaca semula 1.42 petang (fail ditimpa): murid 7,584/**7,598** (99.8%); sekolah **98 selesai / 4 proses**
+  (rendah 79/2/0, menengah 19/2/0). SK St. Francis (39/39) dan SJKC Pei Ching (6/6) → Selesai dengan
+  **memadam murid yang belum menjawab, bukan menambah murid selesai**: St. Francis T6 kini 19 (bawah
+  sasaran 20 kecuali murid itu memang sudah tiada); Pei Ching (SKM) tinggal T3 2 + T6 4 daripada 4 + 9
+  asal (2 murid selesai turut dipadam sebelum ini). Dimaklumkan kepada pengguna untuk disemak. Tinggal 4:
+  SK Gelong Gajah 55/61, SJKT Ladang Huntly 6/7, SMK Batu Sepuluh 58/64, KV Seri Manjung 19/20.
 
 ## 2026-12-03 — Kemas kini data: ESN
 

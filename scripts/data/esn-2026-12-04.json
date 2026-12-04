@@ -4,7 +4,7 @@
  "sumber": "https://esn.moe.edu.my/admin/admin/dashboard",
  "ppd": "PPD Manjung",
  "ringkasan": [
-  {"jenis":"rendah","label":"Sekolah Rendah","sekolah":{"selesai":77,"proses":4,"belum":0,"jumlah":81},"murid":[{"label":"Murid Tahap 1","selesai":2338,"proses":0,"belum":6,"jumlah":2344},{"label":"Murid Tahap 2","selesai":2588,"proses":4,"belum":0,"jumlah":2592}]},
+  {"jenis":"rendah","label":"Sekolah Rendah","sekolah":{"selesai":79,"proses":2,"belum":0,"jumlah":81},"murid":[{"label":"Murid Tahap 1","selesai":2338,"proses":0,"belum":6,"jumlah":2344},{"label":"Murid Tahap 2","selesai":2588,"proses":1,"belum":0,"jumlah":2589}]},
   {"jenis":"menengah","label":"Sekolah Menengah","sekolah":{"selesai":19,"proses":2,"belum":0,"jumlah":21},"murid":[{"label":"Murid Menengah Rendah","selesai":1330,"proses":5,"belum":0,"jumlah":1335},{"label":"Murid Menengah Atas","selesai":1328,"proses":2,"belum":0,"jumlah":1330}]}
  ],
  "sekolah": [
@@ -48,7 +48,7 @@
 {"kod":"ABB1041","nama":"SEKOLAH KEBANGSAAN METHODIST","jenis":"rendah","status":"selesai","kelasSiap":6,"kelasJumlah":6,"muridSiap":123,"muridJumlah":123},
 {"kod":"ABB1042","nama":"SEKOLAH KEBANGSAAN CONVENT","jenis":"rendah","status":"selesai","kelasSiap":4,"kelasJumlah":4,"muridSiap":99,"muridJumlah":99},
 {"kod":"ABB1043","nama":"SEKOLAH KEBANGSAAN SERI SERDANG","jenis":"rendah","status":"selesai","kelasSiap":6,"kelasJumlah":6,"muridSiap":153,"muridJumlah":153},
-{"kod":"ABB1044","nama":"SEKOLAH KEBANGSAAN ST. FRANCIS","jenis":"rendah","status":"proses","kelasSiap":3,"kelasJumlah":4,"muridSiap":39,"muridJumlah":40},
+{"kod":"ABB1044","nama":"SEKOLAH KEBANGSAAN ST. FRANCIS","jenis":"rendah","status":"selesai","kelasSiap":4,"kelasJumlah":4,"muridSiap":39,"muridJumlah":39},
 {"kod":"ABB1045","nama":"SEKOLAH KEBANGSAAN GANGGA","jenis":"rendah","status":"selesai","kelasSiap":2,"kelasJumlah":2,"muridSiap":38,"muridJumlah":38},
 {"kod":"ABC1046","nama":"SEKOLAH JENIS KEBANGSAAN (CINA) HWA LIAN (1)","jenis":"rendah","status":"selesai","kelasSiap":2,"kelasJumlah":2,"muridSiap":34,"muridJumlah":34},
 {"kod":"ABC1047","nama":"SEKOLAH JENIS KEBANGSAAN (CINA) HWA LIAN (2)","jenis":"rendah","status":"selesai","kelasSiap":1,"kelasJumlah":1,"muridSiap":20,"muridJumlah":20},
@@ -72,7 +72,7 @@
 {"kod":"ABC1067","nama":"SEKOLAH JENIS KEBANGSAAN (CINA) SUNGAI BATU","jenis":"rendah","status":"selesai","kelasSiap":2,"kelasJumlah":2,"muridSiap":59,"muridJumlah":59},
 {"kod":"ABC1068","nama":"SEKOLAH JENIS KEBANGSAAN (CINA) PEI MIN","jenis":"rendah","status":"selesai","kelasSiap":2,"kelasJumlah":2,"muridSiap":13,"muridJumlah":13},
 {"kod":"ABC1069","nama":"SEKOLAH JENIS KEBANGSAAN (CINA) TIT BIN","jenis":"rendah","status":"selesai","kelasSiap":7,"kelasJumlah":7,"muridSiap":182,"muridJumlah":182},
-{"kod":"ABC1070","nama":"SEKOLAH JENIS KEBANGSAAN (CINA) PEI CHING","jenis":"rendah","status":"proses","kelasSiap":1,"kelasJumlah":2,"muridSiap":6,"muridJumlah":8},
+{"kod":"ABC1070","nama":"SEKOLAH JENIS KEBANGSAAN (CINA) PEI CHING","jenis":"rendah","status":"selesai","kelasSiap":2,"kelasJumlah":2,"muridSiap":6,"muridJumlah":6},
 {"kod":"ABC1071","nama":"SEKOLAH JENIS KEBANGSAAN (CINA) YEN MIN","jenis":"rendah","status":"selesai","kelasSiap":2,"kelasJumlah":2,"muridSiap":14,"muridJumlah":14},
 {"kod":"ABD1073","nama":"SEKOLAH JENIS KEBANGSAAN (TAMIL) MAHA GANESA VIDDYASALAI","jenis":"rendah","status":"selesai","kelasSiap":5,"kelasJumlah":5,"muridSiap":122,"muridJumlah":122},
 {"kod":"ABD1075","nama":"SEKOLAH JENIS KEBANGSAAN (TAMIL) PANGKOR","jenis":"rendah","status":"selesai","kelasSiap":2,"kelasJumlah":2,"muridSiap":21,"muridJumlah":21},
