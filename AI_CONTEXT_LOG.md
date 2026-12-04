@@ -1,5 +1,14 @@
 # AI Context Log — NEXa Manjung
 
+## 2026-12-04 — Kemas kini data: ESN
+
+- `scripts/data/esn-2026-12-04.json` diimport — murid selesai **7,557/7,760 = 97.4%** (3 Dis 7,544/7,795
+  = 96.8%); sekolah 92 selesai / 10 proses / 0 belum (rendah 75/6/0, menengah 17/4/0; SMK BERTESTING
+  ABC1234 dibuang). SK Seri Selamat → Selesai (127/127, buang 1 murid lebihan). Masih proses tetapi
+  bergerak: SJKT Ayer Tawar 17/41, SMK Batu Sepuluh 58/64 (jumlah 78 → 64), SMK Pantai Remis 55/94
+  (116 → 94), KV Seri Manjung 19/20. Semakan sekolah/murid = Dashboard; cache `home` dikosongkan oleh
+  skrip import. Tarikh akhir 6 Dis 2026.
+
 ## 2026-12-03 — Kemas kini data: ESN
 
 - `scripts/data/esn-2026-12-03.json` diimport — murid selesai **7,543/7,795 = 96.8%** (2 Dis 7,489/7,880
