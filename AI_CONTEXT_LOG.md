@@ -13,6 +13,12 @@
   Tinggal 8: SK Gelong Gajah (T3 14/20), SK Methodist (ACS) (T3 30/113, cukup — padam lebihan), SK
   St. Francis (T6 19/20), SJKC Pei Ching 8/13, SJKT Ladang Huntly 6/7, SMK Batu Sepuluh 58/64 (T2 23/28,
   T4 32/33 — cukup, padam 6), SMK Pantai Remis 55/94 (cukup, padam 39), KV Seri Manjung 19/20.
+- Dibaca semula 1.30 petang (fail ditimpa; bacaan 1.10 petang sama dengan 12.35): murid **7,584/7,601 =
+  99.8%**; sekolah 96 selesai / 6 proses (rendah 77/4/0, menengah 19/2/0). SK Methodist (ACS) (72/72)
+  dan SMK Pantai Remis (55/55) → Selesai selepas padam lebihan. SJKC Pei Ching (SKM) 8/13 → 6/8: padam 2
+  murid T3 belum menjawab dan 3 murid 6A — **termasuk 2 yang sudah selesai** (T6 6/9 → 4/6), sebab itu
+  jumlah murid selesai daerah turun 2. Tinggal 6: SK Gelong Gajah, SK St. Francis, SJKC Pei Ching,
+  SJKT Ladang Huntly, SMK Batu Sepuluh, KV Seri Manjung.
 
 ## 2026-12-03 — Kemas kini data: ESN
 
