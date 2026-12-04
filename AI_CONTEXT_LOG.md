@@ -41,6 +41,11 @@
   (rendah 79/2/0, menengah 19/2/0). SK St. Francis (39/39) dan SJKC Pei Ching (6/6) → Selesai selepas
   memadam murid yang belum menjawab. Tinggal 4: SK Gelong Gajah 55/61, SJKT Ladang Huntly 6/7, SMK Batu
   Sepuluh 58/64, KV Seri Manjung 19/20.
+- Dibaca semula 6.20 petang (fail ditimpa): murid **7,591/7,594 = 99.96%** (paparan 100%); sekolah
+  **100 selesai / 2 proses** (rendah 80/1/0, menengah 20/1/0). SK Gelong Gajah (61/61) dan SJKT Ladang
+  Huntly (7/7) → Selesai (semua murid menjawab); SMK Batu Sepuluh (58/58) → Selesai selepas memadam murid
+  yang belum menjawab. **SJKT Ayer Tawar kembali proses** (40/40 → 40/42): 2 murid baharu didaftar dalam
+  kelas T3 3 BARATHI (3/5) dan belum menjawab. Tinggal 2: SJKT Ayer Tawar, KV Seri Manjung 19/20.
 
 ## 2026-12-03 — Kemas kini data: ESN
 
