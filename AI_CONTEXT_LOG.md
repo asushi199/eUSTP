@@ -8,6 +8,11 @@
   bergerak: SJKT Ayer Tawar 17/41, SMK Batu Sepuluh 58/64 (jumlah 78 → 64), SMK Pantai Remis 55/94
   (116 → 94), KV Seri Manjung 19/20. Semakan sekolah/murid = Dashboard; cache `home` dikosongkan oleh
   skrip import. Tarikh akhir 6 Dis 2026.
+- Dibaca semula 12.35 tgh hari (fail ditimpa): murid **7,586/7,728 = 98.2%**; sekolah 94 selesai / 8 proses
+  (rendah 76/5/0, menengah 18/3/0). SJKT Ayer Tawar (40/40) dan SMK Seri Samudera (123/123) → Selesai.
+  Tinggal 8: SK Gelong Gajah (T3 14/20), SK Methodist (ACS) (T3 30/113, cukup — padam lebihan), SK
+  St. Francis (T6 19/20), SJKC Pei Ching 8/13, SJKT Ladang Huntly 6/7, SMK Batu Sepuluh 58/64 (T2 23/28,
+  T4 32/33 — cukup, padam 6), SMK Pantai Remis 55/94 (cukup, padam 39), KV Seri Manjung 19/20.
 
 ## 2026-12-03 — Kemas kini data: ESN
 
