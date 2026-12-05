@@ -1,5 +1,14 @@
 # AI Context Log — NEXa Manjung
 
+## 2026-12-05 — Kemas kini data: ESN
+
+- `scripts/data/esn-2026-12-05.json` diimport — murid selesai **7,591/7,594 = 99.96%** (4 Dis 1.42 ptg
+  7,584/7,598); sekolah **100 selesai / 2 proses / 0 belum** (rendah 80/1/0, menengah 20/1/0; SMK
+  BERTESTING ABC1234 dibuang). Bertukar Selesai: SK Gelong Gajah (61/61), SJKT Ladang Huntly (7/7), SMK
+  Batu Sepuluh (58/58, kelas lebihan dibuang). Tinggal: **SJKT Ayer Tawar** kembali Dalam Proses 40/42 —
+  2 murid baharu ditambah dalam 3 Barathi (3/5); **KV Seri Manjung** ETE1 K26 19/20 (tiada perubahan
+  sejak 1 Dis). Semakan sekolah/murid = Dashboard; cache `home` dikosongkan oleh skrip import.
+
 ## 2026-12-04 — Direktori PPD: reka letak telefon dibaiki
 
 - `/admin/direktori-ppd` (`components/direktori-ppd/DirektoriPpdList.tsx`) melimpah pada telefon: blok kanan
