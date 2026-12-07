@@ -22,7 +22,7 @@ export const BENGKEL_PROGRAMS: HomeBengkelProgram[] = [
       "PROGRAM EDUSPARK CoE: BENGKEL KERJA LATIHAN BERBANTU KECERDASAN BUATAN (AI) BAGI GURU STEM (SAINS, MATEMATIK, TEKNOLOGI DAN KOMPUTER, KEJURUTERAAN DAN VOKASIONAL) SR & SM",
     value: "404/705",
     unit: "57.3%\nguru",
-    peruntukan: "RM11,395.10",
+    peruntukan: "RM10,774.00",
   },
   {
     title: "Bengkel Penataran untuk Guru Penyelaras ICT",
