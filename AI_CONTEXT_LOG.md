@@ -1,12 +1,15 @@
 # AI Context Log — NEXa Manjung
 
-## 2026-12-07 — Kemas kini data: ESN (selepas tarikh akhir 6 Dis)
+## 2026-12-07 — Kemas kini data: ESN (selepas tarikh akhir 6 Dis) — 102/102 selesai
 
 - `scripts/data/esn-2026-12-07.json` diimport (dibaca 9.58 pagi) — murid selesai **7,592/7,594 = 99.97%**
   (5 Dis 7,591/7,594); sekolah **101 selesai / 1 proses / 0 belum** (rendah 80/1/0, menengah 21/0/0).
   KV Seri Manjung → Selesai (ETE1 K26 20/20). Tinggal 1: **SJKT Ayer Tawar** 40/42 — 2 murid baharu
   dalam kelas T3 3 BARATHI (3/5) masih belum menjawab, tiada perubahan sejak 4 Dis petang. Cache `home`
   dikosongkan oleh skrip import.
+- Dibaca semula 11.42 pagi (fail ditimpa): **semua sekolah selesai — 102/102** (rendah 81/0/0, menengah
+  21/0/0); murid **7,592/7,592 = 100%**. SJKT Ayer Tawar → Selesai (40/40) selepas memadam 2 murid yang
+  belum menjawab (3 BARATHI 3/3). ESN 2026 PPD Manjung selesai sepenuhnya.
 
 ## 2026-12-05 — Kemas kini data: ESN
 

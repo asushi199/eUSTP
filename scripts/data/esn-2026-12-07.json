@@ -4,7 +4,7 @@
  "sumber": "https://esn.moe.edu.my/admin/admin/dashboard",
  "ppd": "PPD Manjung",
  "ringkasan": [
-  {"jenis":"rendah","label":"Sekolah Rendah","sekolah":{"selesai":80,"proses":1,"belum":0,"jumlah":81},"murid":[{"label":"Murid Tahap 1","selesai":2344,"proses":0,"belum":2,"jumlah":2346},{"label":"Murid Tahap 2","selesai":2589,"proses":0,"belum":0,"jumlah":2589}]},
+  {"jenis":"rendah","label":"Sekolah Rendah","sekolah":{"selesai":81,"proses":0,"belum":0,"jumlah":81},"murid":[{"label":"Murid Tahap 1","selesai":2344,"proses":0,"belum":0,"jumlah":2344},{"label":"Murid Tahap 2","selesai":2589,"proses":0,"belum":0,"jumlah":2589}]},
   {"jenis":"menengah","label":"Sekolah Menengah","sekolah":{"selesai":21,"proses":0,"belum":0,"jumlah":21},"murid":[{"label":"Murid Menengah Rendah","selesai":1330,"proses":0,"belum":0,"jumlah":1330},{"label":"Murid Menengah Atas","selesai":1329,"proses":0,"belum":0,"jumlah":1329}]}
  ],
  "sekolah": [
@@ -87,7 +87,7 @@
 {"kod":"ABD1087","nama":"SEKOLAH JENIS KEBANGSAAN (TAMIL) LADANG SG WANGI II","jenis":"rendah","status":"selesai","kelasSiap":2,"kelasJumlah":2,"muridSiap":42,"muridJumlah":42},
 {"kod":"ABD1089","nama":"SEKOLAH JENIS KEBANGSAAN (TAMIL) MUKIM PUNDUT","jenis":"rendah","status":"selesai","kelasSiap":2,"kelasJumlah":2,"muridSiap":34,"muridJumlah":34},
 {"kod":"ABD1091","nama":"SEKOLAH JENIS KEBANGSAAN (TAMIL) KAMPUNG KAYAN","jenis":"rendah","status":"selesai","kelasSiap":2,"kelasJumlah":2,"muridSiap":7,"muridJumlah":7},
-{"kod":"ABD1092","nama":"SEKOLAH JENIS KEBANGSAAN (TAMIL) AYER TAWAR","jenis":"rendah","status":"proses","kelasSiap":3,"kelasJumlah":4,"muridSiap":40,"muridJumlah":42},
+{"kod":"ABD1092","nama":"SEKOLAH JENIS KEBANGSAAN (TAMIL) AYER TAWAR","jenis":"rendah","status":"selesai","kelasSiap":4,"kelasJumlah":4,"muridSiap":40,"muridJumlah":40},
 {"kod":"ABD1093","nama":"SEKOLAH JENIS KEBANGSAAN (TAMIL) BERUAS","jenis":"rendah","status":"selesai","kelasSiap":2,"kelasJumlah":2,"muridSiap":6,"muridJumlah":6},
 {"kod":"AEA1109","nama":"SEKOLAH MENENGAH KEBANGSAAN SERI MANJUNG","jenis":"menengah","status":"selesai","kelasSiap":9,"kelasJumlah":9,"muridSiap":172,"muridJumlah":172},
 {"kod":"AEA1110","nama":"SEKOLAH MENENGAH KEBANGSAAN AHMAD BOESTAMAM","jenis":"menengah","status":"selesai","kelasSiap":16,"kelasJumlah":16,"muridSiap":412,"muridJumlah":412},
