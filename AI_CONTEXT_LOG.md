@@ -1,5 +1,17 @@
 # AI Context Log — NEXa Manjung
 
+## 2026-12-14 — DELIMa: kembali ke angka 4 Dis (arahan pimpinan)
+
+- Snapshot 2026-12 (id 20) dipulihkan kepada **1 Jan – 4 Dis**: murid 23,497/38,934 = **60.35%**, guru
+  3,758/3,834 = 98.02%, 55/102 sekolah capai KPI murid (`scripts/data/delima-d3-2026-12-04.csv`).
+  Sebelum itu (14 Dis pagi, penanda): 24,500/41,231 = 59.42%, guru 98.10%, 50 sekolah — disimpan dalam
+  `scripts/data/delima-d3-2026-12-14.csv`; import semula fail itu untuk kembali.
+- Angka 4 Dis diambil daripada sandaran mingguan Drive `eustp-backup-20261214-022849.zip` (hanya jadual
+  snapshot + sekolah DELIMa dibaca; zip dipadam). Satu snapshot sebulan ditimpa, jadi pangkalan data
+  sendiri tidak simpan versi lama.
+- Perhatian: jumlah murid 4 Dis (38,934) lebih kecil daripada 14 Dis (41,231); sebab tidak diketahui.
+  Kalau penanda d3 dijalankan lagi dalam bulan Disember, angka ini ditimpa semula.
+
 ## 2026-12-14 — Kemas kini data: DCS
 
 - `scripts/data/dcs-2026-12-14.json` diimport — murid **2,463/2,463 = 100%**, sekolah siap **101/101**
