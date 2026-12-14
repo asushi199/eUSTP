@@ -1,5 +1,15 @@
 # AI Context Log — NEXa Manjung
 
+## 2026-12-14 — Kemas kini data: DCS
+
+- `scripts/data/dcs-2026-12-14.json` diimport — murid **2,463/2,463 = 100%**, sekolah siap **101/101**
+  (30 Nov 2,459/2,459). Dibaca: Ranking (akaun Sitiawan) untuk kelima-lima PKG, kemudian akaun Seri
+  Manjung (Dashboard + Progress + Top Schools). Seri Manjung 591 → **595** (SK Dato Ishak 20 → 24, skor T6
+  3.71 → 3.86; 4 Tahun 6 baharu, semua selesai); 4 PKG lain angka murid/sekolah sama, jadi baris sekolah
+  disalin dan hanya kedudukan dikemas kini. Kedudukan Perak: Sitiawan 8, Seri Manjung **46** (dahulu 11),
+  Pantai Remis 15, Beruas 36, Ayer Tawar 39. Hanya Bota (773/787) dan Seberang Perak (518/532) belum 100%
+  di Perak. Cache `home` dikosongkan oleh skrip import.
+
 ## 2026-12-07 — Kemas kini data: ESN (selepas tarikh akhir 6 Dis) — 102/102 selesai
 
 - `scripts/data/esn-2026-12-07.json` diimport (dibaca 9.58 pagi) — murid selesai **7,592/7,594 = 99.97%**
