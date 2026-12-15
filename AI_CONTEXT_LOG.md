@@ -2,17 +2,21 @@
 
 ## 2026-12-15 — Kemas kini data: DCS (selepas memadam murid berlebihan)
 
-- 255 murid Tahun 6 / Tingkatan 3 dipadam di DCS (25 kumpulan sekolah × tahap yang melebihi 20; dikekalkan 20
-  skor tertinggi, murid tidak lulus dipadam dahulu; Tingkatan 5 tidak diusik). Murid 2,463 → **2,208**.
-  Disahkan dengan membaca semula semua 101 sekolah: tiada kumpulan melebihi 20 dan tiada murid
-  dikekalkan yang hilang. Pemadaman dibuat melalui akaun Negeri (`/state/student/delete/<id>`; kekal, tidak
-  boleh dibatalkan); skor murid tidak lulus daripada CSV `SENARAI CALON TP12` (tidak disimpan dalam repo).
+- Murid dipadam di DCS supaya setiap sekolah ≤ **20 seorang bagi setiap tahap (Tahun 6, Tingkatan 3 DAN
+  Tingkatan 5)**; dikekalkan 20 skor tertinggi, murid tidak lulus dipadam dahulu. Dibuat dua pusingan:
+  255 murid Tahun 6/Tingkatan 3 (25 kumpulan), kemudian 69 murid Tingkatan 5 (10 sekolah; pusingan pertama
+  tersilap tidak menyentuh Tingkatan 5 — skop tidak disahkan dengan pengguna). Murid 2,463 → 2,208 →
+  **2,139**. Disahkan dengan membaca semula semua 101 sekolah selepas setiap pusingan: tiada kumpulan
+  melebihi 20, tiada murid dipadam yang tinggal, tiada murid dikekalkan yang hilang. Pemadaman melalui akaun
+  Negeri (`/state/student/delete/<id>`; kekal, tidak boleh dibatalkan); skor murid tidak lulus daripada CSV
+  `SENARAI CALON TP12` (tidak disimpan dalam repo), skor lulus daripada halaman murid (satu perpuluhan).
 - `scripts/data/dcs-2026-12-15.json` diimport (5 akaun PKG dibaca satu per satu: Dashboard, Progress, Top
-  Schools, Ranking) — murid **2,208/2,208 = 100%**, sekolah **101/101** (14 Dis 2,463/2,463). Sitiawan
-  633 → 549, Seri Manjung 525, Pantai Remis 324, Beruas 282, Ayer Tawar 528. Jumlah murid setiap sekolah
-  disemak sama dengan akaun Negeri (101/101 padan). Kedudukan Perak: Sitiawan 8, Seri Manjung 46, Pantai
-  Remis 15, Beruas 36, Ayer Tawar 39. Skor Top Schools hanya 10 teratas setiap PKG (sekolah lain null)
-  dan sudah mengikut murid selepas pemadaman. Cache `home` dikosongkan oleh skrip import.
+  Schools, Ranking) — murid **2,139/2,139 = 100%**, sekolah **101/101** (14 Dis 2,463/2,463). Sitiawan
+  633 → 541, Seri Manjung 509, Pantai Remis 314, Beruas 282, Ayer Tawar 493. Jumlah murid disemak sama
+  dengan akaun Negeri. Kedudukan Perak: Sitiawan 8, Seri Manjung 46, Pantai Remis 15, Beruas 36, Ayer
+  Tawar 39. Skor Top Schools hanya 10 teratas setiap PKG (sekolah lain null) dan sudah mengikut murid
+  selepas pemadaman. Snapshot 15 Dis ditimpa sekali (kunci `capturedOn`). Cache `home` dikosongkan oleh
+  skrip import.
 - Nota kaedah: akaun Negeri (`/state/progress`, `/state/progress/by-pkg`) membolehkan semak jumlah murid
   semua sekolah serentak, tetapi TIDAK memberi skor purata sekolah (Top Schools Negeri = 10 teratas Perak;
   purata skor murid dikira sendiri tidak sama dengan skor sekolah DCS) — jadi snapshot tetap dibaca
