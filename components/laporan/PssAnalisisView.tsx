@@ -1,0 +1,309 @@
+"use client";
+
+import Link from "next/link";
+import { useMemo, useState } from "react";
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Line,
+  LineChart,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
+import type { PssAnalisisData } from "@/lib/stats/pss";
+
+function formatUpdatedDate(iso: string | null): string {
+  if (!iso) return "";
+  const [y, m, d] = iso.split("-");
+  return y && m && d ? `${d}/${m}/${y}` : iso;
+}
+
+export default function PssAnalisisView({
+  data,
+  years,
+}: {
+  data: PssAnalisisData;
+  years: number[];
+}) {
+  const [search, setSearch] = useState("");
+  const [showAllSchools, setShowAllSchools] = useState(false);
+
+  const dimensiBarData = useMemo(
+    () =>
+      data.dimensi.map((d) => ({
+        label:
+          d.kod === "PROGRAM GALAKAN MEMBACA"
+            ? "Galakan Membaca"
+            : d.kod === "LITERASI MAKLUMAT"
+              ? "Literasi Maklumat"
+              : d.label,
+        jumlah: d.jumlah,
+      })),
+    [data.dimensi],
+  );
+
+  const filteredSchools = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (!q) return data.sekolah;
+    return data.sekolah.filter((s) =>
+      `${s.code} ${s.name}`.toLowerCase().includes(q),
+    );
+  }, [data.sekolah, search]);
+
+  const visibleSchools =
+    search.trim() || showAllSchools ? filteredSchools : filteredSchools.slice(0, 10);
+
+  const activeSchoolPct =
+    data.jumlahSekolahDaerah > 0
+      ? Math.round((data.jumlahSekolahAktif / data.jumlahSekolahDaerah) * 1000) / 10
+      : 0;
+
+  return (
+    <div className="space-y-6">
+      {/* Bar tahun + sumber */}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label="Pilih tahun">
+          {years.map((y) => {
+            const active = y === data.tahun;
+            return (
+              <Link
+                key={y}
+                href={`/laporan-pss?tahun=${y}`}
+                role="tab"
+                aria-selected={active}
+                className={`inline-flex h-9 items-center rounded-md border px-3.5 text-sm font-medium tabular-nums transition ${
+                  active
+                    ? "border-ink bg-ink text-white"
+                    : "border-fog bg-white text-graphite hover:border-ink/40 hover:text-ink"
+                }`}
+              >
+                {y}
+              </Link>
+            );
+          })}
+          {!years.includes(2025) && (
+            <span className="ml-1 text-xs text-graphite">
+              (Rekod PSS bermula tahun 2026)
+            </span>
+          )}
+        </div>
+
+        <p className="text-xs text-graphite">
+          {data.sumber === "arkib" ? (
+            <>
+              Arkib statik {data.tahun} (Looker Studio)
+              {data.dikemaskiniPada ? ` · Dikemas kini ${formatUpdatedDate(data.dikemaskiniPada)}` : ""}
+            </>
+          ) : (
+            <>Data langsung {data.tahun} · Dikira daripada laporan NEXa</>
+          )}
+        </p>
+      </div>
+
+      {/* Ringkasan KPI utama */}
+      <section className="grid grid-cols-2 gap-3 lg:grid-cols-4" aria-label="Ringkasan PSS">
+        <div className="card p-5">
+          <p className="text-xs font-medium text-graphite">Jumlah Laporan</p>
+          <p className="mt-2 text-3xl font-semibold tabular-nums tracking-tight text-ink">
+            {data.jumlahLaporan.toLocaleString("ms-MY")}
+          </p>
+          <p className="mt-1.5 text-xs text-graphite">Aktiviti PSS dilaporkan</p>
+        </div>
+
+        <div className="card p-5">
+          <p className="text-xs font-medium text-graphite">Sekolah Menghantar</p>
+          <p className="mt-2 text-3xl font-semibold tabular-nums tracking-tight text-ink">
+            {data.jumlahSekolahAktif}
+            <span className="ml-1 text-base font-normal text-graphite">
+              / {data.jumlahSekolahDaerah}
+            </span>
+          </p>
+          <p className="mt-1.5 text-xs tabular-nums text-graphite">
+            {activeSchoolPct}% daripada sekolah daerah
+          </p>
+        </div>
+
+        <div className="card p-5">
+          <p className="text-xs font-medium text-graphite">Bulan Tertinggi</p>
+          <p className="mt-2 text-3xl font-semibold tabular-nums tracking-tight text-ink">
+            {data.bulanTertinggi ? data.bulanTertinggi.bulan : "—"}
+          </p>
+          <p className="mt-1.5 text-xs tabular-nums text-graphite">
+            {data.bulanTertinggi
+              ? `${data.bulanTertinggi.jumlah.toLocaleString("ms-MY")} laporan`
+              : "Tiada rekod lagi"}
+          </p>
+        </div>
+
+        <div className="card p-5">
+          <p className="text-xs font-medium text-graphite">Dimensi Utama</p>
+          <p className="mt-2 text-lg font-semibold leading-snug tracking-tight text-ink sm:text-xl">
+            {data.dimensiUtama ? data.dimensiUtama.label : "—"}
+          </p>
+          <p className="mt-1.5 text-xs tabular-nums text-graphite">
+            {data.dimensiUtama
+              ? `${data.dimensiUtama.sharePct.toFixed(1)}% (${data.dimensiUtama.jumlah})`
+              : "Tiada rekod lagi"}
+          </p>
+        </div>
+      </section>
+
+      {/* Grid 4 Dimensi */}
+      <section aria-labelledby="pss-dimensi-heading">
+        <h2 id="pss-dimensi-heading" className="text-lg font-semibold tracking-tight text-ink">
+          Pecahan Mengikut Dimensi PSS
+        </h2>
+        <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {data.dimensi.map((d) => (
+            <div key={d.kod} className="card flex flex-col justify-between p-5">
+              <p className="text-sm font-medium leading-snug text-ink">{d.label}</p>
+              <div className="mt-4">
+                <div className="flex items-baseline justify-between gap-2">
+                  <p className="text-2xl font-semibold tabular-nums tracking-tight text-ink">
+                    {d.jumlah.toLocaleString("ms-MY")}
+                  </p>
+                  <span className="text-xs tabular-nums text-graphite">
+                    {d.sharePct.toFixed(1)}%
+                  </span>
+                </div>
+                <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-cloud">
+                  <div
+                    className="h-full rounded-full bg-ink/80 transition-all"
+                    style={{ width: `${Math.min(100, Math.max(d.jumlah > 0 ? 2 : 0, d.sharePct))}%` }}
+                  />
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Carta */}
+      <section className="grid gap-4 lg:grid-cols-5">
+        <div className="card p-5 lg:col-span-3">
+          <h2 className="font-semibold text-ink">Trend Bulanan Laporan ({data.tahun})</h2>
+          <p className="mt-0.5 text-xs text-graphite">Bilangan laporan Jan hingga Dis</p>
+          <div className="mt-4 h-64">
+            <ResponsiveContainer width="100%" height="100%">
+              <LineChart data={data.bulanan} margin={{ top: 8, right: 12, bottom: 0, left: -18 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#e8e8e8" />
+                <XAxis dataKey="bulan" tick={{ fontSize: 11, fill: "#636363" }} />
+                <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: "#636363" }} />
+                <Tooltip
+                  cursor={{ stroke: "#c2c2c2" }}
+                  contentStyle={{ borderRadius: 8, borderColor: "#e8e8e8", fontSize: 12 }}
+                />
+                <Line
+                  type="monotone"
+                  dataKey="jumlah"
+                  name={`Tahun ${data.tahun}`}
+                  stroke="#024ad8"
+                  strokeWidth={2.2}
+                  dot={{ r: 3, fill: "#024ad8", strokeWidth: 0 }}
+                  activeDot={{ r: 4.5 }}
+                />
+              </LineChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+
+        <div className="card p-5 lg:col-span-2">
+          <h2 className="font-semibold text-ink">Laporan Mengikut Dimensi</h2>
+          <p className="mt-0.5 text-xs text-graphite">Perbandingan keempat-empat dimensi</p>
+          <div className="mt-4 h-64">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={dimensiBarData} margin={{ top: 8, right: 8, bottom: 20, left: -20 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#e8e8e8" />
+                <XAxis
+                  dataKey="label"
+                  tick={{ fontSize: 10, fill: "#636363" }}
+                  interval={0}
+                  angle={-15}
+                  textAnchor="end"
+                />
+                <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: "#636363" }} />
+                <Tooltip
+                  cursor={{ fill: "#f7f7f7" }}
+                  contentStyle={{ borderRadius: 8, borderColor: "#e8e8e8", fontSize: 12 }}
+                />
+                <Bar dataKey="jumlah" name="Laporan" fill="#1a1a1a" radius={[4, 4, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+      </section>
+
+      {/* Penyertaan Sekolah */}
+      <section className="card p-5 sm:p-6" aria-labelledby="pss-sekolah-heading">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <h2 id="pss-sekolah-heading" className="font-semibold text-ink">
+              Penyertaan Mengikut Sekolah ({data.tahun})
+            </h2>
+            <p className="mt-0.5 text-xs text-graphite">
+              {data.sekolah.length} sekolah merekodkan laporan · Jumlah {data.jumlahLaporan.toLocaleString("ms-MY")} laporan
+            </p>
+          </div>
+          <input
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Cari kod atau nama sekolah…"
+            className="input sm:max-w-xs"
+            aria-label="Cari sekolah"
+          />
+        </div>
+
+        <div className="mt-4 overflow-x-auto">
+          <table className="w-full min-w-[460px] text-sm">
+            <thead>
+              <tr className="hairline border-b text-left text-xs uppercase tracking-[0.6px] text-graphite">
+                <th className="w-12 pb-2 pr-3 font-medium">Bil</th>
+                <th className="w-24 pb-2 pr-3 font-medium">Kod</th>
+                <th className="pb-2 pr-3 font-medium">Sekolah</th>
+                <th className="w-28 pb-2 text-right font-medium">Laporan</th>
+              </tr>
+            </thead>
+            <tbody>
+              {visibleSchools.length === 0 ? (
+                <tr>
+                  <td colSpan={4} className="py-6 text-center text-graphite">
+                    Tiada sekolah sepadan dengan carian.
+                  </td>
+                </tr>
+              ) : (
+                visibleSchools.map((s, idx) => (
+                  <tr key={`${s.code}-${s.name}`} className="hairline border-b last:border-0">
+                    <td className="py-2.5 pr-3 tabular-nums text-graphite">{idx + 1}</td>
+                    <td className="py-2.5 pr-3 font-mono text-xs text-graphite">{s.code}</td>
+                    <td className="py-2.5 pr-3 text-ink">{s.name}</td>
+                    <td className="py-2.5 text-right font-semibold tabular-nums text-ink">
+                      {s.jumlah.toLocaleString("ms-MY")}
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+
+        {!search.trim() && filteredSchools.length > 10 && (
+          <div className="mt-4 flex justify-center">
+            <button
+              type="button"
+              onClick={() => setShowAllSchools((v) => !v)}
+              className="btn-outline-ink !h-10 !min-h-0 px-4 py-0 text-xs"
+            >
+              {showAllSchools
+                ? "Tunjuk 10 teratas"
+                : `Tunjuk semua (${filteredSchools.length} sekolah)`}
+            </button>
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}

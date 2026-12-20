@@ -20,10 +20,10 @@ import { ModuleCard } from "@/components/home/ModuleCard";
 export const dynamic = "force-dynamic";
 
 /**
- * Petak statistik DPD/PSS disorok buat sementara — pelaporan 2026 masih
- * menggunakan Looker Studio. Tukar kepada true selepas migrasi statistik.
+ * Petak statistik DPD/PSS halaman utama — guna arkib statik 2026 (0 egress) dan
+ * beralih automatik kepada data langsung apabila laporan 2027 mula dihantar.
  */
-const SHOW_LAPORAN_TILES: boolean = false;
+const SHOW_LAPORAN_TILES: boolean = true;
 
 /**
  * Kad "Bengkel" dalam CoE Analytics: HANYA untuk pegawai yang log masuk (akaun
@@ -114,10 +114,10 @@ export default async function HomePage() {
   const tiles = statsOk
     ? [
         { label: "Program Pendigitalan (DPD)", value: dpd.jumlahProgram },
-        { label: "Bil. Murid Terlibat", value: dpd.bilMurid },
-        { label: "Bil. Pendidik Terlibat", value: dpd.bilPendidik },
+        { label: "Bil. Murid DPD", value: dpd.bilMurid },
+        { label: "Bil. Pendidik DPD", value: dpd.bilPendidik },
         { label: "Laporan PSS", value: pss.jumlahLaporan },
-        { label: "Laporan PSS Bulan Ini", value: pss.laporanBulanIni },
+        { label: "Sekolah Aktif PSS", value: pss.bilSekolahAktif },
       ]
     : [];
 
@@ -157,7 +157,7 @@ export default async function HomePage() {
               <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
                 {tiles.map((t) => (
                   <div key={t.label} className="card p-4">
-                    <p className="text-2xl font-semibold tabular-nums tracking-tight text-primary">
+                    <p className="text-2xl font-semibold tabular-nums tracking-tight text-ink">
                       {t.value.toLocaleString("ms-MY")}
                     </p>
                     <p className="mt-1 text-xs leading-snug text-graphite">{t.label}</p>

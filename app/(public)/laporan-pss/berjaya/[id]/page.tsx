@@ -1,38 +1,45 @@
 import Link from "next/link";
-
-export const metadata = { title: "Berjaya — NEXa Manjung" };
+import PublicPageShell from "@/components/PublicPageShell";
 
 export default async function PssBerjayaPage({
   params,
-  searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ amaran?: string }>;
 }) {
   const { id } = await params;
-  const { amaran } = await searchParams;
 
   return (
-    <div className="mx-auto max-w-xl px-4 py-20 text-center sm:px-8">
-      <p className="text-5xl">✓</p>
-      <h1 className="mt-4 text-2xl font-semibold">Laporan diterima</h1>
-      <p className="mt-2 text-graphite">
-        Laporan PSS anda (#{id}) telah disimpan. Anda boleh melihat dan mencetak
-        laporan sekarang.
-      </p>
-      {amaran && (
-        <p className="mx-auto mt-4 max-w-md rounded-md border border-bloom-rose bg-bloom-rose/30 px-3 py-2 text-sm text-bloom-deep">
-          {amaran}
+    <PublicPageShell narrow>
+      <div className="card mx-auto max-w-xl p-6 text-center sm:p-8">
+        <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-cloud text-xl text-primary">
+          ✓
+        </span>
+        <h1 className="mt-4 text-2xl font-semibold tracking-tight text-ink">
+          Laporan PSS Berjaya Dihantar
+        </h1>
+        <p className="mt-2 text-sm leading-relaxed text-graphite">
+          No. Rujukan: <strong className="text-ink">PSS-{id}</strong>. Laporan OPR anda
+          telah direkodkan serta-merta dan dikira dalam analisis daerah.
         </p>
-      )}
-      <div className="mt-8 flex justify-center gap-3">
-        <Link href={`/laporan-pss/${id}/cetak`} className="btn-primary">
-          Lihat Laporan
-        </Link>
-        <Link href="/laporan-pss" className="btn-outline-ink">
-          Hantar Lagi
-        </Link>
+
+        <div className="mt-6 flex flex-col gap-2.5 sm:flex-row sm:justify-center">
+          <a href={`/laporan-pss/${id}/pdf`} className="btn-primary">
+            Muat Turun PDF (OPR)
+          </a>
+          <Link href={`/laporan-pss/${id}/cetak`} className="btn-outline-ink">
+            Lihat & Cetak
+          </Link>
+        </div>
+
+        <div className="mt-6 flex flex-wrap justify-center gap-4 border-t border-fog pt-4 text-sm">
+          <Link href="/laporan-pss?tab=tulis" className="link-blue">
+            + Tulis laporan lain
+          </Link>
+          <Link href="/laporan-pss" className="text-graphite hover:text-ink">
+            Kembali ke Analisis
+          </Link>
+        </div>
       </div>
-    </div>
+    </PublicPageShell>
   );
 }

@@ -220,24 +220,38 @@ export type MinitCurai = typeof minitCurai.$inferSelect;
 export const laporanStatus = pgEnum("laporan_status", ["BARU", "DISEMAK", "SELESAI"]);
 export const laporanModul = pgEnum("laporan_modul", ["dpd", "pss"]);
 
-/** Laporan DPD — program pendigitalan (dahulunya GAS "gas dpd.txt" v3.9). */
+/** Laporan DPD — program pendigitalan (terus melalui NEXa sejak 2027). */
 export const laporanDpd = pgTable(
   "laporan_dpd",
   {
     id: serial("id").primaryKey(),
     tarikh: date("tarikh").notNull(),
+    /** Kod sekolah rasmi (rujukan jadual schools); nullable untuk rekod lama. */
+    schoolCode: text("school_code").references(() => schools.code, { onDelete: "restrict" }),
+    /** Zon CoE / PKG sekolah semasa hantaran. */
+    zon: text("zon").notNull().default(""),
     /** Kod & nama sekolah / organisasi penganjur. */
     organisasi: text("organisasi").notNull(),
     namaProgram: text("nama_program").notNull(),
+    /** Kategori lokasi rasmi (ATAS TALIAN, KPM, JPN, PPD, SEKOLAH, LAIN-LAIN). */
+    lokasiKategori: text("lokasi_kategori").notNull().default(""),
     lokasi: text("lokasi").notNull().default(""),
     jenisProgram: text("jenis_program").notNull().default(""),
     bilMurid: integer("bil_murid").notNull().default(0),
     bilGuru: integer("bil_guru").notNull().default(0),
     bilPentadbir: integer("bil_pentadbir").notNull().default(0),
     bilSwasta: integer("bil_swasta").notNull().default(0),
+    /** Kod terstruktur untuk statistik tepat (cth. "TERAS 1", "1.3", "1.3.1"). */
+    terasKod: text("teras_kod").notNull().default(""),
+    strategiKod: text("strategi_kod").notNull().default(""),
+    inisiatifKod: text("inisiatif_kod").notNull().default(""),
     teras: text("teras").notNull().default(""),
     strategi: text("strategi").notNull().default(""),
     inisiatif: text("inisiatif").notNull().default(""),
+    /** Snapshot nama & jawatan pelapor (GPICT dari Direktori Sekolah). */
+    namaPelapor: text("nama_pelapor").notNull().default(""),
+    jawatanPelapor: text("jawatan_pelapor").notNull().default("GPICT"),
+    /** Dikekalkan untuk keserasian rekod lama — tidak dikutip lagi sejak 2027. */
     emailPelapor: text("email_pelapor").notNull().default(""),
     status: laporanStatus("status").notNull().default("BARU"),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
@@ -246,10 +260,12 @@ export const laporanDpd = pgTable(
   (t) => ({
     tarikhIdx: index("laporan_dpd_tarikh_idx").on(t.tarikh),
     statusIdx: index("laporan_dpd_status_idx").on(t.status),
+    schoolIdx: index("laporan_dpd_school_code_idx").on(t.schoolCode),
+    terasKodIdx: index("laporan_dpd_teras_kod_idx").on(t.terasKod),
   }),
 );
 
-/** Laporan PSS — aktiviti Pusat Sumber Sekolah (dahulunya GAS "code.gs"). */
+/** Laporan PSS — aktiviti Pusat Sumber Sekolah (terus melalui NEXa sejak 2027). */
 export const laporanPss = pgTable(
   "laporan_pss",
   {
@@ -259,11 +275,17 @@ export const laporanPss = pgTable(
       .references(() => schools.code, { onDelete: "restrict" }),
     /** Snapshot nama sekolah semasa hantaran. */
     schoolName: text("school_name").notNull(),
+    /** Zon CoE / PKG sekolah semasa hantaran. */
+    zon: text("zon").notNull().default(""),
+    /** Dimensi rasmi PSS (PENGURUSAN / PROGRAM GALAKAN MEMBACA / LITERASI MAKLUMAT / TV PSS). */
+    dimensi: text("dimensi").notNull().default(""),
     namaProgram: text("nama_program").notNull(),
     tarikhMula: date("tarikh_mula").notNull(),
     tarikhTamat: date("tarikh_tamat"),
+    tempoh: text("tempoh").notNull().default(""),
+    /** Snapshot nama pelapor (GPM dari Direktori Sekolah). */
     pelapor: text("pelapor").notNull().default(""),
-    jawatan: text("jawatan").notNull().default(""),
+    jawatan: text("jawatan").notNull().default("GPM"),
     bilGuru: integer("bil_guru").notNull().default(0),
     bilMurid: integer("bil_murid").notNull().default(0),
     objektif: text("objektif").notNull().default(""),
@@ -276,6 +298,7 @@ export const laporanPss = pgTable(
   (t) => ({
     tarikhIdx: index("laporan_pss_tarikh_mula_idx").on(t.tarikhMula),
     schoolIdx: index("laporan_pss_school_code_idx").on(t.schoolCode),
+    dimensiIdx: index("laporan_pss_dimensi_idx").on(t.dimensi),
   }),
 );
 

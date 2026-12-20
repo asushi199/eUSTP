@@ -1,12 +1,11 @@
 /**
- * Override sementara pautan Laporan DPD/PSS — hub /laporan & kad sub-modul (2026).
+ * Konfigurasi laluan Laporan DPD/PSS — hub /laporan & kad sub-modul.
  *
- * Set `enabled: false` untuk pulih pautan dalaman (/laporan-dpd, /laporan-pss).
- * Laluan dalaman kekal hidup walaupun override aktif — pentadbir boleh uji terus URL.
- * Hub CoE Laporan (/laporan) sentiasa dalaman; hanya DPD/PSS boleh dialihkan ke Looker.
+ * Sejak 2026-12-20, Looker Studio telah ditamatkan dan kedua-dua modul beralih
+ * terus ke halaman dalaman NEXa (/laporan-dpd, /laporan-pss).
  */
 export const LAPORAN_ENTRY_OVERRIDE = {
-  enabled: true,
+  enabled: false,
   dpd: {
     internalHref: "/laporan-dpd",
     lookerHref:

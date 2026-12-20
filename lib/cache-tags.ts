@@ -19,6 +19,10 @@ export const CACHE_TAGS = {
   media: "media-cards",
   /** Alat Maklum Balas Sekolah: definisi borang + senarai sekolah sudah hantar (tag per borang juga). */
   maklumBalas: "maklum-balas",
+  /** Laporan DPD (statistik & senarai awam 2027+). */
+  laporanDpd: "laporan-dpd",
+  /** Laporan PSS (statistik & senarai awam 2027+). */
+  laporanPss: "laporan-pss",
 } as const;
 
 export type CacheTag = (typeof CACHE_TAGS)[keyof typeof CACHE_TAGS];

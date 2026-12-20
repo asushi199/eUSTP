@@ -1,24 +1,189 @@
-import LaporanDpdForm from "@/components/laporan/LaporanDpdForm";
-import PageHeader from "@/components/PageHeader";
+import Link from "next/link";
+import type { Metadata } from "next";
 import PublicPageShell from "@/components/PublicPageShell";
+import DpdAnalisisView from "@/components/laporan/DpdAnalisisView";
+import LaporanDpdForm from "@/components/laporan/LaporanDpdForm";
+import LaporanTabsHeader, { type LaporanTab } from "@/components/laporan/LaporanTabsHeader";
+import { listSchoolOptions } from "@/lib/direktori/queries";
+import { formatTarikhMs } from "@/lib/laporan/dpd-options";
+import { getSchoolReporterMap } from "@/lib/laporan/queries";
 import { getModuleAccent } from "@/lib/module-theme";
+import {
+  getDpdAnalisis,
+  getDpdAvailableYears,
+  listDpdPublic,
+} from "@/lib/stats/dpd";
 
-export const metadata = { title: "Laporan DPD — NEXa Manjung" };
+export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
-export default function LaporanDpdPage() {
+export const metadata: Metadata = {
+  title: "Laporan DPD — NEXa Manjung",
+  description:
+    "Analisis dan pelaporan Program Dasar Pendidikan Digital (DPD) sekolah-sekolah daerah Manjung.",
+};
+
+function parseTab(raw: string | undefined): LaporanTab {
+  if (raw === "tulis" || raw === "senarai") return raw;
+  return "analisis";
+}
+
+export default async function LaporanDpdPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ tab?: string; tahun?: string; page?: string }>;
+}) {
+  const sp = await searchParams;
+  const activeTab = parseTab(sp.tab);
   const accent = getModuleAccent("/laporan-dpd");
 
+  const years = await getDpdAvailableYears();
+  const defaultYear = years[0] ?? 2026;
+  const requestedYear = Number(sp.tahun);
+  const selectedYear =
+    Number.isInteger(requestedYear) && years.includes(requestedYear)
+      ? requestedYear
+      : defaultYear;
+
+  const page = Math.max(1, Number(sp.page) || 1);
+
+  const [analisis, formData, listData] = await Promise.all([
+    activeTab === "analisis" ? getDpdAnalisis(selectedYear) : Promise.resolve(null),
+    activeTab === "tulis"
+      ? Promise.all([listSchoolOptions(), getSchoolReporterMap()])
+      : Promise.resolve(null),
+    activeTab === "senarai" ? listDpdPublic(page, 20) : Promise.resolve(null),
+  ]);
+
   return (
-    <PublicPageShell narrow>
-      <PageHeader
-        eyebrow="Laporan DPD"
+    <PublicPageShell>
+      <LaporanTabsHeader
+        eyebrow="CoE Reports · Pendigitalan"
         title="Laporan DPD"
+        description="Analisis Program Dasar Pendidikan Digital (DPD) daerah Manjung serta borang penghantaran terus untuk GPICT sekolah mulai 2027."
+        basePath="/laporan-dpd"
+        activeTab={activeTab}
         accent={accent}
-        description="Laporan Program Pendigitalan Sekolah, PPD Manjung. Laporan web dijana serta-merta selepas hantaran — boleh dicetak atau disimpan sebagai PDF."
       />
-      <div className="mt-8">
-        <LaporanDpdForm />
+
+      <div className="mt-7">
+        {activeTab === "analisis" && analisis && (
+          <DpdAnalisisView data={analisis} years={years} />
+        )}
+
+        {activeTab === "tulis" && formData && (
+          <div className="mx-auto max-w-3xl">
+            {formData[0].length === 0 ? (
+              <div className="card p-6 text-sm text-graphite">
+                Senarai sekolah belum tersedia. Sila hubungi pentadbir USTP.
+              </div>
+            ) : (
+              <LaporanDpdForm schools={formData[0]} reporters={formData[1]} />
+            )}
+          </div>
+        )}
+
+        {activeTab === "senarai" && listData && (
+          <section className="card p-5 sm:p-6">
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <h2 className="font-semibold text-ink">Senarai Laporan DPD</h2>
+                <p className="mt-0.5 text-xs text-graphite">
+                  {listData.total > 0
+                    ? `${listData.total.toLocaleString("ms-MY")} laporan dihantar melalui NEXa`
+                    : "Rekod 2025 & 2026 disimpan dalam arkib Google Drive; penghantaran baharu bermula tahun 2027."}
+                </p>
+              </div>
+              <Link href="/laporan-dpd?tab=tulis" className="btn-outline-ink !h-9 !min-h-0 px-3 py-0 text-xs">
+                + Tulis Laporan
+              </Link>
+            </div>
+
+            {listData.items.length === 0 ? (
+              <div className="mt-6 rounded-lg border border-dashed border-fog px-6 py-10 text-center">
+                <p className="text-sm font-medium text-ink">Belum ada laporan baharu dalam NEXa.</p>
+                <p className="mt-1 text-xs text-graphite">
+                  Statistik 2025 dan 2026 boleh dirujuk melalui tab{" "}
+                  <Link href="/laporan-dpd" className="link-blue">
+                    Analisis
+                  </Link>
+                  .
+                </p>
+              </div>
+            ) : (
+              <>
+                <div className="mt-4 overflow-x-auto">
+                  <table className="w-full min-w-[600px] text-sm">
+                    <thead>
+                      <tr className="hairline border-b text-left text-xs uppercase tracking-[0.6px] text-graphite">
+                        <th className="pb-2 pr-3 font-medium">Tarikh</th>
+                        <th className="pb-2 pr-3 font-medium">Sekolah</th>
+                        <th className="pb-2 pr-3 font-medium">Program</th>
+                        <th className="pb-2 pr-3 font-medium">Teras</th>
+                        <th className="pb-2 text-right font-medium">Laporan</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {listData.items.map((r) => (
+                        <tr key={r.id} className="hairline border-b last:border-0">
+                          <td className="py-2.5 pr-3 whitespace-nowrap tabular-nums">
+                            {formatTarikhMs(r.tarikh)}
+                          </td>
+                          <td className="py-2.5 pr-3">{r.organisasi}</td>
+                          <td className="py-2.5 pr-3 font-medium text-ink">{r.namaProgram}</td>
+                          <td className="py-2.5 pr-3 whitespace-nowrap text-xs text-graphite">
+                            {r.terasKod || "—"}
+                          </td>
+                          <td className="py-2.5 text-right whitespace-nowrap">
+                            <div className="inline-flex items-center gap-3">
+                              <Link href={`/laporan-dpd/${r.id}/cetak`} className="link-blue">
+                                Lihat
+                              </Link>
+                              <a
+                                href={`/laporan-dpd/${r.id}/pdf`}
+                                className="text-xs font-medium text-ink underline-offset-2 hover:underline"
+                              >
+                                PDF
+                              </a>
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+
+                {Math.ceil(listData.total / listData.perPage) > 1 && (
+                  <nav className="mt-4 flex items-center justify-between text-sm" aria-label="Muka surat">
+                    {page > 1 ? (
+                      <Link
+                        href={`/laporan-dpd?tab=senarai&page=${page - 1}`}
+                        className="btn-outline-ink !h-9 !min-h-0 px-3 py-0 text-xs"
+                      >
+                        Sebelum
+                      </Link>
+                    ) : (
+                      <span />
+                    )}
+                    <span className="text-xs text-graphite">
+                      Muka {page} / {Math.ceil(listData.total / listData.perPage)}
+                    </span>
+                    {page < Math.ceil(listData.total / listData.perPage) ? (
+                      <Link
+                        href={`/laporan-dpd?tab=senarai&page=${page + 1}`}
+                        className="btn-outline-ink !h-9 !min-h-0 px-3 py-0 text-xs"
+                      >
+                        Seterusnya
+                      </Link>
+                    ) : (
+                      <span />
+                    )}
+                  </nav>
+                )}
+              </>
+            )}
+          </section>
+        )}
       </div>
     </PublicPageShell>
   );

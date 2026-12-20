@@ -1,5 +1,6 @@
-/** Had gambar setiap laporan (DPD & PSS). */
-export const LAPORAN_MAX_PHOTOS = 5;
+/** Had gambar setiap laporan (DPD & PSS) — minimum 1, maksimum 4 (landskap). */
+export const LAPORAN_MIN_PHOTOS = 1;
+export const LAPORAN_MAX_PHOTOS = 4;
 
 export type LaporanModul = "dpd" | "pss";
 

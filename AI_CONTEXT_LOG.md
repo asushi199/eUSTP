@@ -1,5 +1,40 @@
 # AI Context Log — NEXa Manjung
 
+## 2026-12-20 — Migrasi Laporan DPD & PSS keluar dari Looker Studio
+
+- **Keputusan & skop:** Looker Studio DPD/PSS ditamatkan (`LAPORAN_ENTRY_OVERRIDE.enabled = false`);
+  kedua-dua modul kini di halaman dalaman bersepadu `/laporan-dpd` dan `/laporan-pss` dengan 3 tab
+  (`Analisis` | `Tulis Laporan` | `Senarai Laporan`). Penghantaran terus dalam NEXa bermula 2027,
+  tanpa kelulusan (terus dikira dalam statistik).
+- **Arkib statik 2025–2026 (0 egress DB):**
+  - `lib/stats/dpd-arkib.ts`: DPD **2026** (536 program, 65 sekolah) & **2025** (557 program, 87 sekolah);
+    data 2024 (6 rekod) diabaikan.
+  - `lib/stats/pss-arkib.ts`: PSS **2026** (118 laporan, 80 sekolah); tiada data 2025.
+  - `SHOW_LAPORAN_TILES = true` dalam `app/(public)/page.tsx` (guna arkib 2026 / langsung 2027+;
+    `Laporan Bulan Ini` ditukar kepada `Sekolah Aktif PSS`).
+- **Skema & migrasi `drizzle/0066_laporan_dpd_pss_fields.sql`:**
+  - `laporan_dpd`: tambah `school_code` (FK `schools.code`), `zon`, `lokasi_kategori`, `teras_kod`,
+    `strategi_kod`, `inisiatif_kod`, `nama_pelapor`, `jawatan_pelapor` (`GPICT`).
+  - `laporan_pss`: tambah `zon`, `dimensi`, `tempoh`; default `jawatan = 'GPM'`.
+  - **Belum dijalankan pada DB produksi** — jalankan `npm run db:migrate` sebelum menerima hantaran 2027.
+- **Selaras Google Form sebenar + baiki pepijat borang lama:**
+  - DPD: pilihan `Teras 1–6 → Strategi → Inisiatif` bertingkat (`lib/laporan/dpd-options.ts`), 9 jenis
+    program, kategori lokasi (+ `LAIN-LAIN`), 4 medan penglibatan (highlight KPI ikut Teras). Guna jadual
+    `schools` rasmi (baiki kod pendua `ABA 1010` / jarak tidak seragam dalam borang lama; `ABA1031` kekal
+    `SK PANGKALAN TLDM II`).
+  - PSS: tambah `Dimensi` (4 kategori rasmi) & `Tempoh` auto-kira (`lib/laporan/pss-options.ts`),
+    objektif/ringkasan/impak wajib.
+  - Tanpa kutipan emel; nama pelapor ditarik secara berwibawa daripada Direktori Sekolah (`GPICT` untuk
+    DPD, `GPM` untuk PSS) dengan pautan terus ke `/direktori/kemaskini`. Emel lama tidak dipaparkan awam.
+- **Gambar & PDF OPR:** 1–4 gambar landskap wajib (`forceJpeg: true`, semakan bait ajaib JPG/PNG, muat
+  naik Google Drive melalui GAS dengan rollback jika gagal). Route PDF pelayan:
+  `/laporan-dpd/[id]/pdf` & `/laporan-pss/[id]/pdf` (`lib/laporan/pdf.ts`, `pdf-lib`, susun atur 1–4
+  gambar, kepala rasmi `laporan-ustp-header.jpg`).
+- **Cache & egress:** tambah tag `CACHE_TAGS.laporanDpd` & `CACHE_TAGS.laporanPss` (`LONG_REVALIDATE_S`);
+  semua query statistik & senarai langsung (2027+) dibalut `unstable_cache` dan dibatalkan setiap
+  hantaran/ubah status/padam. `/laporan-dpd/senarai` & `/laporan-pss/senarai` dialihkan ke `?tab=senarai`.
+- **Statistik `/statistik`:** ditambah penukar tahun (2026/2025/2027+) serta pautan ke papan penuh DPD/PSS.
+
 ## 2026-12-15 — Kemas kini data: DCS (selepas memadam murid berlebihan)
 
 - Murid dipadam di DCS supaya setiap sekolah ≤ **20 seorang bagi setiap tahap (Tahun 6, Tingkatan 3 DAN

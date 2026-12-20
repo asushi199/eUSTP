@@ -2,11 +2,11 @@
 
 import { useRef, useState } from "react";
 import { compressImageForLaporan } from "@/lib/client/compress-image";
-import { LAPORAN_MAX_PHOTOS } from "@/lib/laporan/photos";
+import { LAPORAN_MAX_PHOTOS, LAPORAN_MIN_PHOTOS } from "@/lib/laporan/photos";
 
 export type PickedPhoto = { file: File; previewUrl: string };
 
-/** Pemilih gambar (≤5) dengan mampatan pelayar + pratonton. */
+/** Pemilih gambar landskap (1–4 keping) dengan mampatan pelayar automatik ke JPEG. */
 export default function PhotoInput({
   photos,
   onChange,
@@ -31,11 +31,11 @@ export default function PhotoInput({
     const notices: string[] = [];
     for (const raw of files) {
       if (next.length >= LAPORAN_MAX_PHOTOS) {
-        notices.push(`Maksimum ${LAPORAN_MAX_PHOTOS} gambar.`);
+        notices.push(`Maksimum ${LAPORAN_MAX_PHOTOS} gambar sahaja dibenarkan.`);
         break;
       }
       try {
-        const { file, notice: n } = await compressImageForLaporan(raw);
+        const { file, notice: n } = await compressImageForLaporan(raw, { forceJpeg: true });
         next.push({ file, previewUrl: URL.createObjectURL(file) });
         if (n) notices.push(n);
       } catch (err) {
@@ -59,10 +59,10 @@ export default function PhotoInput({
       <div className="flex flex-wrap gap-3">
         {photos.map((p, i) => (
           <div key={p.previewUrl} className="relative">
-          <img
+            <img
               src={p.previewUrl}
-              alt={`Gambar ${i + 1}`}
-              className="h-24 w-24 rounded-lg border hairline object-cover"
+              alt={`Gambar program ${i + 1}`}
+              className="h-24 w-32 rounded-lg border hairline object-cover"
             />
             <button
               type="button"
@@ -78,25 +78,26 @@ export default function PhotoInput({
         {photos.length < LAPORAN_MAX_PHOTOS && (
           <button
             type="button"
-            className="flex h-24 w-24 flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-steel text-graphite hover:border-ink hover:text-ink disabled:opacity-50"
+            className="flex h-24 w-32 flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-steel text-graphite transition hover:border-ink hover:text-ink disabled:opacity-50"
             onClick={() => inputRef.current?.click()}
             disabled={disabled || busy}
           >
             <span className="text-2xl leading-none">+</span>
-            <span className="text-[11px]">{busy ? "Memproses…" : "Tambah"}</span>
+            <span className="text-[11px]">{busy ? "Memproses…" : "Tambah gambar"}</span>
           </button>
         )}
       </div>
       <input
         ref={inputRef}
         type="file"
-        accept="image/*"
+        accept="image/jpeg,image/png,image/webp"
         multiple
         hidden
         onChange={onPick}
       />
       <p className="mt-2 text-xs text-graphite">
-        Sehingga {LAPORAN_MAX_PHOTOS} gambar. Gambar besar dimampatkan secara automatik.
+        Minimum {LAPORAN_MIN_PHOTOS} dan maksimum {LAPORAN_MAX_PHOTOS} gambar (format landskap
+        digalakkan). Gambar dimampatkan secara automatik ({photos.length}/{LAPORAN_MAX_PHOTOS}).
       </p>
       {notice && <p className="mt-1 text-xs text-storm-deep">{notice}</p>}
     </div>

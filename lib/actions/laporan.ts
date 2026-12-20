@@ -1,202 +1,340 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { and, eq } from "drizzle-orm";
 import { z } from "zod";
+import { CACHE_TAGS } from "@/lib/cache-tags";
 import { db } from "@/lib/db";
-import { laporanDpd, laporanPhotos, laporanPss, schools } from "@/lib/schema";
+import {
+  DPD_PELAPOR_JAWATAN,
+  normalizeZonCoe,
+  resolveDpdSelection,
+} from "@/lib/laporan/dpd-options";
+import {
+  LAPORAN_MAX_PHOTOS,
+  LAPORAN_MIN_PHOTOS,
+  type LaporanModul,
+} from "@/lib/laporan/photos";
+import { PSS_PELAPOR_JAWATAN } from "@/lib/laporan/pss-options";
+import { getSchoolReporterName } from "@/lib/laporan/queries";
+import {
+  LAPORAN_PHOTO_MAX_BYTES,
+  detectLaporanImageType,
+  dpdFormSchema,
+  pssFormSchema,
+} from "@/lib/laporan/validation";
 import { requireKandunganAccess } from "@/lib/rbac";
-import { LAPORAN_MAX_PHOTOS, type LaporanModul } from "@/lib/laporan/photos";
-import { deleteLaporanPhotoFromStorage, uploadLaporanPhoto } from "@/lib/storage";
+import { laporanDpd, laporanPhotos, laporanPss, schools } from "@/lib/schema";
+import {
+  deleteLaporanPhotoFromStorage,
+  isLaporanStorageConfigured,
+  uploadLaporanPhoto,
+} from "@/lib/storage";
 
 /* ----------------------------- helpers ----------------------------- */
 
-function intField(value: FormDataEntryValue | null): number {
-  const n = Number.parseInt(String(value ?? "0"), 10);
-  return Number.isFinite(n) && n >= 0 ? n : 0;
+function textField(value: FormDataEntryValue | null, max = 8000): string {
+  return String(value ?? "").trim().slice(0, max);
 }
 
-function textField(value: FormDataEntryValue | null, max = 5000): string {
-  return String(value ?? "")
-    .trim()
-    .slice(0, max);
-}
+type ValidatedPhoto = {
+  buffer: Buffer;
+  type: string;
+  name: string;
+};
 
-function photosFromForm(formData: FormData): File[] {
-  const files = formData
+async function extractAndValidatePhotos(
+  formData: FormData,
+): Promise<{ ok: true; files: ValidatedPhoto[] } | { ok: false; error: string }> {
+  const rawFiles = formData
     .getAll("photos")
-    .filter((f): f is File => f instanceof File && f.size > 0)
-    .slice(0, LAPORAN_MAX_PHOTOS);
-  return files;
+    .filter((f): f is File => f instanceof File && f.size > 0);
+
+  if (rawFiles.length < LAPORAN_MIN_PHOTOS) {
+    return {
+      ok: false,
+      error: `Sila muat naik sekurang-kurangnya ${LAPORAN_MIN_PHOTOS} gambar program (format landskap).`,
+    };
+  }
+  if (rawFiles.length > LAPORAN_MAX_PHOTOS) {
+    return {
+      ok: false,
+      error: `Maksimum ${LAPORAN_MAX_PHOTOS} gambar sahaja dibenarkan.`,
+    };
+  }
+
+  const files: ValidatedPhoto[] = [];
+  for (let i = 0; i < rawFiles.length; i++) {
+    const file = rawFiles[i]!;
+    if (file.size > LAPORAN_PHOTO_MAX_BYTES) {
+      return {
+        ok: false,
+        error: `Gambar ${i + 1} melebihi 4 MB selepas mampatan. Sila pilih gambar lebih kecil.`,
+      };
+    }
+    const buffer = Buffer.from(await file.arrayBuffer());
+    const detected = detectLaporanImageType(buffer);
+    if (!detected || (detected.ext !== "jpg" && detected.ext !== "png")) {
+      return {
+        ok: false,
+        error: `Gambar ${i + 1} mesti dalam format JPG atau PNG.`,
+      };
+    }
+    files.push({
+      buffer,
+      type: detected.mime,
+      name: `gambar-${i + 1}.${detected.ext}`,
+    });
+  }
+  return { ok: true, files };
 }
 
-async function savePhotos(
+/** Muat naik ke Google Drive dengan pembersihan automatik jika salah satu gagal. */
+async function uploadPhotosWithRollback(
   modul: LaporanModul,
   laporanId: number,
   tarikh: string,
   program: string,
-  files: File[],
-): Promise<string[]> {
-  const warnings: string[] = [];
-  let index = 0;
-  for (const file of files) {
-    index += 1;
-    try {
-      const buffer = Buffer.from(await file.arrayBuffer());
-      const { path, publicUrl } = await uploadLaporanPhoto(
-        { name: file.name, type: file.type, buffer },
-        { modul, laporanId, tarikh, program, index },
-      );
-      await db.insert(laporanPhotos).values({
+  files: ValidatedPhoto[],
+): Promise<{ ok: true; uploaded: { path: string; publicUrl: string }[] } | { ok: false; error: string }> {
+  if (!isLaporanStorageConfigured()) {
+    return {
+      ok: false,
+      error: "Muat naik gambar belum tersedia buat masa ini. Sila hubungi pentadbir USTP.",
+    };
+  }
+
+  const uploaded: { path: string; publicUrl: string }[] = [];
+  try {
+    for (let i = 0; i < files.length; i++) {
+      const f = files[i]!;
+      const res = await uploadLaporanPhoto(f, {
         modul,
         laporanId,
-        storagePath: path,
-        publicUrl,
-        sortOrder: index,
+        tarikh,
+        program,
+        index: i + 1,
       });
-    } catch (e) {
-      warnings.push(
-        `Gambar ${index} gagal dimuat naik: ${e instanceof Error ? e.message : String(e)}`,
-      );
+      uploaded.push(res);
     }
+    return { ok: true, uploaded };
+  } catch (e) {
+    await Promise.all(uploaded.map((p) => deleteLaporanPhotoFromStorage(p.path)));
+    return {
+      ok: false,
+      error:
+        e instanceof Error && e.message
+          ? `Gagal memuat naik gambar: ${e.message}`
+          : "Gagal memuat naik gambar ke Google Drive. Sila cuba lagi.",
+    };
   }
-  return warnings;
+}
+
+function revalidateLaporan(modul: LaporanModul) {
+  revalidateTag(modul === "dpd" ? CACHE_TAGS.laporanDpd : CACHE_TAGS.laporanPss);
+  revalidatePath(modul === "dpd" ? "/laporan-dpd" : "/laporan-pss");
+  revalidatePath(modul === "dpd" ? "/laporan-dpd/senarai" : "/laporan-pss/senarai");
+  revalidatePath(modul === "dpd" ? "/admin/laporan-dpd" : "/admin/laporan-pss");
+  revalidatePath("/statistik");
 }
 
 /* ----------------------------- DPD ----------------------------- */
-
-const dpdSchema = z.object({
-  tarikh: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Tarikh tidak sah"),
-  organisasi: z.string().min(1, "Sila isi kod & nama organisasi"),
-  namaProgram: z.string().min(1, "Sila isi nama program"),
-  emailPelapor: z.string().email("Emel tidak sah").or(z.literal("")),
-});
 
 export type CreateLaporanResult = {
   ok: boolean;
   id?: number;
   error?: string;
-  warnings?: string[];
 };
 
 export async function createLaporanDpd(formData: FormData): Promise<CreateLaporanResult> {
-  const parsed = dpdSchema.safeParse({
+  const parsed = dpdFormSchema.safeParse({
     tarikh: textField(formData.get("tarikh"), 10),
-    organisasi: textField(formData.get("organisasi"), 300),
-    namaProgram: textField(formData.get("namaProgram"), 300),
-    emailPelapor: textField(formData.get("emailPelapor"), 200),
-  });
-  if (!parsed.success) {
-    return { ok: false, error: parsed.error.issues[0]?.message ?? "Input tidak sah" };
-  }
-  const base = parsed.data;
-
-  const [row] = await db
-    .insert(laporanDpd)
-    .values({
-      tarikh: base.tarikh,
-      organisasi: base.organisasi,
-      namaProgram: base.namaProgram,
-      lokasi: textField(formData.get("lokasi"), 300),
-      jenisProgram: textField(formData.get("jenisProgram"), 200),
-      bilMurid: intField(formData.get("bilMurid")),
-      bilGuru: intField(formData.get("bilGuru")),
-      bilPentadbir: intField(formData.get("bilPentadbir")),
-      bilSwasta: intField(formData.get("bilSwasta")),
-      teras: textField(formData.get("teras")),
-      strategi: textField(formData.get("strategi")),
-      inisiatif: textField(formData.get("inisiatif")),
-      emailPelapor: base.emailPelapor,
-    })
-    .returning({ id: laporanDpd.id });
-
-  const warnings = await savePhotos(
-    "dpd",
-    row.id,
-    base.tarikh,
-    base.namaProgram,
-    photosFromForm(formData),
-  );
-
-  revalidatePath("/admin/laporan-dpd");
-  revalidatePublicStats("dpd");
-  return { ok: true, id: row.id, warnings: warnings.length ? warnings : undefined };
-}
-
-/* ----------------------------- PSS ----------------------------- */
-
-const pssSchema = z.object({
-  schoolCode: z.string().min(1, "Sila pilih sekolah"),
-  namaProgram: z.string().min(1, "Sila isi nama program"),
-  tarikhMula: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Tarikh mula tidak sah"),
-  tarikhTamat: z
-    .string()
-    .regex(/^\d{4}-\d{2}-\d{2}$/)
-    .or(z.literal("")),
-  pelapor: z.string().min(1, "Sila isi nama pelapor"),
-});
-
-export async function createLaporanPss(formData: FormData): Promise<CreateLaporanResult> {
-  const parsed = pssSchema.safeParse({
     schoolCode: textField(formData.get("schoolCode"), 20),
+    zon: textField(formData.get("zon"), 60),
     namaProgram: textField(formData.get("namaProgram"), 300),
-    tarikhMula: textField(formData.get("tarikhMula"), 10),
-    tarikhTamat: textField(formData.get("tarikhTamat"), 10),
-    pelapor: textField(formData.get("pelapor"), 200),
+    lokasiKategori: textField(formData.get("lokasiKategori"), 60),
+    lokasiLain: textField(formData.get("lokasiLain"), 250),
+    jenisProgram: textField(formData.get("jenisProgram"), 200),
+    bilMurid: textField(formData.get("bilMurid"), 10) || "0",
+    bilGuru: textField(formData.get("bilGuru"), 10) || "0",
+    bilPentadbir: textField(formData.get("bilPentadbir"), 10) || "0",
+    bilSwasta: textField(formData.get("bilSwasta"), 10) || "0",
+    terasKod: textField(formData.get("terasKod"), 20),
+    strategiKod: textField(formData.get("strategiKod"), 20),
+    inisiatifKod: textField(formData.get("inisiatifKod"), 20),
   });
   if (!parsed.success) {
-    return { ok: false, error: parsed.error.issues[0]?.message ?? "Input tidak sah" };
+    return { ok: false, error: parsed.error.issues[0]?.message ?? "Sila semak semua medan wajib." };
   }
   const base = parsed.data;
+  const resolvedTeras = resolveDpdSelection(base.terasKod, base.strategiKod, base.inisiatifKod);
+  if (!resolvedTeras) {
+    return { ok: false, error: "Gabungan Teras, Strategi dan Inisiatif tidak sah." };
+  }
+
+  const photoCheck = await extractAndValidatePhotos(formData);
+  if (!photoCheck.ok) return { ok: false, error: photoCheck.error };
 
   const school = await db.query.schools.findFirst({
     where: eq(schools.code, base.schoolCode),
   });
   if (!school) return { ok: false, error: "Sekolah tidak dijumpai." };
 
-  if (base.tarikhTamat && base.tarikhTamat < base.tarikhMula) {
-    return { ok: false, error: "Tarikh tamat lebih awal daripada tarikh mula." };
+  const namaPelapor = await getSchoolReporterName(school.code, DPD_PELAPOR_JAWATAN);
+  if (!namaPelapor) {
+    return {
+      ok: false,
+      error:
+        "Nama GPICT bagi sekolah ini belum direkodkan dalam Direktori Sekolah. Sila kemas kini Direktori Sekolah terlebih dahulu.",
+    };
   }
+
+  const lokasiFull =
+    base.lokasiKategori === "LAIN-LAIN" ? base.lokasiLain : base.lokasiKategori;
+  const zonValue = base.zon || normalizeZonCoe(school.zone);
+
+  const [row] = await db
+    .insert(laporanDpd)
+    .values({
+      tarikh: base.tarikh,
+      schoolCode: school.code,
+      zon: zonValue,
+      organisasi: `${school.code} ${school.name}`,
+      namaProgram: base.namaProgram,
+      lokasiKategori: base.lokasiKategori,
+      lokasi: lokasiFull,
+      jenisProgram: base.jenisProgram,
+      bilMurid: base.bilMurid,
+      bilGuru: base.bilGuru,
+      bilPentadbir: base.bilPentadbir,
+      bilSwasta: base.bilSwasta,
+      terasKod: resolvedTeras.teras.kod,
+      strategiKod: resolvedTeras.strategi.kod,
+      inisiatifKod: resolvedTeras.inisiatif.kod,
+      teras: resolvedTeras.teras.fullLabel,
+      strategi: resolvedTeras.strategi.label,
+      inisiatif: resolvedTeras.inisiatif.label,
+      namaPelapor,
+      jawatanPelapor: DPD_PELAPOR_JAWATAN,
+      emailPelapor: "",
+    })
+    .returning({ id: laporanDpd.id });
+
+  const uploadRes = await uploadPhotosWithRollback(
+    "dpd",
+    row.id,
+    base.tarikh,
+    base.namaProgram,
+    photoCheck.files,
+  );
+  if (!uploadRes.ok) {
+    await db.delete(laporanDpd).where(eq(laporanDpd.id, row.id));
+    return { ok: false, error: uploadRes.error };
+  }
+
+  await db.insert(laporanPhotos).values(
+    uploadRes.uploaded.map((p, idx) => ({
+      modul: "dpd" as const,
+      laporanId: row.id,
+      storagePath: p.path,
+      publicUrl: p.publicUrl,
+      sortOrder: idx + 1,
+    })),
+  );
+
+  revalidateLaporan("dpd");
+  return { ok: true, id: row.id };
+}
+
+/* ----------------------------- PSS ----------------------------- */
+
+export async function createLaporanPss(formData: FormData): Promise<CreateLaporanResult> {
+  const parsed = pssFormSchema.safeParse({
+    schoolCode: textField(formData.get("schoolCode"), 20),
+    zon: textField(formData.get("zon"), 60),
+    dimensi: textField(formData.get("dimensi"), 60),
+    namaProgram: textField(formData.get("namaProgram"), 300),
+    tarikhMula: textField(formData.get("tarikhMula"), 10),
+    tarikhTamat: textField(formData.get("tarikhTamat"), 10),
+    tempoh: textField(formData.get("tempoh"), 100),
+    bilGuru: textField(formData.get("bilGuru"), 10) || "0",
+    bilMurid: textField(formData.get("bilMurid"), 10) || "0",
+    objektif: textField(formData.get("objektif"), 5000),
+    ringkasan: textField(formData.get("ringkasan"), 8000),
+    impak: textField(formData.get("impak"), 5000),
+  });
+  if (!parsed.success) {
+    return { ok: false, error: parsed.error.issues[0]?.message ?? "Sila semak semua medan wajib." };
+  }
+  const base = parsed.data;
+
+  const photoCheck = await extractAndValidatePhotos(formData);
+  if (!photoCheck.ok) return { ok: false, error: photoCheck.error };
+
+  const school = await db.query.schools.findFirst({
+    where: eq(schools.code, base.schoolCode),
+  });
+  if (!school) return { ok: false, error: "Sekolah tidak dijumpai." };
+
+  const pelapor = await getSchoolReporterName(school.code, PSS_PELAPOR_JAWATAN);
+  if (!pelapor) {
+    return {
+      ok: false,
+      error:
+        "Nama GPM bagi sekolah ini belum direkodkan dalam Direktori Sekolah. Sila kemas kini Direktori Sekolah terlebih dahulu.",
+    };
+  }
+
+  const zonValue = base.zon || normalizeZonCoe(school.zone);
 
   const [row] = await db
     .insert(laporanPss)
     .values({
       schoolCode: school.code,
       schoolName: school.name,
+      zon: zonValue,
+      dimensi: base.dimensi,
       namaProgram: base.namaProgram,
       tarikhMula: base.tarikhMula,
-      tarikhTamat: base.tarikhTamat || null,
-      pelapor: base.pelapor,
-      jawatan: textField(formData.get("jawatan"), 200),
-      bilGuru: intField(formData.get("bilGuru")),
-      bilMurid: intField(formData.get("bilMurid")),
-      objektif: textField(formData.get("objektif")),
-      ringkasan: textField(formData.get("ringkasan")),
-      impak: textField(formData.get("impak")),
+      tarikhTamat: base.tarikhTamat,
+      tempoh: base.tempoh,
+      pelapor,
+      jawatan: PSS_PELAPOR_JAWATAN,
+      bilGuru: base.bilGuru,
+      bilMurid: base.bilMurid,
+      objektif: base.objektif,
+      ringkasan: base.ringkasan,
+      impak: base.impak,
     })
     .returning({ id: laporanPss.id });
 
-  const warnings = await savePhotos(
+  const uploadRes = await uploadPhotosWithRollback(
     "pss",
     row.id,
     base.tarikhMula,
     base.namaProgram,
-    photosFromForm(formData),
+    photoCheck.files,
+  );
+  if (!uploadRes.ok) {
+    await db.delete(laporanPss).where(eq(laporanPss.id, row.id));
+    return { ok: false, error: uploadRes.error };
+  }
+
+  await db.insert(laporanPhotos).values(
+    uploadRes.uploaded.map((p, idx) => ({
+      modul: "pss" as const,
+      laporanId: row.id,
+      storagePath: p.path,
+      publicUrl: p.publicUrl,
+      sortOrder: idx + 1,
+    })),
   );
 
-  revalidatePath("/admin/laporan-pss");
-  revalidatePublicStats("pss");
-  return { ok: true, id: row.id, warnings: warnings.length ? warnings : undefined };
+  revalidateLaporan("pss");
+  return { ok: true, id: row.id };
 }
 
 /* ----------------------------- Admin ----------------------------- */
-
-/** Statistik awam dikira terus dari jadual laporan — segarkan selepas setiap perubahan. */
-function revalidatePublicStats(modul: LaporanModul) {
-  revalidatePath("/");
-  revalidatePath("/statistik");
-  revalidatePath(modul === "dpd" ? "/laporan-dpd/senarai" : "/laporan-pss/senarai");
-}
 
 const statusSchema = z.enum(["BARU", "DISEMAK", "SELESAI"]);
 
@@ -214,14 +352,13 @@ export async function updateLaporanStatus(
       .update(laporanDpd)
       .set({ status: parsed.data, updatedAt: new Date() })
       .where(eq(laporanDpd.id, id));
-    revalidatePath("/admin/laporan-dpd");
   } else {
     await db
       .update(laporanPss)
       .set({ status: parsed.data, updatedAt: new Date() })
       .where(eq(laporanPss.id, id));
-    revalidatePath("/admin/laporan-pss");
   }
+  revalidateLaporan(modul);
   return { ok: true };
 }
 
@@ -245,12 +382,10 @@ export async function deleteLaporan(
     .delete(laporanPhotos)
     .where(and(eq(laporanPhotos.modul, modul), eq(laporanPhotos.laporanId, id)));
 
-  // Padam fail Drive best-effort selepas DB berjaya.
   for (const p of photos) {
     void deleteLaporanPhotoFromStorage(p.storagePath);
   }
 
-  revalidatePath(modul === "dpd" ? "/admin/laporan-dpd" : "/admin/laporan-pss");
-  revalidatePublicStats(modul);
+  revalidateLaporan(modul);
   return { ok: true };
 }
