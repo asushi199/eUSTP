@@ -19,6 +19,10 @@ GPICT/DELIMa/GPM, Tempahan PKG, Portal Sumber/Analisis/Maklumat Asas). Sumber as
 - **Public-first:** halaman awam TIDAK melalui auth. Middleware hanya memadankan
   `/admin/:path*`, `/login`, `/tukar-kata-laluan`. Semakan peranan dalam
   `app/(admin)/layout.tsx` + `lib/rbac.ts`.
+- **Sesi staf** (`staf_sesi`, `/admin/sesi`): middleware hanya menyemak tandatangan JWT; peranti yang
+  dilog keluar dari jauh dihalang oleh `requireUser()` / `auth()` (`lib/auth.ts`). Halaman staf baharu
+  di luar `(admin)` MESTI panggil `requireUser()`. Tulis `staf_sesi` hanya melalui `lib/sesi/sesi.ts`
+  (membatalkan cache). JANGAN tukar `AUTH_SECRET` — ia juga kunci penyulitan MyKad.
 - **Next 15:** `params` / `searchParams` / `cookies()` / `headers()` ialah Promise —
   mesti `await`. Jangan salin kod Next 14 dari projek asal tanpa suaian.
 - **Edge-safe:** jangan import `db`/`bcrypt` dalam `lib/auth.config.ts` atau middleware.

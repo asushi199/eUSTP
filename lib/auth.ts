@@ -8,6 +8,7 @@ import { authConfig } from "./auth.config";
 import { db } from "./db";
 import { isGoogleAuthConfigured } from "./moe-dl";
 import { users } from "./schema";
+import { ciptaSesi, sesiMasihAktif, tamatkanSesi } from "./sesi/sesi";
 import { findTelegramLoginUser, telegramAppUser } from "./telegram/web-app-login";
 
 const credentialsSchema = z.object({
@@ -67,6 +68,33 @@ function isLoginBlocked(key: string): boolean {
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   ...authConfig,
+  callbacks: {
+    ...authConfig.callbacks,
+    /**
+     * Lapisan pelayan di atas callback Edge-safe: setiap log masuk staf direkodkan dalam
+     * `staf_sesi`, dan setiap bacaan sesi menyemak rekod itu belum ditamatkan. Middleware tidak
+     * boleh membaca DB, jadi ia hanya menyemak tandatangan + versi — peranti yang ditamatkan
+     * dihalang oleh requireUser() / getSessionUser() / auth().
+     */
+    async jwt(params) {
+      const token = await authConfig.callbacks.jwt(params);
+      if (!token || token.authKind === "moe-dl") return token;
+      if (params.user) {
+        token.sesiId = await ciptaSesi(
+          Number(token.uid),
+          params.account?.provider === "telegram" ? "TELEGRAM" : "KATA_LALUAN",
+        );
+        return token;
+      }
+      return (await sesiMasihAktif(token.sesiId)) ? token : null;
+    },
+  },
+  events: {
+    async signOut(message) {
+      const id = "token" in message ? message.token?.sesiId : null;
+      if (typeof id === "string") await tamatkanSesi({ id }, "LOG_KELUAR");
+    },
+  },
   providers: [
     ...(isGoogleAuthConfigured()
       ? [

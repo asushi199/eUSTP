@@ -12,7 +12,7 @@ export default async function TukarKataLaluanPage() {
         <p className="mb-4 text-sm text-graphite">
           {user.mustChangePassword
             ? "Anda perlu tukar kata laluan sebelum meneruskan."
-            : "Kemas kini kata laluan akaun anda."}
+            : "Kemas kini kata laluan akaun anda. Semua peranti lain akan dilog keluar."}
         </p>
         <ChangePasswordForm />
       </div>

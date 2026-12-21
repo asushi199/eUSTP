@@ -891,6 +891,35 @@ export const telegramLogins = pgTable(
   }),
 );
 
+/**
+ * Rekod log masuk staf — satu baris setiap peranti/pelayar. `id` dibawa dalam JWT (`sesiId`) dan
+ * disemak oleh lib/auth.ts, supaya satu peranti boleh dilog keluar dari jauh (`/admin/sesi`).
+ * IP + pelayar = data peribadi: baris dipadam 90 hari selepas aktiviti terakhir.
+ */
+export const stafSesi = pgTable(
+  "staf_sesi",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    userId: integer("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    /** KATA_LALUAN | TELEGRAM */
+    cara: text("cara").notNull().default("KATA_LALUAN"),
+    userAgent: text("user_agent").notNull().default(""),
+    ip: text("ip").notNull().default(""),
+    logMasukPada: timestamp("log_masuk_pada", { withTimezone: true }).defaultNow().notNull(),
+    /** Dikemas kini paling kerap sekali setiap 10 minit (lib/sesi/sesi.ts). */
+    aktifTerakhir: timestamp("aktif_terakhir", { withTimezone: true }).defaultNow().notNull(),
+    /** null = belum ditamatkan. */
+    tamatPada: timestamp("tamat_pada", { withTimezone: true }),
+    /** LOG_KELUAR | DITAMATKAN | TUKAR_KATA_LALUAN */
+    sebabTamat: text("sebab_tamat").notNull().default(""),
+  },
+  (t) => ({
+    userIdx: index("staf_sesi_user_idx").on(t.userId, t.aktifTerakhir),
+  }),
+);
+
 /** Draf muat naik CoE Resources / album CoE Media melalui NexaBot. */
 export const telegramResourceDrafts = pgTable(
   "telegram_resource_drafts",

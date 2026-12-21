@@ -6,6 +6,7 @@ import { eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { users } from "@/lib/schema";
 import { requireUser } from "@/lib/rbac";
+import { tamatkanSesi } from "@/lib/sesi/sesi";
 
 const schema = z
   .object({
@@ -18,7 +19,9 @@ const schema = z
     message: "Pengesahan kata laluan tidak sepadan",
   });
 
-export async function changePassword(input: unknown): Promise<{ ok: boolean; error?: string }> {
+export async function changePassword(
+  input: unknown,
+): Promise<{ ok: boolean; error?: string; amaran?: string }> {
   const sess = await requireUser();
   const parsed = schema.safeParse(input);
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message };
@@ -40,5 +43,15 @@ export async function changePassword(input: unknown): Promise<{ ok: boolean; err
     })
     .where(eq(users.id, row.id));
 
+  try {
+    await tamatkanSesi({ userId: row.id, kecuali: sess.sesiId }, "TUKAR_KATA_LALUAN");
+  } catch (e) {
+    console.error("[sesi] gagal menamatkan peranti lain", e);
+    return {
+      ok: true,
+      amaran:
+        "Kata laluan ditukar, tetapi peranti lain gagal dilog keluar. Buka Peranti & Log Masuk untuk cuba semula.",
+    };
+  }
   return { ok: true };
 }

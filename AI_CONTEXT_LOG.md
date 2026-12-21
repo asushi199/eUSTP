@@ -1,5 +1,24 @@
 # AI Context Log — NEXa Manjung
 
+## 2026-12-21 — Peranti & Log Masuk (sejarah log masuk + log keluar dari jauh)
+
+- **Halaman `/admin/sesi`** (menu avatar → Peranti & Log Masuk): setiap staf nampak peranti sendiri,
+  log keluar satu peranti atau semua peranti lain, dan sejarah. Peranan `Admin` sahaja: "Semua staf".
+  Tukar kata laluan kini melog keluar semua peranti lain secara automatik.
+- **DB:** jadual `staf_sesi` (RLS tanpa polisi) — migrasi `0069_staf_sesi`. **Migrasi mesti dijalankan
+  sebelum deploy**, jika tidak log masuk staf gagal. IP + pelayar = data peribadi: dipadam 90 hari
+  selepas aktiviti terakhir (semasa log masuk baharu, tiada cron); dikecualikan daripada sandaran JSON.
+- **Cara:** log masuk mencipta baris dan id-nya (`sesiId`) dibawa dalam JWT; `lib/auth.ts` (callback
+  `jwt`) menyemak `sesiMasihAktif` setiap bacaan sesi — cache 10 minit setiap peranti (egress), tag
+  dibatalkan serta-merta oleh `tamatkanSesi`. DB tidak menjawab = sesi dibenarkan sementara.
+  `VERSI_SESI_STAF` = 3, jadi semua staf perlu log masuk sekali lagi selepas deploy.
+- **Middleware tidak membaca DB:** peranti yang ditamatkan masih lulus middleware dan dihalang oleh
+  `requireUser()`. Halaman dalaman di luar `(admin)` mesti memanggil `requireUser()` sendiri
+  (`/analisis` ditambah). `requireUser()` → `/sesi-tamat` (halaman) → `/sesi-tamat/keluar` (buang
+  kuki) → `/login`; terus ke `/login` berpusing tanpa henti, dan route handler sebagai destinasi
+  redirect server action memaparkan skrin kosong.
+- Diuji hujung ke hujung pada PGlite setempat (semua 70 migrasi), bukan DB produksi.
+
 ## 2026-12-21 — Maklum Balas Sekolah: Papan Pemuka pembentangan muat 32+ perkara
 
 - **Masalah:** borang dengan 31 perkara melimpah keluar kanvas 1920×1080 (baris bawah terpotong), dan

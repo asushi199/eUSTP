@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ from?: string; error?: string }>;
+  searchParams: Promise<{ from?: string; error?: string; sesi?: string }>;
 }) {
   const sp = await searchParams;
   return (
@@ -25,7 +25,9 @@ export default async function LoginPage({
       {/* ?from=: halaman untuk kembali (middleware, atau /tg di dalam Telegram) — laluan portal ini sahaja */}
       <LoginForm
         callbackUrl={safePath(sp.from, "/admin/tempahan")}
-        initialError={sp.error}
+        initialError={
+          sp.sesi === "tamat" ? "Sesi pada peranti ini telah ditamatkan. Sila log masuk semula." : sp.error
+        }
       />
       <p className="mt-6 text-xs text-graphite">
         Lupa kata laluan? Hubungi Pentadbir Sistem USTP.

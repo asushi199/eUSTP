@@ -32,7 +32,11 @@ export default function ChangePasswordForm() {
       }
       // Segarkan JWT supaya mustChangePassword=false
       await update({ mustChangePassword: false });
-      setOkMsg("Kata laluan ditukar. Mengalihkan...");
+      if (res.amaran) {
+        setError(res.amaran);
+        return;
+      }
+      setOkMsg("Kata laluan ditukar dan peranti lain dilog keluar. Mengalihkan...");
       setTimeout(() => {
         router.replace("/admin");
         router.refresh();

@@ -26,6 +26,8 @@ const TZ = "Asia/Kuala_Lumpur";
 export const BACKUP_EXCLUDED_TABLES: readonly string[] = [
   "analisis_ains_murid",
   "analisis_ains_murid_bulanan",
+  // Rekod log masuk (IP + pelayar) — data peribadi jangka pendek, tidak perlu dipulihkan.
+  "staf_sesi",
 ];
 
 export type BackupResult = {

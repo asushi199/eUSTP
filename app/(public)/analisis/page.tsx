@@ -26,6 +26,7 @@ import MonthlyLineChart from "@/components/stats/MonthlyLineChart";
 import BreakdownBarChart from "@/components/stats/BreakdownBarChart";
 import StatKpiTiles from "@/components/stats/StatKpiTiles";
 import { getModuleAccent } from "@/lib/module-theme";
+import { requireUser } from "@/lib/rbac";
 import { currentStatsYear, clampStatsYear, parseStatsYear } from "@/lib/stats/year";
 import type { BreakdownPoint, MonthPoint, StatKpi } from "@/lib/stats/types";
 
@@ -113,6 +114,8 @@ export default async function AnalisisPage({
 }: {
   searchParams: Promise<{ tahun?: string }>;
 }) {
+  // Middleware tidak dapat mengesan peranti yang telah dilog keluar dari jauh.
+  await requireUser();
   const sp = await searchParams;
   const currentYear = currentStatsYear();
   const yearHint = clampStatsYear(sp.tahun, currentYear);

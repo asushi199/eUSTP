@@ -7,6 +7,8 @@ declare module "next-auth" {
     user: {
       id: string;
       authKind: AuthKind;
+      /** Id baris `staf_sesi` peranti ini ("" untuk akaun MOE-DL). */
+      sesiId: string;
       username: string;
       nama: string;
       jawatan: string;
@@ -32,6 +34,8 @@ declare module "next-auth/jwt" {
     authKind?: AuthKind;
     /** Lihat VERSI_SESI_STAF (lib/auth.config.ts). */
     versiSesi?: number;
+    /** Id baris `staf_sesi`; ditetapkan & disemak oleh lib/auth.ts (bukan middleware). */
+    sesiId?: string;
     username?: string;
     nama?: string;
     jawatan?: string;

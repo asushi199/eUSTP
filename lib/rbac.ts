@@ -9,7 +9,9 @@ export type StaffUser = SessionUser & { authKind: "staff"; peranan: UserPeranan 
 
 export async function requireUser(): Promise<StaffUser> {
   const session = (await auth()) as Session | null;
-  if (!session?.user) redirect("/login");
+  // /sesi-tamat membuang kuki dahulu (app/sesi-tamat); terus ke /login akan berpusing tanpa henti kerana
+  // middleware masih menganggap peranti yang ditamatkan sebagai log masuk.
+  if (!session?.user) redirect("/sesi-tamat");
   if (session.user.authKind === "moe-dl") redirect("/direktori");
   if (!isKnownPeranan(session.user.peranan ?? "")) redirect("/login");
   return session.user as StaffUser;

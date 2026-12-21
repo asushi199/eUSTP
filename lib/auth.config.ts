@@ -27,11 +27,12 @@ function tokenPkgId(value: unknown): string | null {
 /**
  * Versi sesi staf. Naikkan nombor ini + deploy = SEMUA staf dilog keluar pada semua peranti
  * (token tanpa versi semasa ditolak dan kukinya dibuang). Akaun Google MOE-DL tidak terjejas.
+ * Untuk SATU peranti/staf sahaja, guna /admin/sesi. v3 = token membawa `sesiId`.
  *
  * JANGAN tukar AUTH_SECRET untuk tujuan ini: ia juga kunci penyulitan MyKad
  * (lib/peralatan/mykad.ts) dan tandatangan gambar bukti.
  */
-export const VERSI_SESI_STAF = 2;
+export const VERSI_SESI_STAF = 3;
 
 function tokenAuthKind(value: unknown): AuthKind {
   return value === "moe-dl" ? "moe-dl" : "staff";
@@ -70,6 +71,7 @@ export const authConfig = {
       if (token) {
         const authKind = tokenAuthKind(token.authKind);
         session.user.id = String(token.uid ?? "");
+        session.user.sesiId = tokenString(token.sesiId);
         session.user.authKind = authKind;
         session.user.username = tokenString(token.username);
         session.user.nama = tokenString(token.nama);

@@ -484,6 +484,13 @@
       "when": 1797830816974,
       "tag": "0068_kunjung_bantu_pss",
       "breakpoints": true
+    },
+    {
+      "idx": 69,
+      "version": "7",
+      "when": 1797847240850,
+      "tag": "0069_staf_sesi",
+      "breakpoints": true
     }
   ]
 }
