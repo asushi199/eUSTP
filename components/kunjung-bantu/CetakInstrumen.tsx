@@ -5,6 +5,7 @@ import {
   SESI_KUNJUNG_BANTU,
   STATUS_LABEL,
   formatPeratus,
+  labelPelaporKb,
   nilaiAuto,
   type DelimaSekolah,
   type StatusRekod,
@@ -17,6 +18,8 @@ export type RekodCetak = Pick<
   | "namaPgb"
   | "namaPkPentadbiran"
   | "namaAdminDelima"
+  | "namaPelapor"
+  | "kategoriPelapor"
   | "jawapan"
   | "semakan"
   | "isu"
@@ -63,6 +66,7 @@ export default function CetakInstrumen({
     ["Nama Pengetua / Guru Besar", rekod.namaPgb],
     ["Nama Penolong Kanan Pentadbiran", rekod.namaPkPentadbiran],
     ["Nama Admin DELIMa", rekod.namaAdminDelima],
+    ["Pelapor", labelPelaporKb(rekod.namaPelapor, rekod.kategoriPelapor)],
     ["Kod / Nama Sekolah", `${sekolah.code} — ${sekolah.name}`],
     ["Daerah", "Manjung"],
     ["Tarikh Penilaian", tarikhPanjang(rekod.tarikhPenilaian)],

@@ -158,6 +158,7 @@ export default async function LaporanKunjungBantuPage({ searchParams }: Props) {
                       namaPgb: rekod.namaPgb,
                       namaPkPentadbiran: rekod.namaPkPentadbiran,
                       namaAdminDelima: rekod.namaAdminDelima,
+                      kategoriPelapor: rekod.kategoriPelapor,
                     },
                     jawapan: rekod.jawapan,
                     semakan: rekod.status === "PERLU_PEMBETULAN" ? rekod.semakan : {},

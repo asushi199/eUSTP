@@ -15,6 +15,11 @@
   sedia ada, jadi cetak/PDF ("DISEDIAKAN OLEH nama (jawatan)") tidak berubah.
 - Status admin `BARU/DISEMAK/SELESAI` dikekalkan sebagai penanda dalaman sahaja; tiada langkah
   kelulusan untuk pelapor.
+- **Kunjung Bantu DELIMa:** tambah medan **Pelapor** wajib — pilih `GPICT` atau `GP DELIMa`
+  sahaja; nama ditarik terus daripada Direktori (tiada taip sendiri), dengan butang
+  `Kemas kini Direktori` + `Muat semula` (`muatPelaporKunjungBantu`). Pelayan membaca semula
+  nama semasa hantar/kemaskini. Lajur `kunjung_bantu.nama_pelapor` & `kategori_pelapor`
+  (migrasi 0067 yang sama; rekod lama kosong). Dicetak sebagai "Pelapor: nama (GP DELIMa)".
 
 ## 2026-12-21 — Selaraskan kad DPD/PSS di CoE Analytics & perkemas tab/pemilih tahun
 

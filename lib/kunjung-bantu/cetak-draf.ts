@@ -17,6 +17,8 @@ export const URL_CETAK_DRAF = "/cetak/kunjung-bantu/draf";
 export type CetakDrafData = {
   sekolah: { code: string; name: string };
   maklumat: MaklumatSekolah;
+  /** Nama pelapor (dari Direktori) semasa draf dicetak. */
+  namaPelapor: string;
   jawapan: Jawapan;
   semakan: Semakan;
   delima: DelimaSekolah | null;
@@ -47,7 +49,8 @@ export function bacaCetakDraf(): CetakDrafData | null {
         : "/laporan-kunjung-bantu";
     return {
       sekolah: { code: String(d.sekolah.code), name: String(d.sekolah.name ?? "") },
-      maklumat: d.maklumat,
+      maklumat: { ...d.maklumat, kategoriPelapor: d.maklumat.kategoriPelapor ?? "" },
+      namaPelapor: String(d.namaPelapor ?? ""),
       jawapan: d.jawapan,
       semakan: d.semakan ?? {},
       delima: d.delima ?? null,

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import {
   hantarKunjungBantu,
+  muatPelaporKunjungBantu,
   muatSekolahKunjungBantu,
   padamDrafKunjungBantu,
   simpanDrafKunjungBantu,
@@ -12,6 +13,8 @@ import {
 import {
   ASPEK,
   ITEM_DIISI,
+  KATEGORI_PELAPOR_KB,
+  LABEL_PELAPOR_KB,
   SESI_KUNJUNG_BANTU,
   aspekLengkap,
   formatPeratus,
@@ -23,7 +26,9 @@ import {
   type AspekInstrumen,
   type DelimaSekolah,
   type Jawapan,
+  type KategoriPelaporKb,
   type MaklumatSekolah,
+  type NamaPelaporKb,
   type Semakan,
 } from "@/lib/kunjung-bantu/instrumen";
 import BarBahagian, { NavBahagian, tatalKeBahagian } from "@/components/kunjung-bantu/BarBahagian";
@@ -53,7 +58,13 @@ const TABS: { id: string; no: string; label: string; aspek: AspekInstrumen | nul
   ...ASPEK.map((a) => ({ id: `a${a.bil}`, no: String(a.bil), label: a.tajukPendek, aspek: a })),
 ];
 
-const MAKLUMAT_KOSONG: MaklumatSekolah = { namaPgb: "", namaPkPentadbiran: "", namaAdminDelima: "" };
+const MAKLUMAT_KOSONG: MaklumatSekolah = {
+  namaPgb: "",
+  namaPkPentadbiran: "",
+  namaAdminDelima: "",
+  kategoriPelapor: "",
+};
+const PELAPOR_KOSONG: NamaPelaporKb = { GPICT: "", DELIMA: "" };
 
 type DrafTempatan = { maklumat: MaklumatSekolah; jawapan: Jawapan; disimpan: string };
 
@@ -110,6 +121,9 @@ export default function BorangKunjungBantu({ schools, sudahHantar, existing }: P
   const [maklumat, setMaklumat] = useState<MaklumatSekolah>(existing?.maklumat ?? MAKLUMAT_KOSONG);
   const [jawapan, setJawapan] = useState<Jawapan>(existing?.jawapan ?? {});
   const [delima, setDelima] = useState<DelimaSekolah | null>(existing?.delima ?? null);
+  /** Nama GPICT & GP DELIMa daripada Direktori (pilihan pelapor). */
+  const [namaPelapor, setNamaPelapor] = useState<NamaPelaporKb>(PELAPOR_KOSONG);
+  const [muatPelapor, setMuatPelapor] = useState(false);
   const [memuat, setMemuat] = useState(false);
   const [sedia, setSedia] = useState(kemaskini); // borang boleh diisi
   const [sekolahSudahHantar, setSekolahSudahHantar] = useState(false);
@@ -139,9 +153,13 @@ export default function BorangKunjungBantu({ schools, sudahHantar, existing }: P
   // Mod kemaskini: pulihkan draf pelayar (suntingan belum dihantar) sekali selepas mount.
   useEffect(() => {
     if (!existing) return;
+    void muatPelaporKunjungBantu(existing.schoolCode).then((r) => {
+      if (r.ok) setNamaPelapor(r.pelapor);
+    });
     const d = bacaTempatan(kunciDraf(existing.schoolCode, true));
     if (d) {
-      setMaklumat(d.maklumat);
+      // Draf pelayar lama mungkin tiada kategoriPelapor — kekalkan nilai rekod.
+      setMaklumat({ ...existing.maklumat, ...d.maklumat });
       setJawapan(d.jawapan);
       setDrafDipulih(d.disimpan);
     }
@@ -155,6 +173,7 @@ export default function BorangKunjungBantu({ schools, sudahHantar, existing }: P
     setDrafDipulih(null);
     setSedia(false);
     setSekolahSudahHantar(false);
+    setNamaPelapor(PELAPOR_KOSONG);
     setTab(TAB_MAKLUMAT);
     ubah.current = false;
     if (!kod) return;
@@ -170,6 +189,7 @@ export default function BorangKunjungBantu({ schools, sudahHantar, existing }: P
       return;
     }
     setDelima(r.delima);
+    setNamaPelapor(r.pelapor);
     const tempatan = bacaTempatan(kunciDraf(kod, false));
     const pelayan = r.draf;
     const pilih =
@@ -180,6 +200,7 @@ export default function BorangKunjungBantu({ schools, sudahHantar, existing }: P
         namaPgb: pilih.maklumat.namaPgb || r.prefill.namaPgb,
         namaPkPentadbiran: pilih.maklumat.namaPkPentadbiran || r.prefill.namaPkPentadbiran,
         namaAdminDelima: pilih.maklumat.namaAdminDelima || r.prefill.namaAdminDelima,
+        kategoriPelapor: pilih.maklumat.kategoriPelapor ?? "",
       });
       setJawapan({ ...prefillLaman, ...pilih.jawapan });
       setDrafDipulih(pilih.disimpan);
@@ -224,10 +245,28 @@ export default function BorangKunjungBantu({ schools, sudahHantar, existing }: P
     });
   }
 
-  function setMaklumatMedan(k: keyof MaklumatSekolah, v: string) {
+  function setMaklumatMedan(
+    k: "namaPgb" | "namaPkPentadbiran" | "namaAdminDelima",
+    v: string,
+  ) {
     ubah.current = true;
     setRalat(null);
     setMaklumat((m) => ({ ...m, [k]: v }));
+  }
+
+  function pilihPelapor(k: KategoriPelaporKb) {
+    ubah.current = true;
+    setRalat(null);
+    setMaklumat((m) => ({ ...m, kategoriPelapor: k }));
+  }
+
+  /** Baca semula nama GPICT & GP DELIMa selepas Direktori dikemas kini. */
+  async function muatSemulaPelapor() {
+    if (!schoolCode) return;
+    setMuatPelapor(true);
+    const r = await muatPelaporKunjungBantu(schoolCode);
+    setMuatPelapor(false);
+    if (r.ok) setNamaPelapor(r.pelapor);
   }
 
   async function buangDraf() {
@@ -251,6 +290,7 @@ export default function BorangKunjungBantu({ schools, sudahHantar, existing }: P
     const ok = simpanCetakDraf({
       sekolah: { code: schoolCode, name: dipilih?.name ?? "" },
       maklumat,
+      namaPelapor: maklumat.kategoriPelapor ? namaPelapor[maklumat.kategoriPelapor] : "",
       jawapan,
       semakan,
       delima,
@@ -284,6 +324,14 @@ export default function BorangKunjungBantu({ schools, sudahHantar, existing }: P
           document.getElementById(`kb-item-${item.id}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
         }, 60);
       }
+      return;
+    }
+    if (maklumat.kategoriPelapor && !namaPelapor[maklumat.kategoriPelapor]) {
+      const label = LABEL_PELAPOR_KB[maklumat.kategoriPelapor];
+      setRalat(
+        `Nama ${label} bagi sekolah ini belum direkodkan. Kemas kini Direktori Sekolah, kemudian tekan Muat semula, atau pilih pelapor lain.`,
+      );
+      bukaTab(TAB_MAKLUMAT);
       return;
     }
     startHantar(async () => {
@@ -455,6 +503,76 @@ export default function BorangKunjungBantu({ schools, sudahHantar, existing }: P
                   </div>
                 ))}
               </div>
+
+              <fieldset className="mt-5 rounded-xl border border-fog bg-cloud/40 p-4">
+                <legend className="px-1 text-sm font-semibold text-ink">Pelapor *</legend>
+                <p className="text-xs text-graphite">
+                  Pilih siapa yang mengisi instrumen ini. Nama diambil daripada Direktori Sekolah.
+                </p>
+                <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                  {KATEGORI_PELAPOR_KB.map((k) => {
+                    const aktif = maklumat.kategoriPelapor === k;
+                    const nama = namaPelapor[k];
+                    return (
+                      <button
+                        key={k}
+                        type="button"
+                        onClick={() => pilihPelapor(k)}
+                        aria-pressed={aktif}
+                        className={`flex min-h-[52px] items-start gap-3 rounded-xl border px-3.5 py-2.5 text-left transition ${
+                          aktif
+                            ? "border-ink bg-white ring-1 ring-ink"
+                            : "border-fog bg-white hover:border-ink/40"
+                        }`}
+                      >
+                        <span
+                          aria-hidden
+                          className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${
+                            aktif ? "border-ink" : "border-steel"
+                          }`}
+                        >
+                          {aktif ? <span className="h-2.5 w-2.5 rounded-full bg-ink" /> : null}
+                        </span>
+                        <span className="min-w-0">
+                          <span className="block text-sm font-semibold text-ink">
+                            {LABEL_PELAPOR_KB[k]}
+                          </span>
+                          <span
+                            className={`block text-xs ${nama ? "text-graphite" : "text-amber-900"}`}
+                          >
+                            {nama || "Belum direkodkan dalam Direktori"}
+                          </span>
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+                <div className="mt-3 flex flex-col gap-2 text-xs text-graphite sm:flex-row sm:items-center sm:justify-between">
+                  <p className="leading-relaxed">
+                    Nama sudah bertukar atau belum direkodkan? Kemas kini di Direktori Sekolah,
+                    kemudian tekan Muat semula.
+                  </p>
+                  <div className="flex shrink-0 flex-wrap items-center gap-2">
+                    <Link
+                      href="/direktori/kemaskini"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn-outline-ink !h-8 !min-h-0 px-3 py-0 text-[11px]"
+                    >
+                      Kemas kini Direktori ↗
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={muatSemulaPelapor}
+                      disabled={muatPelapor}
+                      className="inline-flex h-8 items-center rounded px-2 text-xs font-medium text-ink underline-offset-2 hover:underline"
+                    >
+                      {muatPelapor ? "Menyemak…" : "Muat semula"}
+                    </button>
+                  </div>
+                </div>
+              </fieldset>
+
               <p className="mt-4 text-sm text-graphite">
                 Bahagian 1–6: tandakan <b>Ya</b> jika sudah dilaksanakan dan bukti boleh ditunjukkan
                 semasa lawatan PPD, atau <b>Tidak</b> jika belum. Catatan/pautan bukti adalah pilihan.

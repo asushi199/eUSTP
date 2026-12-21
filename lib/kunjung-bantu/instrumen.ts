@@ -171,10 +171,33 @@ export const ID_ITEM_DIISI = new Set(ITEM_DIISI.map((i) => i.id));
 export type JawapanItem = { ya: boolean | null; catatan: string };
 export type Jawapan = Record<string, JawapanItem>;
 
+/** Pelapor instrumen: hanya GPICT atau GP DELIMa sekolah (nama daripada Direktori Sekolah). */
+export const KATEGORI_PELAPOR_KB = ["GPICT", "DELIMA"] as const;
+export type KategoriPelaporKb = (typeof KATEGORI_PELAPOR_KB)[number];
+export const LABEL_PELAPOR_KB: Record<KategoriPelaporKb, string> = {
+  GPICT: "GPICT",
+  DELIMA: "GP DELIMa",
+};
+/** Nama GPICT & GP DELIMa sekolah daripada Direktori Sekolah ("" jika belum direkodkan). */
+export type NamaPelaporKb = Record<KategoriPelaporKb, string>;
+
+export function isKategoriPelaporKb(v: unknown): v is KategoriPelaporKb {
+  return v === "GPICT" || v === "DELIMA";
+}
+
+/** "Nama (GP DELIMa)" untuk paparan/cetakan; "" jika tiada pelapor (rekod lama). */
+export function labelPelaporKb(nama: string, kategori: string): string {
+  const n = nama.trim();
+  if (!n) return "";
+  return isKategoriPelaporKb(kategori) ? `${n} (${LABEL_PELAPOR_KB[kategori]})` : n;
+}
+
 export type MaklumatSekolah = {
   namaPgb: string;
   namaPkPentadbiran: string;
   namaAdminDelima: string;
+  /** Identiti pelapor yang dipilih ("" = belum dipilih). Nama ditarik daripada Direktori. */
+  kategoriPelapor: KategoriPelaporKb | "";
 };
 
 /** Semakan pegawai satu item: SAH = disahkan; BAIKI = perlu dibaiki oleh sekolah. */
@@ -236,13 +259,14 @@ export function aspekLengkap(a: AspekInstrumen, jawapan: Jawapan): boolean {
 }
 
 export function maklumatLengkap(m: MaklumatSekolah): boolean {
-  return Boolean(m.namaPgb.trim() && m.namaAdminDelima.trim());
+  return Boolean(m.namaPgb.trim() && m.namaAdminDelima.trim() && m.kategoriPelapor);
 }
 
 /** Semak jawapan sebelum dihantar. Pulangkan mesej ralat pertama, atau null jika sah. */
 export function semakLengkap(maklumat: MaklumatSekolah, jawapan: Jawapan): string | null {
   if (!maklumat.namaPgb.trim()) return "Sila isi nama Pengetua / Guru Besar.";
   if (!maklumat.namaAdminDelima.trim()) return "Sila isi nama Admin DELIMa.";
+  if (!maklumat.kategoriPelapor) return "Sila pilih pelapor (GPICT atau GP DELIMa).";
   for (const it of ITEM_DIISI) {
     if (itemLengkap(it, jawapan)) continue;
     if (jawapan[it.id]?.ya == null) {

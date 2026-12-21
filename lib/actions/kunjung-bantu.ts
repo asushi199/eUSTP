@@ -10,12 +10,14 @@ import { requireKandunganAccess } from "@/lib/rbac";
 import {
   ID_ITEM_DIISI,
   ITEM_DIISI,
+  LABEL_PELAPOR_KB,
   SESI_KUNJUNG_BANTU,
   itemPerluBaiki,
   semakLengkap,
   type DelimaSekolah,
   type Jawapan,
   type MaklumatSekolah,
+  type NamaPelaporKb,
   type Semakan,
 } from "@/lib/kunjung-bantu/instrumen";
 import {
@@ -58,6 +60,8 @@ const maklumatSchema = z.object({
   namaPgb: z.string().max(200),
   namaPkPentadbiran: z.string().max(200),
   namaAdminDelima: z.string().max(200),
+  // Draf lama (sebelum Dis 2026) tiada medan ini → "" (belum dipilih).
+  kategoriPelapor: z.enum(["", "GPICT", "DELIMA"]).catch(""),
 });
 
 /** Buang item tidak dikenali + kemas ruang kosong. */
@@ -75,7 +79,16 @@ function bersihMaklumat(m: MaklumatSekolah): MaklumatSekolah {
     namaPgb: m.namaPgb.trim(),
     namaPkPentadbiran: m.namaPkPentadbiran.trim(),
     namaAdminDelima: m.namaAdminDelima.trim(),
+    kategoriPelapor: m.kategoriPelapor,
   };
+}
+
+/** Nama GPICT & GP DELIMa sekolah terus daripada Direktori (DB, tanpa cache). */
+async function namaPelaporDirektori(kod: string): Promise<NamaPelaporKb> {
+  // BERURUTAN — kolam serverless kecil.
+  const GPICT = await getNamaPeranan(kod, "GPICT");
+  const DELIMA = await getNamaPeranan(kod, "DELIMA");
+  return { GPICT, DELIMA };
 }
 
 /* ============================ Awam: muat sekolah ============================ */
@@ -92,6 +105,8 @@ export type MuatSekolahResult = {
   /** Sekolah sudah menghantar — borang baharu tidak dibenarkan (guna nombor tiket). */
   sudahHantar: boolean;
   prefill: MaklumatSekolah;
+  /** Nama GPICT & GP DELIMa daripada Direktori — pilihan pelapor. */
+  pelapor: NamaPelaporKb;
   laman: string;
   delima: DelimaSekolah | null;
   draf: DrafKunjungBantu | null;
@@ -107,7 +122,8 @@ export async function muatSekolahKunjungBantu(schoolCode: string): Promise<MuatS
   const kosong: MuatSekolahResult = {
     ok: false,
     sudahHantar: false,
-    prefill: { namaPgb: "", namaPkPentadbiran: "", namaAdminDelima: "" },
+    prefill: { namaPgb: "", namaPkPentadbiran: "", namaAdminDelima: "", kategoriPelapor: "" },
+    pelapor: { GPICT: "", DELIMA: "" },
     laman: "",
     delima: null,
     draf: null,
@@ -124,6 +140,7 @@ export async function muatSekolahKunjungBantu(schoolCode: string): Promise<MuatS
         const namaPgb = await getNamaPeranan(kod, "PGB");
         const namaPkPentadbiran = await getNamaPeranan(kod, "PK_PENTADBIRAN");
         const namaAdminDelima = await getNamaPeranan(kod, "DELIMA");
+        const namaGpict = await getNamaPeranan(kod, "GPICT");
         const delima = await getDelimaSekolahTerkini(kod);
         let draf: DrafKunjungBantu | null = null;
         if (!rekod) {
@@ -144,13 +161,32 @@ export async function muatSekolahKunjungBantu(schoolCode: string): Promise<MuatS
         return {
           ok: true,
           sudahHantar: Boolean(rekod),
-          prefill: { namaPgb, namaPkPentadbiran, namaAdminDelima },
+          prefill: { namaPgb, namaPkPentadbiran, namaAdminDelima, kategoriPelapor: "" },
+          pelapor: { GPICT: namaGpict, DELIMA: namaAdminDelima },
           laman: sekolah.website,
           delima,
           draf,
         };
       })(),
     );
+  } catch {
+    return kosong;
+  }
+}
+
+/**
+ * Awam: nama GPICT & GP DELIMa terkini daripada Direktori — untuk mod kemaskini dan butang
+ * "Muat semula" selepas Direktori dikemas kini.
+ */
+export async function muatPelaporKunjungBantu(
+  schoolCode: string,
+): Promise<{ ok: boolean; pelapor: NamaPelaporKb }> {
+  const kosong = { ok: false, pelapor: { GPICT: "", DELIMA: "" } };
+  const kod = kodSekolah(schoolCode);
+  if (!kod) return kosong;
+  try {
+    const pelapor = await withDbTimeout(namaPelaporDirektori(kod));
+    return { ok: true, pelapor };
   } catch {
     return kosong;
   }
@@ -241,6 +277,21 @@ export async function hantarKunjungBantu(raw: {
   const simpan = async (): Promise<HantarResult> => {
     const sekolah = await getSekolah(kod);
     if (!sekolah) return { ok: false, error: "Kod sekolah tidak dijumpai dalam direktori." };
+    if (!maklumat.kategoriPelapor) {
+      return { ok: false, error: "Sila pilih pelapor (GPICT atau GP DELIMa)." };
+    }
+    // Nama pelapor sentiasa dibaca semula daripada Direktori — bukan dipercayai daripada klien.
+    const namaPelapor = await getNamaPeranan(
+      kod,
+      maklumat.kategoriPelapor === "GPICT" ? "GPICT" : "DELIMA",
+    );
+    if (!namaPelapor) {
+      const label = LABEL_PELAPOR_KB[maklumat.kategoriPelapor];
+      return {
+        ok: false,
+        error: `Nama ${label} bagi sekolah ini belum direkodkan dalam Direktori Sekolah. Kemas kini Direktori Sekolah dahulu, atau pilih pelapor lain.`,
+      };
+    }
     const sedia = await getRekod(kod);
     const now = new Date();
     if (!sedia) {
@@ -251,6 +302,7 @@ export async function hantarKunjungBantu(raw: {
           sesi: SESI,
           schoolCode: kod,
           ...maklumat,
+          namaPelapor,
           jawapan,
           receiptToken: token,
           status: "DIHANTAR",
@@ -281,7 +333,14 @@ export async function hantarKunjungBantu(raw: {
     // Hantar semula selepas pembetulan → kembali "menunggu semakan"; semakan pegawai dikekalkan.
     await db
       .update(kunjungBantu)
-      .set({ ...maklumat, jawapan, status: "DIHANTAR", tarikhHantar: now, updatedAt: now })
+      .set({
+        ...maklumat,
+        namaPelapor,
+        jawapan,
+        status: "DIHANTAR",
+        tarikhHantar: now,
+        updatedAt: now,
+      })
       .where(eq(kunjungBantu.id, sedia.id));
     return { ok: true, receiptToken: sedia.receiptToken, schoolCode: kod };
   };

@@ -33,6 +33,7 @@ export default function CetakDraf() {
             draf: true,
             dicetak: new Date(data.dicetak),
             ...data.maklumat,
+            namaPelapor: data.namaPelapor,
             jawapan: data.jawapan,
             semakan: data.semakan,
             isu: "",

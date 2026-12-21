@@ -1837,6 +1837,10 @@ export const kunjungBantu = pgTable(
     namaPgb: text("nama_pgb").notNull().default(""),
     namaPkPentadbiran: text("nama_pk_pentadbiran").notNull().default(""),
     namaAdminDelima: text("nama_admin_delima").notNull().default(""),
+    /** Snapshot nama pelapor (GPICT atau GP DELIMa daripada Direktori Sekolah); "" rekod lama. */
+    namaPelapor: text("nama_pelapor").notNull().default(""),
+    /** Identiti pelapor: GPICT | DELIMA ("" bagi rekod sebelum Dis 2026). */
+    kategoriPelapor: text("kategori_pelapor").notNull().default(""),
     /** { [itemId]: { ya: boolean|null, catatan: string } } */
     jawapan: jsonb("jawapan").notNull(),
     receiptToken: text("receipt_token").notNull(),

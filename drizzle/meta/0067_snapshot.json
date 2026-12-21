@@ -4701,6 +4701,20 @@
           "notNull": true,
           "default": "''"
         },
+        "nama_pelapor": {
+          "name": "nama_pelapor",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "''"
+        },
+        "kategori_pelapor": {
+          "name": "kategori_pelapor",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "''"
+        },
         "jawapan": {
           "name": "jawapan",
           "type": "jsonb",

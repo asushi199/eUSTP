@@ -13,8 +13,10 @@ import {
 } from "@/lib/schema";
 import {
   SESI_KUNJUNG_BANTU,
+  isKategoriPelaporKb,
   isStatusRekod,
   type DelimaSekolah,
+  type KategoriPelaporKb,
   type Jawapan,
   type Semakan,
   type StatusRekod,
@@ -26,6 +28,8 @@ export type RekodKunjungBantu = {
   namaPgb: string;
   namaPkPentadbiran: string;
   namaAdminDelima: string;
+  namaPelapor: string;
+  kategoriPelapor: KategoriPelaporKb | "";
   jawapan: Jawapan;
   receiptToken: string;
   status: StatusRekod;
@@ -48,6 +52,8 @@ function keRekod(r: typeof kunjungBantu.$inferSelect): RekodKunjungBantu {
     namaPgb: r.namaPgb,
     namaPkPentadbiran: r.namaPkPentadbiran,
     namaAdminDelima: r.namaAdminDelima,
+    namaPelapor: r.namaPelapor,
+    kategoriPelapor: isKategoriPelaporKb(r.kategoriPelapor) ? r.kategoriPelapor : "",
     jawapan: (r.jawapan ?? {}) as Jawapan,
     receiptToken: r.receiptToken,
     status: isStatusRekod(r.status) ? r.status : "DIHANTAR",
@@ -136,7 +142,7 @@ export async function listKodSudahHantar(sesi = SESI_KUNJUNG_BANTU): Promise<str
 /** Nama pemegang peranan direktori (nama sahaja). */
 export async function getNamaPeranan(
   schoolCode: string,
-  role: "PGB" | "PK_PENTADBIRAN" | "DELIMA",
+  role: "PGB" | "PK_PENTADBIRAN" | "DELIMA" | "GPICT",
 ): Promise<string> {
   const [row] = await db
     .select({ nama: contactRoles.teacherName })

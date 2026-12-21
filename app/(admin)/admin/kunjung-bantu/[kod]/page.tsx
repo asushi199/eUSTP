@@ -2,7 +2,7 @@ import Link from "next/link";
 import SemakanPegawaiForm from "@/components/kunjung-bantu/SemakanPegawaiForm";
 import StatusLencana from "@/components/kunjung-bantu/StatusLencana";
 import { withDbTimeout } from "@/lib/db";
-import { ITEM_DIISI, NAMA_INSTRUMEN, kiraYa } from "@/lib/kunjung-bantu/instrumen";
+import { ITEM_DIISI, NAMA_INSTRUMEN, kiraYa, labelPelaporKb } from "@/lib/kunjung-bantu/instrumen";
 import { getDelimaSekolahTerkini, getRekod, getSekolah } from "@/lib/kunjung-bantu/queries";
 import { listPegawaiAktif } from "@/lib/maklumat/queries";
 import { requireKandunganAccess } from "@/lib/rbac";
@@ -91,6 +91,10 @@ export default async function AdminKunjungBantuSekolahPage({ params }: Props) {
                 <p>
                   <span className="block text-xs text-graphite">Admin DELIMa</span>
                   {rekod.namaAdminDelima || "—"}
+                </p>
+                <p>
+                  <span className="block text-xs text-graphite">Pelapor</span>
+                  {labelPelaporKb(rekod.namaPelapor, rekod.kategoriPelapor) || "—"}
                 </p>
                 <p>
                   <span className="block text-xs text-graphite">Dihantar · nombor tiket</span>
