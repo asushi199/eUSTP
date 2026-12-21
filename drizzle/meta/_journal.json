@@ -470,6 +470,13 @@
       "when": 1797782245483,
       "tag": "0066_laporan_dpd_pss_fields",
       "breakpoints": true
+    },
+    {
+      "idx": 67,
+      "version": "7",
+      "when": 1797827701038,
+      "tag": "0067_laporan_kategori_pelapor",
+      "breakpoints": true
     }
   ]
 }

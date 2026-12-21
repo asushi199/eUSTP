@@ -6,7 +6,12 @@ import { createLaporanPss } from "@/lib/actions/laporan";
 import type { SchoolOption } from "@/lib/direktori/queries";
 import { LAPORAN_MIN_PHOTOS } from "@/lib/laporan/photos";
 import { PSS_DIMENSI_OPTIONS, computePssTempoh } from "@/lib/laporan/pss-options";
-import type { SchoolReporterMap } from "@/lib/laporan/queries";
+import {
+  isPelaporLengkap,
+  pelaporRalat,
+  type PelaporPilihan,
+  type SchoolReporterMap,
+} from "@/lib/laporan/pelapor";
 import {
   ChoiceIndicator,
   FormProgressBar,
@@ -30,6 +35,11 @@ export default function LaporanPssForm({
 
   const [schoolCode, setSchoolCode] = useState("");
   const [zon, setZon] = useState("");
+  const [pelapor, setPelapor] = useState<PelaporPilihan>({
+    kategori: "GPM",
+    namaLain: "",
+    jawatanLain: "",
+  });
   const [dimensi, setDimensi] = useState<string>("");
   const [namaProgram, setNamaProgram] = useState("");
   const [tarikhMula, setTarikhMula] = useState("");
@@ -40,7 +50,7 @@ export default function LaporanPssForm({
   const [ringkasan, setRingkasan] = useState("");
   const [impak, setImpak] = useState("");
 
-  const hasReporter = Boolean(schoolCode && reporters[schoolCode]?.gpm?.trim());
+  const hasReporter = isPelaporLengkap(pelapor, reporters, schoolCode);
   const step1Done = Boolean(schoolCode && zon && hasReporter);
   const step2Done = Boolean(
     dimensi &&
@@ -77,10 +87,9 @@ export default function LaporanPssForm({
       setError("Sila pilih sekolah.");
       return;
     }
-    if (!hasReporter) {
-      setError(
-        "Nama GPM bagi sekolah ini belum direkodkan. Sila kemas kini Direktori Sekolah terlebih dahulu.",
-      );
+    const ralatPelapor = pelaporRalat(pelapor, reporters, schoolCode);
+    if (ralatPelapor) {
+      setError(ralatPelapor);
       return;
     }
     if (!dimensi) {
@@ -113,7 +122,9 @@ export default function LaporanPssForm({
   const submitHint = !schoolCode
     ? "Pilih sekolah di bahagian 1 untuk mengaktifkan penghantaran."
     : !hasReporter
-      ? "Kemas kini nama GPM di Direktori Sekolah dahulu."
+      ? pelapor.kategori === "LAIN"
+        ? "Isi nama penuh dan jawatan anda di bahagian 1."
+        : "Kemas kini Direktori Sekolah dahulu, atau pilih identiti lain."
       : "Laporan OPR PDF boleh dimuat turun serta-merta selepas hantaran.";
 
   return (
@@ -128,12 +139,14 @@ export default function LaporanPssForm({
         step={1}
         schools={schools}
         reporters={reporters}
-        role="GPM"
+        utama="GPM"
+        pelapor={pelapor}
+        onPelaporChange={setPelapor}
         schoolCode={schoolCode}
         onSchoolChange={setSchoolCode}
         zon={zon}
         onZonChange={setZon}
-        sectionTitle="Sekolah & Pelapor (GPM)"
+        sectionTitle="Sekolah & Pelapor"
       />
 
       <FormSectionCard

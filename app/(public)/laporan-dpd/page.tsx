@@ -60,7 +60,7 @@ export default async function LaporanDpdPage({
       <LaporanTabsHeader
         eyebrow="CoE Reports · Pendigitalan"
         title="Laporan DPD"
-        description="Analisis Program Dasar Pendidikan Digital (DPD) daerah Manjung serta borang penghantaran terus untuk GPICT sekolah mulai 2027."
+        description="Analisis Program Dasar Pendidikan Digital (DPD) daerah Manjung serta borang penghantaran yang terbuka kepada semua warga sekolah."
         basePath="/laporan-dpd"
         activeTab={activeTab}
         accent={accent}

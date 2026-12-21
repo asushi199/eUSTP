@@ -36,7 +36,7 @@ export default async function AdminLaporanDpdPage() {
               <th className="px-4 py-3 font-semibold">Tarikh</th>
               <th className="px-4 py-3 font-semibold">Sekolah / Zon</th>
               <th className="px-4 py-3 font-semibold">Program & Teras</th>
-              <th className="px-4 py-3 font-semibold">Pelapor (GPICT)</th>
+              <th className="px-4 py-3 font-semibold">Pelapor</th>
               <th className="px-4 py-3 font-semibold">Status</th>
               <th className="px-4 py-3" />
             </tr>
@@ -68,6 +68,7 @@ export default async function AdminLaporanDpdPage() {
                 </td>
                 <td className="px-4 py-3 text-xs text-graphite">
                   <p className="text-ink">{r.namaPelapor || "—"}</p>
+                  {r.jawatanPelapor && <p className="mt-0.5">{r.jawatanPelapor}</p>}
                   {r.emailPelapor && <p className="mt-0.5">{r.emailPelapor}</p>}
                 </td>
                 <td className="px-4 py-3">

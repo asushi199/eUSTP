@@ -72,7 +72,7 @@ export default async function AdminLaporanPssPage() {
                     <th className="px-4 py-3 font-semibold">Tarikh / Tempoh</th>
                     <th className="px-4 py-3 font-semibold">Sekolah</th>
                     <th className="px-4 py-3 font-semibold">Program & Dimensi</th>
-                    <th className="px-4 py-3 font-semibold">Pelapor (GPM)</th>
+                    <th className="px-4 py-3 font-semibold">Pelapor</th>
                     <th className="px-4 py-3 font-semibold">Status</th>
                     <th className="px-4 py-3" />
                   </tr>
@@ -98,7 +98,10 @@ export default async function AdminLaporanPssPage() {
                           {r.dimensi ? pssDimensiLabel(r.dimensi) : "—"}
                         </p>
                       </td>
-                      <td className="px-4 py-3 text-xs text-ink">{r.pelapor || "—"}</td>
+                      <td className="px-4 py-3 text-xs text-graphite">
+                        <p className="text-ink">{r.pelapor || "—"}</p>
+                        {r.jawatan && <p className="mt-0.5">{r.jawatan}</p>}
+                      </td>
                       <td className="px-4 py-3">
                         <StatusSelect modul="pss" laporanId={r.id} status={r.status} />
                       </td>

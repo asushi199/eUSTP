@@ -5,17 +5,19 @@ import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 import { CACHE_TAGS } from "@/lib/cache-tags";
 import { db } from "@/lib/db";
+import { normalizeZonCoe, resolveDpdSelection } from "@/lib/laporan/dpd-options";
 import {
-  DPD_PELAPOR_JAWATAN,
-  normalizeZonCoe,
-  resolveDpdSelection,
-} from "@/lib/laporan/dpd-options";
+  PELAPOR_JAWATAN_MAX,
+  PELAPOR_KATEGORI_INFO,
+  PELAPOR_NAMA_MAX,
+  isPelaporKategori,
+  type PelaporKategori,
+} from "@/lib/laporan/pelapor";
 import {
   LAPORAN_MAX_PHOTOS,
   LAPORAN_MIN_PHOTOS,
   type LaporanModul,
 } from "@/lib/laporan/photos";
-import { PSS_PELAPOR_JAWATAN } from "@/lib/laporan/pss-options";
 import { getSchoolReporterName } from "@/lib/laporan/queries";
 import {
   LAPORAN_PHOTO_MAX_BYTES,
@@ -130,6 +132,45 @@ async function uploadPhotosWithRollback(
   }
 }
 
+/**
+ * Tentukan pelapor daripada borang. GPICT/GPM/GP DELIMa sentiasa dibaca semula
+ * daripada Direktori Sekolah di pelayan (bukan dipercayai daripada klien);
+ * "Lain-lain" mengambil nama & jawatan yang ditaip sendiri.
+ */
+async function resolvePelapor(
+  formData: FormData,
+  schoolCode: string,
+): Promise<
+  | { ok: true; kategori: PelaporKategori; nama: string; jawatan: string }
+  | { ok: false; error: string }
+> {
+  const kategori = textField(formData.get("kategoriPelapor"), 20);
+  if (!isPelaporKategori(kategori)) {
+    return { ok: false, error: "Sila pilih identiti pelapor." };
+  }
+
+  if (kategori === "LAIN") {
+    const nama = textField(formData.get("namaPelaporLain"), PELAPOR_NAMA_MAX).replace(/\s+/g, " ");
+    const jawatan = textField(formData.get("jawatanPelaporLain"), PELAPOR_JAWATAN_MAX).replace(
+      /\s+/g,
+      " ",
+    );
+    if (nama.length < 3) return { ok: false, error: "Sila isi nama penuh pelapor." };
+    if (jawatan.length < 2) return { ok: false, error: "Sila isi jawatan pelapor." };
+    return { ok: true, kategori, nama, jawatan };
+  }
+
+  const short = PELAPOR_KATEGORI_INFO[kategori].short;
+  const nama = await getSchoolReporterName(schoolCode, kategori);
+  if (!nama) {
+    return {
+      ok: false,
+      error: `Nama ${short} bagi sekolah ini belum direkodkan dalam Direktori Sekolah. Kemas kini Direktori Sekolah atau pilih identiti lain.`,
+    };
+  }
+  return { ok: true, kategori, nama, jawatan: short };
+}
+
 function revalidateLaporan(modul: LaporanModul) {
   revalidateTag(modul === "dpd" ? CACHE_TAGS.laporanDpd : CACHE_TAGS.laporanPss);
   revalidatePath(modul === "dpd" ? "/laporan-dpd" : "/laporan-pss");
@@ -180,14 +221,8 @@ export async function createLaporanDpd(formData: FormData): Promise<CreateLapora
   });
   if (!school) return { ok: false, error: "Sekolah tidak dijumpai." };
 
-  const namaPelapor = await getSchoolReporterName(school.code, DPD_PELAPOR_JAWATAN);
-  if (!namaPelapor) {
-    return {
-      ok: false,
-      error:
-        "Nama GPICT bagi sekolah ini belum direkodkan dalam Direktori Sekolah. Sila kemas kini Direktori Sekolah terlebih dahulu.",
-    };
-  }
+  const pelapor = await resolvePelapor(formData, school.code);
+  if (!pelapor.ok) return { ok: false, error: pelapor.error };
 
   const lokasiFull =
     base.lokasiKategori === "LAIN-LAIN" ? base.lokasiLain : base.lokasiKategori;
@@ -214,8 +249,9 @@ export async function createLaporanDpd(formData: FormData): Promise<CreateLapora
       teras: resolvedTeras.teras.fullLabel,
       strategi: resolvedTeras.strategi.label,
       inisiatif: resolvedTeras.inisiatif.label,
-      namaPelapor,
-      jawatanPelapor: DPD_PELAPOR_JAWATAN,
+      namaPelapor: pelapor.nama,
+      jawatanPelapor: pelapor.jawatan,
+      kategoriPelapor: pelapor.kategori,
       emailPelapor: "",
     })
     .returning({ id: laporanDpd.id });
@@ -276,14 +312,8 @@ export async function createLaporanPss(formData: FormData): Promise<CreateLapora
   });
   if (!school) return { ok: false, error: "Sekolah tidak dijumpai." };
 
-  const pelapor = await getSchoolReporterName(school.code, PSS_PELAPOR_JAWATAN);
-  if (!pelapor) {
-    return {
-      ok: false,
-      error:
-        "Nama GPM bagi sekolah ini belum direkodkan dalam Direktori Sekolah. Sila kemas kini Direktori Sekolah terlebih dahulu.",
-    };
-  }
+  const pelapor = await resolvePelapor(formData, school.code);
+  if (!pelapor.ok) return { ok: false, error: pelapor.error };
 
   const zonValue = base.zon || normalizeZonCoe(school.zone);
 
@@ -298,8 +328,9 @@ export async function createLaporanPss(formData: FormData): Promise<CreateLapora
       tarikhMula: base.tarikhMula,
       tarikhTamat: base.tarikhTamat,
       tempoh: base.tempoh,
-      pelapor,
-      jawatan: PSS_PELAPOR_JAWATAN,
+      pelapor: pelapor.nama,
+      jawatan: pelapor.jawatan,
+      kategoriPelapor: pelapor.kategori,
       bilGuru: base.bilGuru,
       bilMurid: base.bilMurid,
       objektif: base.objektif,

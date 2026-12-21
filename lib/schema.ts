@@ -248,9 +248,14 @@ export const laporanDpd = pgTable(
     teras: text("teras").notNull().default(""),
     strategi: text("strategi").notNull().default(""),
     inisiatif: text("inisiatif").notNull().default(""),
-    /** Snapshot nama & jawatan pelapor (GPICT dari Direktori Sekolah). */
+    /**
+     * Snapshot nama & jawatan pelapor. GPICT/GPM/GP DELIMa ditarik daripada
+     * Direktori Sekolah; "Lain-lain" ditaip sendiri oleh pelapor.
+     */
     namaPelapor: text("nama_pelapor").notNull().default(""),
     jawatanPelapor: text("jawatan_pelapor").notNull().default("GPICT"),
+    /** Identiti pelapor: GPICT | GPM | DELIMA | LAIN (lihat lib/laporan/pelapor.ts). */
+    kategoriPelapor: text("kategori_pelapor").notNull().default("GPICT"),
     /** Dikekalkan untuk keserasian rekod lama — tidak dikutip lagi sejak 2027. */
     emailPelapor: text("email_pelapor").notNull().default(""),
     status: laporanStatus("status").notNull().default("BARU"),
@@ -283,9 +288,14 @@ export const laporanPss = pgTable(
     tarikhMula: date("tarikh_mula").notNull(),
     tarikhTamat: date("tarikh_tamat"),
     tempoh: text("tempoh").notNull().default(""),
-    /** Snapshot nama pelapor (GPM dari Direktori Sekolah). */
+    /**
+     * Snapshot nama & jawatan pelapor. GPICT/GPM/GP DELIMa ditarik daripada
+     * Direktori Sekolah; "Lain-lain" ditaip sendiri oleh pelapor.
+     */
     pelapor: text("pelapor").notNull().default(""),
     jawatan: text("jawatan").notNull().default("GPM"),
+    /** Identiti pelapor: GPICT | GPM | DELIMA | LAIN (lihat lib/laporan/pelapor.ts). */
+    kategoriPelapor: text("kategori_pelapor").notNull().default("GPM"),
     bilGuru: integer("bil_guru").notNull().default(0),
     bilMurid: integer("bil_murid").notNull().default(0),
     objektif: text("objektif").notNull().default(""),

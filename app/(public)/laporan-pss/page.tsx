@@ -61,7 +61,7 @@ export default async function LaporanPssPage({
       <LaporanTabsHeader
         eyebrow="CoE Reports · Pusat Sumber Sekolah"
         title="Laporan PSS"
-        description="Analisis aktiviti Pusat Sumber Sekolah daerah Manjung serta borang penghantaran laporan OPR terus untuk GPM sekolah mulai 2027."
+        description="Analisis aktiviti Pusat Sumber Sekolah daerah Manjung serta borang penghantaran laporan OPR yang terbuka kepada semua warga sekolah."
         basePath="/laporan-pss"
         activeTab={activeTab}
         accent={accent}

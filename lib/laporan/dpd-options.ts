@@ -313,7 +313,6 @@ export const DPD_TERAS_TREE: DpdTerasOption[] = [
 
 export const DPD_TERAS_KOD_LIST = DPD_TERAS_TREE.map((t) => t.kod);
 export const DPD_TOTAL_SEKOLAH = 102;
-export const DPD_PELAPOR_JAWATAN = "GPICT";
 
 export function getDpdTerasByKod(kod: string): DpdTerasOption | undefined {
   return DPD_TERAS_TREE.find((t) => t.kod === kod);

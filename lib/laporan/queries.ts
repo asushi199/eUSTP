@@ -4,6 +4,11 @@ import { and, desc, eq, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { listPublicDirectory } from "@/lib/direktori/queries";
 import { laporanDpd, laporanPhotos, laporanPss } from "@/lib/schema";
+import {
+  isPelaporKategoriDirektori,
+  type PelaporKategoriDirektori,
+  type SchoolReporterMap,
+} from "./pelapor";
 import type { LaporanModul } from "./photos";
 
 export type LaporanPhoto = {
@@ -13,34 +18,27 @@ export type LaporanPhoto = {
   sortOrder: number;
 };
 
-export type SchoolReporterMap = Record<string, { gpict: string; gpm: string }>;
+export type { SchoolReporterMap };
 
 /**
- * Peta nama GPICT & GPM setiap sekolah daripada cache Direktori Sekolah.
- * Tidak menambah query DB tambahan apabila direktori sudah dicache.
+ * Peta nama GPICT, GPM & GP DELIMa setiap sekolah daripada cache Direktori
+ * Sekolah. Tidak menambah query DB tambahan apabila direktori sudah dicache.
  */
 export async function getSchoolReporterMap(): Promise<SchoolReporterMap> {
-  const [gpictRows, gpmRows] = await Promise.all([
-    listPublicDirectory("GPICT"),
-    listPublicDirectory("GPM"),
-  ]);
+  const rows = await listPublicDirectory();
   const map: SchoolReporterMap = {};
-  for (const r of gpictRows) {
+  for (const r of rows) {
+    if (!isPelaporKategoriDirektori(r.role)) continue;
     const name = r.teacherName.trim();
     if (!name) continue;
-    map[r.schoolCode] = { gpict: name, gpm: map[r.schoolCode]?.gpm ?? "" };
-  }
-  for (const r of gpmRows) {
-    const name = r.teacherName.trim();
-    if (!name) continue;
-    map[r.schoolCode] = { gpict: map[r.schoolCode]?.gpict ?? "", gpm: name };
+    (map[r.schoolCode] ??= {})[r.role] = name;
   }
   return map;
 }
 
 export async function getSchoolReporterName(
   schoolCode: string,
-  role: "GPICT" | "GPM",
+  role: PelaporKategoriDirektori,
 ): Promise<string> {
   const rows = await listPublicDirectory(role);
   const hit = rows.find((r) => r.schoolCode === schoolCode);
@@ -88,6 +86,7 @@ export async function getLaporanDpd(id: number) {
       inisiatif: laporanDpd.inisiatif,
       namaPelapor: laporanDpd.namaPelapor,
       jawatanPelapor: laporanDpd.jawatanPelapor,
+      kategoriPelapor: laporanDpd.kategoriPelapor,
       status: laporanDpd.status,
       createdAt: laporanDpd.createdAt,
       updatedAt: laporanDpd.updatedAt,
@@ -114,6 +113,7 @@ export async function getLaporanPss(id: number) {
       tempoh: laporanPss.tempoh,
       pelapor: laporanPss.pelapor,
       jawatan: laporanPss.jawatan,
+      kategoriPelapor: laporanPss.kategoriPelapor,
       bilGuru: laporanPss.bilGuru,
       bilMurid: laporanPss.bilMurid,
       objektif: laporanPss.objektif,

@@ -1,5 +1,21 @@
 # AI Context Log — NEXa Manjung
 
+## 2026-12-21 — Laporan DPD & PSS dibuka kepada semua (identiti pelapor)
+
+- **Keputusan pengurusan:** borang Laporan DPD & PSS boleh diisi oleh sesiapa (kekal tanpa log
+  masuk). Pelapor memilih identiti di bahagian 1: `GPICT`, `GPM`, `GP DELIMa` (nama ditarik
+  daripada Direktori Sekolah, butang `Kemas kini Direktori` + `Muat semula` dikekalkan) atau
+  `Lain-lain` (taip nama penuh & jawatan sendiri). Identiti lalai: DPD → GPICT, PSS → GPM.
+- **Kod:** `lib/laporan/pelapor.ts` (kategori, label, semakan klien), `SchoolReporterCard.tsx`
+  (pilihan identiti), `lib/actions/laporan.ts` `resolvePelapor` — nama GPICT/GPM/GP DELIMa
+  sentiasa dibaca semula daripada Direktori di pelayan, bukan dipercayai daripada klien.
+- **DB:** lajur baharu `kategori_pelapor` (`GPICT | GPM | DELIMA | LAIN`) pada `laporan_dpd`
+  (lalai `GPICT`) dan `laporan_pss` (lalai `GPM`) — migrasi `0067_laporan_kategori_pelapor`;
+  rekod lama terisi automatik melalui nilai lalai. Nama & jawatan kekal dalam lajur snapshot
+  sedia ada, jadi cetak/PDF ("DISEDIAKAN OLEH nama (jawatan)") tidak berubah.
+- Status admin `BARU/DISEMAK/SELESAI` dikekalkan sebagai penanda dalaman sahaja; tiada langkah
+  kelulusan untuk pelapor.
+
 ## 2026-12-21 — Selaraskan kad DPD/PSS di CoE Analytics & perkemas tab/pemilih tahun
 
 - **Halaman utama (`app/(public)/page.tsx`, `HomeAnalisisBand.tsx`, `lib/analisis/summary.ts`):**

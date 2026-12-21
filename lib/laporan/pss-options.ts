@@ -12,7 +12,6 @@ export const PSS_DIMENSI_OPTIONS = [
 export const PSS_DIMENSI_KOD_LIST = PSS_DIMENSI_OPTIONS.map((d) => d.kod);
 
 export const PSS_TOTAL_SEKOLAH = 102;
-export const PSS_PELAPOR_JAWATAN = "GPM";
 
 export function pssDimensiLabel(kod: string): string {
   const hit = PSS_DIMENSI_OPTIONS.find((d) => d.kod === kod.trim().toUpperCase());
