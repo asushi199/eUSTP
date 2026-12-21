@@ -101,6 +101,10 @@ export type BarisAnalisis = {
   para: string;
   mukaSurat: string;
   perkaraRingkas: string;
+  /** Kumpulan daripada awalan "[SEKTOR …]" ("" = tiada). */
+  sektor: string;
+  /** Tajuk perkara tanpa awalan sektor (lihat `huraiPerkara`). */
+  tajukRingkas: string;
   bilangan: BilanganStatus;
   /** Sekolah (terpakai) yang telah menjawab. */
   dihantar: number;
@@ -124,7 +128,17 @@ export type PapanPemuka = {
   perkara: BarisAnalisis[];
 };
 
-export type SlaidPapanPemuka = Asas & { jenis: "papan-pemuka" } & PapanPemuka;
+/** Satu halaman Papan Pemuka: `kpi` keseluruhan sama pada semua halaman; `perkara` = halaman ini sahaja. */
+export type SlaidPapanPemuka = Asas & {
+  jenis: "papan-pemuka";
+  /** Mula 1. */
+  halaman: number;
+  jumlahHalaman: number;
+  /** Baris siap disusun ikut lajur (kepala sektor + perkara). */
+  lajur: UnitSenarai[][];
+  /** Baris dalam lajur terpanjang. */
+  tinggi: number;
+} & PapanPemuka;
 
 export type TileSekolah = {
   kod: string;
@@ -180,6 +194,36 @@ export function ringkasTeks(teks: string, maks = PANJANG_RINGKAS): string {
   const potong = t.slice(0, maks);
   const ruang = potong.lastIndexOf(" ");
   return `${(ruang > maks * 0.6 ? potong.slice(0, ruang) : potong).replace(/[\s,;:.\-–]+$/, "")}…`;
+}
+
+/** Baris pertama lebih panjang daripada ini dianggap perenggan biasa, bukan tajuk. */
+const TAJUK_MAKS = 170;
+
+export type HuraianPerkara = { sektor: string; tajuk: string; isi: string };
+
+/**
+ * Pecah teks perkara yang ditulis sektor sebagai "[SEKTOR X]⏎Tajuk⏎• butiran…" kepada bahagiannya.
+ * Teks bebas tanpa struktur ini kekal penuh dalam `isi` (sektor & tajuk kosong).
+ */
+export function huraiPerkara(teks: string): HuraianPerkara {
+  let baki = teks.replace(/\r\n?/g, "\n").trim();
+  let sektor = "";
+  const awalan = /^\[([^\]\n]{2,80})\]\s*/.exec(baki);
+  if (awalan && baki.length > awalan[0].length) {
+    sektor = awalan[1]!.trim().replace(/\s+/g, " ");
+    baki = baki.slice(awalan[0].length);
+  }
+  const pisah = baki.indexOf("\n");
+  const pertama = (pisah < 0 ? baki : baki.slice(0, pisah)).trim();
+  const lain = pisah < 0 ? "" : baki.slice(pisah + 1).trim();
+  const adaTajuk = pertama.length <= TAJUK_MAKS && (lain !== "" || sektor !== "");
+  return adaTajuk ? { sektor, tajuk: pertama, isi: lain } : { sektor, tajuk: "", isi: baki };
+}
+
+/** Label satu baris untuk senarai: tajuk (atau permulaan isi) tanpa awalan sektor. */
+export function tajukPerkara(teks: string, maks = 110): string {
+  const h = huraiPerkara(teks);
+  return ringkasTeks((h.tajuk || h.isi).replace(/\s*:$/, ""), maks);
 }
 
 function isihPerkara<T extends { sort: number; para: string }>(perkara: readonly T[]): T[] {
@@ -287,6 +331,8 @@ export function binaAnalisis(input: InputMaklumBalas): Analisis {
       para: p.para,
       mukaSurat: p.mukaSurat,
       perkaraRingkas: ringkasTeks(p.perkara, 110),
+      sektor: huraiPerkara(p.perkara).sektor,
+      tajukRingkas: tajukPerkara(p.perkara, 140),
       bilangan: kiraStatus(itemTerpakai),
       dihantar: itemTerpakai.length,
       dijangka: kodTerpakai.size,
@@ -313,6 +359,101 @@ export function kiraPapanPemuka(input: InputMaklumBalas): PapanPemuka {
     kpi: { sekolahDihantar: a.sekolahDihantar, sekolahJumlah: a.sekolahJumlah, bilangan },
     perkara: a.baris,
   };
+}
+
+/** Lebar lajur Bil. (px) ikut Bil. terpanjang — "1" sempit, "Para 4.1.2" lebar. */
+export function lebarBil(para: readonly string[], maks = 150): number {
+  return Math.min(maks, 12 + Math.max(1, ...para.map((p) => p.length)) * 11);
+}
+
+export type UnitSenarai =
+  | { jenis: "sektor"; sektor: string; jumlah: number; sambungan: boolean }
+  | { jenis: "perkara"; baris: BarisAnalisis };
+
+/**
+ * Susun baris Papan Pemuka ke dalam `lajur` lajur seimbang (atas ke bawah, susunan borang kekal).
+ * Setiap sektor mendapat baris kepala; sektor yang terpotong ke lajur lain diulang kepalanya, dan
+ * kepala tidak ditinggalkan bersendirian di hujung lajur. Sektor yang berselang-seli tidak
+ * dikumpulkan (susunan borang mesti sama dengan susunan slaid).
+ *
+ * `perkara` boleh menjadi satu halaman daripada `semua` — jumlah sektor & tanda "sambungan"
+ * sentiasa dikira daripada `semua`.
+ */
+export function susunSenarai(
+  perkara: readonly BarisAnalisis[],
+  lajur: number,
+  semua: readonly BarisAnalisis[] = perkara,
+): { lajur: UnitSenarai[][]; tinggi: number } {
+  const kumpulan: { sektor: string; baris: BarisAnalisis[] }[] = [];
+  for (const b of semua) {
+    const akhir = kumpulan[kumpulan.length - 1];
+    if (akhir && akhir.sektor === b.sektor) akhir.baris.push(b);
+    else kumpulan.push({ sektor: b.sektor, baris: [b] });
+  }
+  const bersela = new Set(kumpulan.map((k) => k.sektor)).size !== kumpulan.length;
+  const guna = bersela || kumpulan.every((k) => !k.sektor) ? [{ sektor: "", baris: [...semua] }] : kumpulan;
+  const dalam = new Set(perkara.map((b) => b.perkaraId));
+
+  const isi = (had: number): UnitSenarai[][] => {
+    const hasil: UnitSenarai[][] = [[]];
+    for (const k of guna) {
+      k.baris.forEach((baris, i) => {
+        if (!dalam.has(baris.perkaraId)) return;
+        let semasa = hasil[hasil.length - 1]!;
+        const perluKepala = i === 0 && k.sektor !== "";
+        if (semasa.length > 0 && semasa.length + (perluKepala ? 2 : 1) > had) {
+          semasa = [];
+          hasil.push(semasa);
+        }
+        if (k.sektor && (i === 0 || semasa.length === 0)) {
+          semasa.push({ jenis: "sektor", sektor: k.sektor, jumlah: k.baris.length, sambungan: i > 0 });
+        }
+        semasa.push({ jenis: "perkara", baris });
+      });
+    }
+    return hasil;
+  };
+
+  let had = Math.max(2, Math.ceil(perkara.length / Math.max(1, lajur)));
+  let hasil = isi(had);
+  while (hasil.length > lajur) hasil = isi((had += 1));
+  return { lajur: hasil, tinggi: Math.max(0, ...hasil.map((l) => l.length)) };
+}
+
+export const LAJUR_PAPAN = 2;
+/** Baris maksimum selajur (termasuk kepala sektor) yang masih selesa dibaca pada projektor. */
+export const BARIS_PAPAN_MAKS = 22;
+/** Kos memotong satu sektor ke halaman lain, berbanding kuasa dua ketidakseimbangan halaman. */
+const KOS_POTONG_SEKTOR = 300;
+
+/**
+ * Bahagi perkara kepada halaman Papan Pemuka: bilangan halaman paling sedikit yang muat, kemudian
+ * pilih titik potong yang paling kurang memecahkan sektor dan paling seimbang.
+ */
+export function bahagiHalaman(perkara: readonly BarisAnalisis[]): BarisAnalisis[][] {
+  const n = perkara.length;
+  const muat = (dari: number, hingga: number) =>
+    susunSenarai(perkara.slice(dari, hingga), LAJUR_PAPAN, perkara).tinggi <= BARIS_PAPAN_MAKS;
+  if (n === 0 || muat(0, n)) return [[...perkara]];
+
+  type Pilihan = { halaman: number; kos: number; dari: number };
+  // terbaik[j] = cara terbaik membahagi j perkara pertama.
+  const terbaik: Pilihan[] = [{ halaman: 0, kos: 0, dari: 0 }];
+  for (let j = 1; j <= n; j += 1) {
+    const potong = j < n && perkara[j]!.sektor !== "" && perkara[j - 1]!.sektor === perkara[j]!.sektor;
+    let pilih: Pilihan | null = null;
+    for (let i = j - 1; i >= 0 && j - i <= LAJUR_PAPAN * BARIS_PAPAN_MAKS; i -= 1) {
+      if (!muat(i, j)) break;
+      const sebelum = terbaik[i]!;
+      const halaman = sebelum.halaman + 1;
+      const kos = sebelum.kos + (j - i) ** 2 + (potong ? KOS_POTONG_SEKTOR : 0);
+      if (!pilih || halaman < pilih.halaman || (halaman === pilih.halaman && kos < pilih.kos)) pilih = { halaman, kos, dari: i };
+    }
+    terbaik.push(pilih!);
+  }
+  const hasil: BarisAnalisis[][] = [];
+  for (let j = n; j > 0; j = terbaik[j]!.dari) hasil.unshift(perkara.slice(terbaik[j]!.dari, j));
+  return hasil;
 }
 
 /** 0 = SR, 1 = SM, 2 = jenis tidak dikenali. */
@@ -444,10 +585,17 @@ export type InputDek = {
 /** Kunci slaid perkara (stabil merentas penyegaran data). */
 export const kunciPerkara = (perkaraId: string) => `perkara-${perkaraId}`;
 export const KUNCI_SEMUA_SOALAN = "semua-soalan";
+/** Halaman pertama; halaman seterusnya = `papan-pemuka-2`, `-3` … */
 export const KUNCI_PAPAN_PEMUKA = "papan-pemuka";
 
+/** Kunci halaman Papan Pemuka yang menyenaraikan perkara itu (lalai: halaman pertama). */
+export function kunciPapanPerkara(dek: readonly Slaid[], perkaraId: string | null): string {
+  const s = dek.find((x) => x.jenis === "papan-pemuka" && x.perkara.some((b) => b.perkaraId === perkaraId));
+  return s?.kunci ?? KUNCI_PAPAN_PEMUKA;
+}
+
 /**
- * Dek: Pembukaan → Papan Pemuka → satu slaid bagi SETIAP perkara aktif (walaupun belum ada
+ * Dek: Pembukaan → Papan Pemuka (berbilang halaman jika perkara banyak) → satu slaid bagi SETIAP perkara aktif (walaupun belum ada
  * jawapan) → Semua Soalan → Penutup. `kunci` stabil supaya kedudukan kekal selepas data disegarkan.
  */
 export function binaDek({ data, baru }: InputDek): Slaid[] {
@@ -455,7 +603,17 @@ export function binaDek({ data, baru }: InputDek): Slaid[] {
   const { sekolahDihantar, sekolahJumlah, bilangan } = papan.kpi;
   const dek: Slaid[] = [
     { jenis: "pembukaan", kunci: "pembukaan", bab: "pembukaan", tajuk: "Pembukaan", sekolahDihantar, sekolahJumlah },
-    { jenis: "papan-pemuka", kunci: KUNCI_PAPAN_PEMUKA, bab: "maklum-balas", tajuk: "Papan Pemuka", ...papan },
+    ...bahagiHalaman(papan.perkara).map((perkara, i, semua): SlaidPapanPemuka => ({
+      jenis: "papan-pemuka",
+      kunci: i === 0 ? KUNCI_PAPAN_PEMUKA : `${KUNCI_PAPAN_PEMUKA}-${i + 1}`,
+      bab: "maklum-balas",
+      tajuk: semua.length > 1 ? `Papan Pemuka ${i + 1}/${semua.length}` : "Papan Pemuka",
+      halaman: i + 1,
+      jumlahHalaman: semua.length,
+      kpi: papan.kpi,
+      perkara,
+      ...susunSenarai(perkara, LAJUR_PAPAN, papan.perkara),
+    })),
   ];
   const barisIkutId = new Map(papan.perkara.map((b) => [b.perkaraId, b]));
   for (const p of isihPerkara(data.perkara.filter((x) => x.aktif))) {

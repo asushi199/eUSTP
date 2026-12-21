@@ -6,6 +6,7 @@ import { DonutStatus, WARNA_STATUS_VAR } from "../Donut";
 import KiraNaik from "../KiraNaik";
 import Mozek from "../Mozek";
 import TeksMuat from "../TeksMuat";
+import TeksPerkara from "../TeksPerkara";
 import { usePentas } from "../konteks";
 
 /** Satu perkara: teks + tindakan + donut (kiri, 660px); mozek SEMUA sekolah terpakai (kanan). */
@@ -32,15 +33,23 @@ export default function SlaidPerkara({ slaid }: { slaid: T }) {
             ← Papan Pemuka
           </button>
         </div>
-        <TeksMuat as="p" maks={34} min={20} className="pt-teks-perkara" style={{ maxHeight: 300, flex: "none" }} kunci={slaid.perkara}>
-          {slaid.perkara}
-        </TeksMuat>
-        <div className="pt-kaca pt-tindakan">
-          <p className="pt-label" style={{ fontSize: 15 }}>
-            Tindakan
-          </p>
-          <p style={{ fontSize: 24, fontWeight: 600, margin: "6px 0 0", overflowWrap: "anywhere" }}>{slaid.tindakan}</p>
-        </div>
+        <TeksPerkara teks={slaid.perkara} maks={34} min={20} style={{ marginTop: 22 }} />
+        {slaid.tindakan.trim() ? (
+          <div className="pt-kaca pt-tindakan" style={{ flex: "none" }}>
+            <p className="pt-label" style={{ fontSize: 15 }}>
+              Tindakan
+            </p>
+            <TeksMuat
+              as="p"
+              maks={24}
+              min={18}
+              style={{ fontWeight: 600, margin: "6px 0 0", maxHeight: 132, overflow: "auto", overflowWrap: "anywhere", whiteSpace: "pre-line" }}
+              kunci={slaid.tindakan}
+            >
+              {slaid.tindakan.trim()}
+            </TeksMuat>
+          </div>
+        ) : null}
         <div className="pt-donut-baris">
           <DonutStatus bilangan={slaid.bilangan} jumlah={slaid.dijangka} />
           <div className="pt-legend-v">

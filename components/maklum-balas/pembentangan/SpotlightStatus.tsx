@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useImperativeHandle, useRef, type KeyboardEvent, type Ref } from "react";
+import { useEffect, useImperativeHandle, useRef, type CSSProperties, type KeyboardEvent, type Ref } from "react";
 import { STATUS_MB_LABEL, type StatusMb } from "@/lib/maklum-balas/enums";
-import { ringkasTeks, type SlaidPerkara } from "@/lib/maklum-balas/pembentangan";
+import { lebarBil, tajukPerkara, type SlaidPerkara } from "@/lib/maklum-balas/pembentangan";
 import Mozek from "./Mozek";
-import TeksMuat from "./TeksMuat";
+import TeksPerkara from "./TeksPerkara";
 
 export type KawalanSpotStatus = { langkah: (d: number) => boolean };
 
@@ -112,7 +112,7 @@ export default function SpotlightStatus({
           <p className="pt-redup pt-nombor" style={{ fontSize: 20, margin: 0 }}>
             {jumlah} jawapan · {senarai.length} perkara
           </p>
-          <div ref={senaraiRef} className="pt-senarai-status">
+          <div ref={senaraiRef} className="pt-senarai-status" style={{ "--lebar-bil": `${lebarBil(senarai.map((p) => p.para), 112)}px` } as CSSProperties}>
             {senarai.map((p) => (
               <button
                 key={p.perkaraId}
@@ -122,7 +122,7 @@ export default function SpotlightStatus({
                 onClick={() => onPerkara(p.perkaraId)}
               >
                 <span className="pt-para-kecil pt-potong">{p.para}</span>
-                <span className="pt-potong">{ringkasTeks(p.perkara, 80)}</span>
+                <span className="pt-potong">{tajukPerkara(p.perkara, 80)}</span>
                 <b className="pt-nombor">{p.bilangan[status]}</b>
               </button>
             ))}
@@ -147,16 +147,7 @@ export default function SpotlightStatus({
                   Buka slaid perkara →
                 </button>
               </div>
-              <TeksMuat
-                as="p"
-                maks={28}
-                min={18}
-                className="pt-teks-perkara"
-                style={{ margin: 0, maxHeight: 150, flex: "none" }}
-                kunci={dipilih.perkaraId}
-              >
-                {dipilih.perkara}
-              </TeksMuat>
+              <TeksPerkara teks={dipilih.perkara} maks={26} min={18} style={{ maxHeight: 165 }} />
               <p className="pt-label" style={{ fontSize: 16 }}>
                 {jubin.length} sekolah · {label} · klik sekolah untuk catatan & bukti
               </p>

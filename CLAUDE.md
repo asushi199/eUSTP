@@ -201,7 +201,9 @@ GPICT/DELIMa/GPM, Tempahan PKG, Portal Sumber/Analisis/Maklumat Asas). Sumber as
   `components/maklum-balas/pembentangan/` + `lib/maklum-balas/pembentangan.ts`; dibuka dari tab
   Keputusan (`/tools/maklum-balas/urus/<token>/pembentangan`, di luar kumpulan (public)) atau admin
   (`/admin/maklum-balas/[id]/pembentangan`). Pengecualian reka bentuk sama seperti pembentangan MJKD
-  (kanvas 1920×1080, aksen emas, logo KPM/PPD). ★ Sorotan = `mb_jawapan_item.dipilih` (migrasi 0065).
+  (kanvas 1920×1080, aksen emas, logo KPM/PPD). ★ Sorotan = `mb_jawapan_item.dipilih` (migrasi 0065). Teks perkara
+  "[SEKTOR X]⏎Tajuk⏎• isi" dihurai semasa dipapar (`huraiPerkara`); Papan Pemuka tidak
+  ditatal — perkara banyak dibahagi kepada halaman (`bahagiHalaman`) — semak di `/dev/pentas-mb?n=32&hantar=60` (dev sahaja).
 - **Laporan DPD & PSS** (`/laporan-dpd`, `/laporan-pss`): beralih daripada Looker Studio
   kepada halaman dalaman bersepadu (tab `Analisis` / `Tulis Laporan` / `Senarai Laporan`,
   `LAPORAN_ENTRY_OVERRIDE.enabled = false`). Arkib statistik 2025–2026 disimpan statik

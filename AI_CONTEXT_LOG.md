@@ -1,5 +1,22 @@
 # AI Context Log — NEXa Manjung
 
+## 2026-12-21 — Maklum Balas Sekolah: Papan Pemuka pembentangan muat 32+ perkara
+
+- **Masalah:** borang dengan 31 perkara melimpah keluar kanvas 1920×1080 (baris bawah terpotong), dan
+  setiap baris bermula dengan "[SEKTOR …]" yang sama sehingga tajuk sebenar tidak kelihatan. Slaid
+  perkara juga memotong teks panjang (sehingga ~1600 aksara).
+- **Teks berstruktur:** `huraiPerkara()` (`lib/maklum-balas/pembentangan.ts`) memecah
+  "[SEKTOR X]⏎Tajuk⏎• isi" kepada sektor / tajuk / isi semasa dipapar sahaja (DB tidak diubah);
+  teks bebas tanpa format itu kekal seperti biasa.
+- **Papan Pemuka:** baris dikumpul ikut sektor (`susunSenarai`), tinggi baris mengecut sendiri, KPI
+  dipadatkan bila > 9 baris selajur. **Halaman automatik** (`bahagiHalaman`): lebih 22 baris selajur
+  (~38 perkara dengan 5 sektor) → "Papan Pemuka 1/3, 2/3…" (kunci `papan-pemuka`, `papan-pemuka-2`…),
+  bilangan halaman paling sedikit, elak memotong sektor; KPI diulang; P / "← Papan Pemuka" dari slaid
+  perkara kembali ke halaman perkara itu. 100 perkara (had maksimum) = 3 halaman, tiada tatal. Baris "Semua soalan" menjadi butang "Lihat mengikut sekolah →" di kepala slaid.
+- **Slaid perkara / lapisan status:** `TeksPerkara.tsx` (isi berbaris, ditatal jika tidak muat);
+  Navigator (G) memaparkan tajuk perkara; kotak putus-putus "belum menghantar" kini kelihatan.
+- Semak reka letak tanpa DB: `/dev/pentas-mb?n=32&hantar=60` (dev sahaja; `&biasa=1` = teks bebas).
+
 ## 2026-12-21 — Log keluar semua staf (versi sesi)
 
 - **Sebab:** akaun staf tertinggal log masuk pada komputer lain. Sesi ialah JWT tanpa rekod DB,

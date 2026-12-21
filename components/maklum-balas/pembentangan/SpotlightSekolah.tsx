@@ -6,7 +6,7 @@ import { kenalJenisSekolah } from "@/lib/sekolah/jenis-sekolah";
 import {
   jawapanSemuaPerkara,
   namaPendek,
-  ringkasTeks,
+  tajukPerkara,
   urutanSpotlight,
   type DataPentas,
   type TileSekolah,
@@ -208,7 +208,7 @@ export default function SpotlightSekolah({
                       <span className="pt-para-kecil">{perkara.para}</span>
                       <span style={{ minWidth: 0 }}>
                         <span className="pt-potong pt-samar" style={{ display: "block", fontSize: 16 }}>
-                          {ringkasTeks(perkara.perkara, 140)}
+                          {tajukPerkara(perkara.perkara, 140)}
                         </span>
                         <span className="pt-catatan-ringkas">
                           {!item ? (

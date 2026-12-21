@@ -512,6 +512,9 @@
   min-width: 0;
   transition: transform 0.15s, box-shadow 0.2s;
 }
+.pentas .pt-jubin.s-KOSONG {
+  border: 1.5px dashed color-mix(in srgb, var(--teks) 28%, transparent);
+}
 .pentas .pt-jubin span {
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -556,26 +559,72 @@
   height: 100%;
   transition: width 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
+/* Senarai perkara: tinggi baris mengecut sendiri ikut bilangan (--baris); `bahagiHalaman` menjamin
+   ia muat tanpa tatal. `overflow: auto` hanya jaring keselamatan. */
+.pentas .pt-senarai-perkara {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: 14px 12px;
+  display: grid;
+  grid-template-columns: repeat(var(--lajur), minmax(0, 1fr));
+  grid-template-rows: minmax(0, 1fr);
+  column-gap: 28px;
+}
+.pentas .pt-lajur-perkara {
+  display: grid;
+  grid-template-rows: repeat(var(--baris), minmax(26px, 48px));
+  min-width: 0;
+  min-height: 0;
+}
 .pentas .pt-baris-perkara {
   display: grid;
-  grid-template-columns: 150px minmax(0, 1fr) 210px 82px;
-  gap: 18px;
+  grid-template-columns: var(--lebar-bil) minmax(0, 1fr) var(--lebar-bar) 70px;
+  gap: 14px;
   align-items: center;
   width: 100%;
+  min-height: 0;
   border: 0;
   background: none;
   text-align: left;
-  padding: 10px 14px;
-  border-radius: 12px;
-  font-size: 18px;
+  padding: 0 12px;
+  border-radius: 10px;
+  font-size: var(--fon-baris);
+  line-height: 1.25;
 }
 .pentas .pt-baris-perkara:hover {
   background: var(--panel2);
 }
-.pentas .pt-baris-semua {
-  margin-top: 4px;
-  outline: 1.5px dashed color-mix(in srgb, var(--emas) 55%, transparent);
-  outline-offset: -2px;
+.pentas .pt-baris-perkara .pt-para-kecil {
+  font-size: inherit;
+}
+.pentas .pt-kepala-sektor {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  min-width: 0;
+  padding: 0 12px 4px;
+  font-size: 15px;
+  line-height: 1.2;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--redup);
+}
+.pentas .pt-kepala-sektor::after {
+  content: "";
+  order: 1;
+  flex: 1;
+  height: 1px;
+  margin-bottom: 7px;
+  background: var(--garis);
+}
+.pentas .pt-kepala-sektor small {
+  order: 2;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--redup);
+  white-space: nowrap;
 }
 /* kotak status Papan Pemuka (klik = perkara berstatus itu) */
 .pentas .pt-kotak-status {
@@ -612,7 +661,7 @@
 }
 .pentas .pt-baris-status {
   display: grid;
-  grid-template-columns: 112px minmax(0, 1fr) 40px;
+  grid-template-columns: var(--lebar-bil, 112px) minmax(0, 1fr) 40px;
   gap: 12px;
   align-items: center;
   width: 100%;
@@ -661,6 +710,43 @@
   margin: 22px 0 0;
   overflow: hidden;
   overflow-wrap: anywhere;
+}
+/* teks perkara berstruktur: sektor → tajuk → isi (isi ditatal jika masih tidak muat) */
+.pentas .pt-huraian {
+  flex: 0 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.pentas .pt-huraian h2 {
+  flex: none;
+  margin: 0;
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.pentas .pt-huraian .pt-teks-perkara {
+  flex: 0 1 auto;
+  min-height: 0;
+  margin: 0;
+  overflow: auto;
+}
+.pentas .pt-huraian .pt-teks-perkara span {
+  display: block;
+}
+.pentas .pt-huraian .pt-teks-perkara span.butir {
+  padding-left: 0.85em;
+  text-indent: -0.85em;
+  margin-top: 0.25em;
+}
+.pentas .pt-huraian .pt-teks-perkara,
+.pentas .pt-tindakan p,
+.pentas .pt-senarai-perkara {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--teks) 30%, transparent) transparent;
 }
 .pentas .pt-tindakan {
   margin-top: 22px;
@@ -1016,6 +1102,17 @@
   font-size: 17px;
   color: var(--teks);
   overflow-wrap: anywhere;
+}
+.pentas .pt-gridnav button em {
+  display: block;
+  margin-top: 4px;
+  font-style: normal;
+  font-size: 15px;
+  line-height: 1.3;
+  color: var(--redup);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .pentas .pt-gridnav button[aria-current="true"] {
   border-color: var(--emas);

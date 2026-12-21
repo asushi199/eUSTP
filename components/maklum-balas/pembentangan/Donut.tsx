@@ -81,7 +81,8 @@ export function CincinKemajuan({ nilai, jumlah, saiz = 200 }: { nilai: number; j
         fill="none"
         stroke="var(--emas)"
         strokeWidth="16"
-        strokeLinecap="round"
+        // Hujung bulat pada panjang 0 melukis satu titik — nampak seperti ralat bila 0 sekolah.
+        strokeLinecap={len > 0 ? "round" : "butt"}
         strokeDasharray={`${siap ? len : 0} ${L}`}
         style={{ transition: "stroke-dasharray .9s cubic-bezier(.2,.7,.2,1)" }}
       />

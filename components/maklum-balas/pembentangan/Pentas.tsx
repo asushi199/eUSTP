@@ -14,6 +14,7 @@ import {
   binaDek,
   cariIndeks,
   jawapanSemuaPerkara,
+  kunciPapanPerkara,
   kunciPerkara,
   type Bab,
   type BorangPembentangan,
@@ -240,10 +241,14 @@ export default function Pentas({
   const gerak = useCallback((d: number) => keIndeks(indeks + d), [indeks, keIndeks]);
   const keKunci = useCallback(
     (kunci: string) => {
-      const i = dek.findIndex((s) => s.kunci === kunci);
+      // Dari slaid perkara, "Papan Pemuka" kembali ke halaman yang menyenaraikan perkara itu.
+      const semasa = dek[indeks];
+      const sasaran =
+        kunci === KUNCI_PAPAN_PEMUKA && semasa?.jenis === "perkara" ? kunciPapanPerkara(dek, semasa.perkaraId) : kunci;
+      const i = dek.findIndex((s) => s.kunci === sasaran);
       if (i >= 0) keIndeks(i);
     },
-    [dek, keIndeks],
+    [dek, indeks, keIndeks],
   );
   const keBab = useCallback(
     (b: Bab) => {

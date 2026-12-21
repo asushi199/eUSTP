@@ -1,6 +1,6 @@
 "use client";
 
-import { SENARAI_BAB, type Slaid } from "@/lib/maklum-balas/pembentangan";
+import { SENARAI_BAB, tajukPerkara, type Slaid } from "@/lib/maklum-balas/pembentangan";
 
 /** G — senarai semua slaid dikumpul ikut bab; klik untuk lompat. */
 export default function Navigator({
@@ -39,6 +39,7 @@ export default function Navigator({
                 >
                   <small>{i + 1}</small>
                   {s.tajuk}
+                  {s.jenis === "perkara" ? <em>{tajukPerkara(s.perkara, 90)}</em> : null}
                 </button>
               ))}
             </div>

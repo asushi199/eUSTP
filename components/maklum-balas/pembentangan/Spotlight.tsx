@@ -7,7 +7,7 @@ import { kenalJenisSekolah } from "@/lib/sekolah/jenis-sekolah";
 import {
   jawapanSekolah,
   namaPendek,
-  ringkasTeks,
+  tajukPerkara,
   urutanSpotlight,
   type DataPentas,
   type TileSekolah,
@@ -192,7 +192,7 @@ export default function Spotlight({
           </p>
           {modPerkara && perkara ? (
             <p className="pt-redup" style={{ fontSize: 18, margin: "-8px 0 0", lineHeight: 1.35, overflowWrap: "anywhere" }}>
-              {ringkasTeks(perkara.perkara, 150)}
+              {tajukPerkara(perkara.perkara, 150)}
             </p>
           ) : null}
           <TeksMuat as="h2" maks={72} min={38} style={{ maxHeight: 300, flex: "none" }} kunci={nama}>
