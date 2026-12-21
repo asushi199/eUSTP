@@ -12,6 +12,11 @@ import {
 } from "@/lib/laporan/dpd-options";
 import { LAPORAN_MIN_PHOTOS } from "@/lib/laporan/photos";
 import type { SchoolReporterMap } from "@/lib/laporan/queries";
+import {
+  ChoiceIndicator,
+  FormProgressBar,
+  FormSectionCard,
+} from "./FormSectionCard";
 import PhotoInput, { type PickedPhoto } from "./PhotoInput";
 import SchoolReporterCard from "./SchoolReporterCard";
 
@@ -29,7 +34,11 @@ export default function LaporanDpdForm({
 
   const [schoolCode, setSchoolCode] = useState("");
   const [zon, setZon] = useState("");
+  const [tarikh, setTarikh] = useState("");
+  const [namaProgram, setNamaProgram] = useState("");
+  const [jenisProgram, setJenisProgram] = useState("");
   const [lokasiKategori, setLokasiKategori] = useState<string>("");
+  const [lokasiLain, setLokasiLain] = useState("");
   const [terasKod, setTerasKod] = useState<string>("");
   const [strategiKod, setStrategiKod] = useState<string>("");
   const [inisiatifKod, setInisiatifKod] = useState<string>("");
@@ -42,16 +51,33 @@ export default function LaporanDpdForm({
   );
 
   const hasReporter = Boolean(schoolCode && reporters[schoolCode]?.gpict?.trim());
+  const step1Done = Boolean(schoolCode && zon && hasReporter);
+  const step2Done = Boolean(
+    tarikh &&
+      namaProgram.trim().length >= 3 &&
+      jenisProgram &&
+      lokasiKategori &&
+      (lokasiKategori !== "LAIN-LAIN" || lokasiLain.trim().length > 0),
+  );
+  const step3Done = Boolean(terasKod && strategiKod && inisiatifKod);
+  const step5Done = photos.length >= LAPORAN_MIN_PHOTOS;
+  const requiredDoneCount = [step1Done, step2Done, step3Done, step5Done].filter(Boolean).length;
 
   function onTerasChange(nextKod: string) {
     setTerasKod(nextKod);
     const teras = getDpdTerasByKod(nextKod);
     if (teras && teras.strategi.length === 1) {
-      setStrategiKod(teras.strategi[0]!.kod);
+      const onlyStrategi = teras.strategi[0]!;
+      setStrategiKod(onlyStrategi.kod);
+      if (onlyStrategi.inisiatif.length === 1) {
+        setInisiatifKod(onlyStrategi.inisiatif[0]!.kod);
+      } else {
+        setInisiatifKod("");
+      }
     } else {
       setStrategiKod("");
+      setInisiatifKod("");
     }
-    setInisiatifKod("");
   }
 
   function onStrategiChange(nextKod: string) {
@@ -76,6 +102,14 @@ export default function LaporanDpdForm({
       setError(
         "Nama GPICT bagi sekolah ini belum direkodkan. Sila kemas kini Direktori Sekolah terlebih dahulu.",
       );
+      return;
+    }
+    if (!terasKod) {
+      setError("Sila pilih Teras Dasar Pendidikan Digital.");
+      return;
+    }
+    if (!strategiKod || !inisiatifKod) {
+      setError("Sila lengkapkan pilihan Strategi dan Inisiatif.");
       return;
     }
     if (photos.length < LAPORAN_MIN_PHOTOS) {
@@ -103,15 +137,52 @@ export default function LaporanDpdForm({
   }
 
   const countFields = [
-    ["bilMurid", "Bil. Murid", "murid"],
-    ["bilGuru", "Bil. Guru", "guru"],
-    ["bilPentadbir", "Bil. Pentadbir", "pentadbir"],
-    ["bilSwasta", "Bil. Warga Sektor Swasta", "swasta"],
+    {
+      name: "bilMurid",
+      prefix: "Bil.",
+      tail: "Murid",
+      hint: "Peserta murid terlibat",
+      kind: "murid",
+    },
+    {
+      name: "bilGuru",
+      prefix: "Bil.",
+      tail: "Guru",
+      hint: "Guru & pendidik terlibat",
+      kind: "guru",
+    },
+    {
+      name: "bilPentadbir",
+      prefix: "Bil.",
+      tail: "Pentadbir",
+      hint: "Pengetua / GB / PK",
+      kind: "pentadbir",
+    },
+    {
+      name: "bilSwasta",
+      prefix: "Bil. Warga Sektor",
+      tail: "Swasta",
+      hint: "Agensi luar / industri",
+      kind: "swasta",
+    },
   ] as const;
 
+  const submitHint = !schoolCode
+    ? "Pilih sekolah di bahagian 1 untuk mengaktifkan penghantaran."
+    : !hasReporter
+      ? "Kemas kini nama GPICT di Direktori Sekolah dahulu."
+      : "Laporan terus direkodkan dan dikira dalam statistik tanpa menunggu kelulusan.";
+
   return (
-    <form onSubmit={onSubmit} className="space-y-6">
+    <form onSubmit={onSubmit} className="space-y-5 sm:space-y-6">
+      <FormProgressBar
+        completed={requiredDoneCount}
+        total={4}
+        label="bahagian wajib lengkap"
+      />
+
       <SchoolReporterCard
+        step={1}
         schools={schools}
         reporters={reporters}
         role="GPICT"
@@ -119,24 +190,19 @@ export default function LaporanDpdForm({
         onSchoolChange={setSchoolCode}
         zon={zon}
         onZonChange={setZon}
-        sectionTitle="1. Sekolah & Pelapor (GPICT)"
+        sectionTitle="Sekolah & Pelapor (GPICT)"
       />
 
-      <section className="card p-5 sm:p-7">
-        <h2 className="text-base font-semibold text-ink sm:text-lg">
-          2. Maklumat Program
-        </h2>
-        <div className="mt-5 grid gap-4 sm:grid-cols-2">
+      <FormSectionCard
+        step={2}
+        title="Maklumat Program"
+        description="Isi nama, tarikh, jenis dan lokasi pelaksanaan program."
+        complete={step2Done}
+      >
+        <div className="space-y-5">
           <div>
-            <label className="label" htmlFor="tarikh">
-              Tarikh Program *
-            </label>
-            <input id="tarikh" name="tarikh" type="date" className="input" required />
-          </div>
-
-          <div className="sm:col-span-2">
             <label className="label" htmlFor="namaProgram">
-              Nama Program *
+              Nama Program <span className="whitespace-nowrap">*</span>
             </label>
             <input
               id="namaProgram"
@@ -144,91 +210,114 @@ export default function LaporanDpdForm({
               className="input"
               required
               maxLength={300}
+              value={namaProgram}
+              onChange={(e) => setNamaProgram(e.target.value)}
               placeholder="cth. Bengkel Kecerdasan Buatan (AI) untuk Murid"
             />
           </div>
 
-          <div className="sm:col-span-2">
-            <fieldset>
-              <legend className="label">Tempat / Lokasi Program *</legend>
-              <div className="mt-2 flex flex-wrap gap-2">
-                {DPD_LOKASI_OPTIONS.map((opt) => {
-                  const active = lokasiKategori === opt;
-                  return (
-                    <label
-                      key={opt}
-                      className={`inline-flex min-h-[40px] cursor-pointer items-center rounded-md border px-3.5 text-xs font-medium transition ${
-                        active
-                          ? "border-ink bg-ink text-white"
-                          : "border-fog bg-white text-ink hover:border-ink/40"
-                      }`}
-                    >
-                      <input
-                        type="radio"
-                        name="lokasiKategori"
-                        value={opt}
-                        required
-                        checked={active}
-                        onChange={() => setLokasiKategori(opt)}
-                        className="sr-only"
-                      />
-                      {opt}
-                    </label>
-                  );
-                })}
-              </div>
-            </fieldset>
+          <div className="grid gap-4 sm:grid-cols-3">
+            <div>
+              <label className="label" htmlFor="tarikh">
+                Tarikh Program <span className="whitespace-nowrap">*</span>
+              </label>
+              <input
+                id="tarikh"
+                name="tarikh"
+                type="date"
+                className="input"
+                required
+                value={tarikh}
+                onChange={(e) => setTarikh(e.target.value)}
+              />
+            </div>
+
+            <div className="sm:col-span-2">
+              <label className="label" htmlFor="jenisProgram">
+                Jenis Program <span className="whitespace-nowrap">*</span>
+              </label>
+              <select
+                id="jenisProgram"
+                name="jenisProgram"
+                className="input"
+                required
+                value={jenisProgram}
+                onChange={(e) => setJenisProgram(e.target.value)}
+              >
+                <option value="" disabled>
+                  — Pilih jenis program —
+                </option>
+                {DPD_JENIS_PROGRAM_OPTIONS.map((j) => (
+                  <option key={j} value={j}>
+                    {j}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <fieldset>
+            <legend className="label">
+              Tempat / Lokasi Program <span className="whitespace-nowrap">*</span>
+            </legend>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {DPD_LOKASI_OPTIONS.map((opt) => {
+                const active = lokasiKategori === opt;
+                return (
+                  <label
+                    key={opt}
+                    className={`inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-lg border px-3.5 text-xs font-medium transition sm:text-[13px] ${
+                      active
+                        ? "border-ink bg-cloud/70 text-ink ring-1 ring-ink"
+                        : "border-fog bg-white text-ink hover:border-ink/40 hover:bg-cloud/30"
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name="lokasiKategori"
+                      value={opt}
+                      required
+                      checked={active}
+                      onChange={() => setLokasiKategori(opt)}
+                      className="sr-only"
+                    />
+                    <ChoiceIndicator active={active} variant="radio" />
+                    <span>{opt}</span>
+                  </label>
+                );
+              })}
+            </div>
+
             {lokasiKategori === "LAIN-LAIN" && (
-              <div className="mt-3 max-w-md">
+              <div className="mt-3 rounded-xl border border-fog/80 bg-cloud/45 p-3.5 sm:max-w-md">
                 <label className="label" htmlFor="lokasiLain">
-                  Nyatakan Lokasi *
+                  Nyatakan Lokasi <span className="whitespace-nowrap">*</span>
                 </label>
                 <input
                   id="lokasiLain"
                   name="lokasiLain"
-                  className="input"
+                  className="input bg-white"
                   required
                   maxLength={250}
+                  value={lokasiLain}
+                  onChange={(e) => setLokasiLain(e.target.value)}
                   placeholder="cth. Dewan Perbandaran Manjung"
                 />
               </div>
             )}
-          </div>
-
-          <div className="sm:col-span-2">
-            <label className="label" htmlFor="jenisProgram">
-              Jenis Program *
-            </label>
-            <select
-              id="jenisProgram"
-              name="jenisProgram"
-              className="input"
-              required
-              defaultValue=""
-            >
-              <option value="" disabled>
-                — Pilih jenis program —
-              </option>
-              {DPD_JENIS_PROGRAM_OPTIONS.map((j) => (
-                <option key={j} value={j}>
-                  {j}
-                </option>
-              ))}
-            </select>
-          </div>
+          </fieldset>
         </div>
-      </section>
+      </FormSectionCard>
 
-      <section className="card p-5 sm:p-7">
-        <h2 className="text-base font-semibold text-ink sm:text-lg">
-          3. Teras Dasar Pendidikan Digital
-        </h2>
-        <p className="mt-1 text-xs text-graphite">
-          Pilih Teras terlebih dahulu; senarai Strategi dan Inisiatif akan ditapis secara automatik.
-        </p>
-
-        <div className="mt-5 space-y-4">
-          <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+      <FormSectionCard
+        step={3}
+        title="Teras Dasar Pendidikan Digital"
+        description="Pilih Teras terlebih dahulu; senarai Strategi dan Inisiatif akan ditapis secara automatik."
+        complete={step3Done}
+      >
+        <div className="space-y-4">
+          {/* Telefon: senarai radio padat & mudah dibaca. Desktop: grid kad 2/3 lajur yang tenang. */}
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-2.5 lg:grid-cols-3">
             {DPD_TERAS_TREE.map((t) => {
               const active = terasKod === t.kod;
               return (
@@ -237,147 +326,190 @@ export default function LaporanDpdForm({
                   type="button"
                   onClick={() => onTerasChange(t.kod)}
                   aria-pressed={active}
-                  className={`rounded-lg border p-3.5 text-left transition ${
+                  className={`flex min-h-[52px] items-center gap-3 rounded-xl border px-3.5 py-3 text-left transition sm:min-h-[96px] sm:flex-col sm:items-stretch sm:justify-between sm:gap-2 sm:p-4 ${
                     active
-                      ? "border-ink bg-ink text-white"
-                      : "border-fog bg-white text-ink hover:border-ink/40"
+                      ? "border-ink bg-cloud/65 ring-1 ring-ink"
+                      : "border-fog bg-white hover:border-ink/40 hover:bg-cloud/25"
                   }`}
                 >
-                  <span
-                    className={`block text-[11px] font-semibold tracking-wide ${
-                      active ? "text-white/80" : "text-graphite"
-                    }`}
-                  >
-                    {t.shortLabel}
+                  <div className="flex w-full items-center gap-3 sm:items-start sm:justify-between">
+                    <span className="shrink-0 sm:hidden">
+                      <ChoiceIndicator active={active} variant="check" />
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <span
+                        className={`block text-[11px] font-semibold tracking-wide ${
+                          active ? "text-ink" : "text-graphite"
+                        }`}
+                      >
+                        {t.shortLabel}
+                      </span>
+                      <span className="mt-0.5 block text-sm font-medium leading-snug text-ink sm:hidden">
+                        {t.tajuk}
+                      </span>
+                    </div>
+                    <span className="hidden shrink-0 sm:inline-flex">
+                      <ChoiceIndicator active={active} variant="check" />
+                    </span>
+                  </div>
+                  <span className="hidden text-sm font-medium leading-snug text-ink sm:block">
+                    {t.tajuk}
                   </span>
-                  <span className="mt-1 block text-sm font-medium leading-snug">{t.tajuk}</span>
                 </button>
               );
             })}
           </div>
-          {/* Medan tersembunyi untuk pengesahan native HTML */}
           <input type="hidden" name="terasKod" value={terasKod} />
 
-          <div className="grid gap-4 pt-1">
-            <div>
-              <label className="label" htmlFor="strategiKod">
-                Strategi *
-              </label>
-              <select
-                id="strategiKod"
-                name="strategiKod"
-                className="input"
-                required
-                value={strategiKod}
-                disabled={!activeTeras}
-                onChange={(e) => onStrategiChange(e.target.value)}
-              >
-                <option value="" disabled>
-                  {activeTeras ? "— Pilih strategi —" : "Pilih Teras dahulu"}
-                </option>
-                {strategiOptions.map((s) => (
-                  <option key={s.kod} value={s.kod}>
-                    {s.label}
+          <div className="rounded-xl border border-fog/80 bg-cloud/45 p-4 sm:p-5">
+            <p className="text-xs font-medium text-graphite">
+              {activeTeras ? (
+                <>
+                  Pilihan aktif:{" "}
+                  <span className="font-semibold text-ink">{activeTeras.shortLabel}</span>
+                  {" — "}lengkapkan Strategi dan Inisiatif di bawah.
+                </>
+              ) : (
+                "Pilih salah satu Teras di atas untuk membuka senarai Strategi dan Inisiatif."
+              )}
+            </p>
+            <div className="mt-3.5 grid gap-4">
+              <div>
+                <label className="label" htmlFor="strategiKod">
+                  Strategi <span className="whitespace-nowrap">*</span>
+                </label>
+                <select
+                  id="strategiKod"
+                  name="strategiKod"
+                  className="input bg-white disabled:bg-cloud/70 disabled:text-graphite"
+                  required
+                  value={strategiKod}
+                  disabled={!activeTeras}
+                  onChange={(e) => onStrategiChange(e.target.value)}
+                >
+                  <option value="" disabled>
+                    {activeTeras ? "— Pilih strategi —" : "Pilih Teras dahulu"}
                   </option>
-                ))}
-              </select>
-            </div>
+                  {strategiOptions.map((s) => (
+                    <option key={s.kod} value={s.kod}>
+                      {s.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
 
-            <div>
-              <label className="label" htmlFor="inisiatifKod">
-                Inisiatif *
-              </label>
-              <select
-                id="inisiatifKod"
-                name="inisiatifKod"
-                className="input"
-                required
-                value={inisiatifKod}
-                disabled={!strategiKod}
-                onChange={(e) => setInisiatifKod(e.target.value)}
-              >
-                <option value="" disabled>
-                  {strategiKod ? "— Pilih inisiatif —" : "Pilih Strategi dahulu"}
-                </option>
-                {inisiatifOptions.map((i) => (
-                  <option key={i.kod} value={i.kod}>
-                    {i.label}
+              <div>
+                <label className="label" htmlFor="inisiatifKod">
+                  Inisiatif <span className="whitespace-nowrap">*</span>
+                </label>
+                <select
+                  id="inisiatifKod"
+                  name="inisiatifKod"
+                  className="input bg-white disabled:bg-cloud/70 disabled:text-graphite"
+                  required
+                  value={inisiatifKod}
+                  disabled={!strategiKod}
+                  onChange={(e) => setInisiatifKod(e.target.value)}
+                >
+                  <option value="" disabled>
+                    {strategiKod ? "— Pilih inisiatif —" : "Pilih Strategi dahulu"}
                   </option>
-                ))}
-              </select>
+                  {inisiatifOptions.map((i) => (
+                    <option key={i.kod} value={i.kod}>
+                      {i.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
             </div>
           </div>
         </div>
-      </section>
+      </FormSectionCard>
 
-      <section className="card p-5 sm:p-7">
-        <h2 className="text-base font-semibold text-ink sm:text-lg">
-          4. Bilangan Penglibatan
-        </h2>
-        <p className="mt-1 text-xs text-graphite">
-          {activeTeras
+      <FormSectionCard
+        step={4}
+        title="Bilangan Penglibatan"
+        description={
+          activeTeras
             ? activeTeras.kpiKind === "inisiatif"
               ? `${activeTeras.shortLabel} dikira sebagai 1 inisiatif; rekod bilangan peserta yang hadir jika ada.`
-              : `Untuk ${activeTeras.shortLabel}, KPI utama ialah ${activeTeras.kpiLabel}.`
-            : "Isi 0 jika kategori berkenaan tidak terlibat."}
-        </p>
-
-        <div className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-4">
-          {countFields.map(([name, label, kind]) => {
+              : `Untuk ${activeTeras.shortLabel}, KPI utama ialah ${activeTeras.kpiLabel}. Isi 0 jika kategori lain tidak terlibat.`
+            : "Isi 0 jika kategori berkenaan tidak terlibat."
+        }
+      >
+        <div className="grid grid-cols-2 gap-3 sm:gap-4">
+          {countFields.map(({ name, prefix, tail, hint, kind }) => {
             const highlighted = activeTeras?.kpiKind === kind;
             return (
-              <div key={name}>
-                <label className="label" htmlFor={name}>
-                  {label} *
-                  {highlighted && (
-                    <span className="ml-1 text-[11px] font-normal text-primary">(KPI)</span>
-                  )}
-                </label>
+              <div
+                key={name}
+                className={`flex h-full flex-col justify-between rounded-xl border p-3.5 transition sm:p-4 ${
+                  highlighted
+                    ? "border-ink/70 bg-cloud/50"
+                    : "border-fog bg-white"
+                }`}
+              >
+                <div className="mb-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <label
+                      className="text-sm font-medium leading-snug text-charcoal"
+                      htmlFor={name}
+                    >
+                      {prefix}{" "}
+                      <span className="whitespace-nowrap">{tail} *</span>
+                    </label>
+                    {highlighted && (
+                      <span className="shrink-0 rounded bg-primary/10 px-1.5 py-0.5 text-[10px] font-semibold tracking-wide text-primary">
+                        KPI
+                      </span>
+                    )}
+                  </div>
+                  <p className="mt-0.5 text-[11px] leading-snug text-graphite">{hint}</p>
+                </div>
                 <input
                   id={name}
                   name={name}
                   type="number"
+                  inputMode="numeric"
                   min={0}
                   max={9999999}
                   step={1}
                   required
                   defaultValue={0}
-                  className={`input tabular-nums ${highlighted ? "border-ink" : ""}`}
+                  onFocus={(e) => e.currentTarget.select()}
+                  className={`input mt-auto h-11 bg-white text-base font-medium tabular-nums ${
+                    highlighted ? "border-ink" : ""
+                  }`}
                 />
               </div>
             );
           })}
         </div>
-      </section>
+      </FormSectionCard>
 
-      <section className="card p-5 sm:p-7">
-        <h2 className="text-base font-semibold text-ink sm:text-lg">
-          5. Gambar Program (Landskap) *
-        </h2>
-        <p className="mt-1 text-xs text-graphite">
-          Disimpan secara automatik ke Google Drive dan dimasukkan ke dalam laporan PDF.
-        </p>
-        <div className="mt-4">
-          <PhotoInput photos={photos} onChange={setPhotos} disabled={pending} />
-        </div>
-      </section>
+      <FormSectionCard
+        step={5}
+        title="Gambar Program (Landskap)"
+        description="Disimpan secara automatik ke Google Drive dan dimasukkan ke dalam laporan PDF."
+        complete={step5Done}
+      >
+        <PhotoInput photos={photos} onChange={setPhotos} disabled={pending} />
+      </FormSectionCard>
 
       {error && (
         <div
           role="alert"
-          className="rounded-lg border border-bloom-rose bg-bloom-rose/30 px-4 py-3 text-sm text-bloom-deep"
+          className="rounded-xl border border-bloom-rose bg-bloom-rose/30 px-4 py-3 text-sm text-bloom-deep"
         >
           {error}
         </div>
       )}
 
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-xs text-graphite">
-          Laporan terus direkodkan dan dikira dalam statistik tanpa perlu menunggu kelulusan.
-        </p>
+      <div className="flex flex-col gap-3 rounded-xl border border-fog bg-cloud/50 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+        <p className="text-xs leading-relaxed text-graphite">{submitHint}</p>
         <button
           type="submit"
-          className="btn-primary w-full sm:w-auto"
+          className="btn-primary w-full shrink-0 sm:w-auto"
           disabled={pending || !schoolCode || !hasReporter}
         >
           {pending ? "Menghantar laporan…" : "Hantar Laporan DPD"}

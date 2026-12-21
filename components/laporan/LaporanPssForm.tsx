@@ -7,6 +7,11 @@ import type { SchoolOption } from "@/lib/direktori/queries";
 import { LAPORAN_MIN_PHOTOS } from "@/lib/laporan/photos";
 import { PSS_DIMENSI_OPTIONS, computePssTempoh } from "@/lib/laporan/pss-options";
 import type { SchoolReporterMap } from "@/lib/laporan/queries";
+import {
+  ChoiceIndicator,
+  FormProgressBar,
+  FormSectionCard,
+} from "./FormSectionCard";
 import PhotoInput, { type PickedPhoto } from "./PhotoInput";
 import SchoolReporterCard from "./SchoolReporterCard";
 
@@ -25,12 +30,27 @@ export default function LaporanPssForm({
   const [schoolCode, setSchoolCode] = useState("");
   const [zon, setZon] = useState("");
   const [dimensi, setDimensi] = useState<string>("");
+  const [namaProgram, setNamaProgram] = useState("");
   const [tarikhMula, setTarikhMula] = useState("");
   const [tarikhTamat, setTarikhTamat] = useState("");
   const [tempoh, setTempoh] = useState("");
   const [tempohManual, setTempohManual] = useState(false);
+  const [objektif, setObjektif] = useState("");
+  const [ringkasan, setRingkasan] = useState("");
+  const [impak, setImpak] = useState("");
 
   const hasReporter = Boolean(schoolCode && reporters[schoolCode]?.gpm?.trim());
+  const step1Done = Boolean(schoolCode && zon && hasReporter);
+  const step2Done = Boolean(
+    dimensi &&
+      namaProgram.trim().length >= 3 &&
+      tarikhMula &&
+      tarikhTamat &&
+      tempoh.trim(),
+  );
+  const step4Done = Boolean(objektif.trim() && ringkasan.trim() && impak.trim());
+  const step5Done = photos.length >= LAPORAN_MIN_PHOTOS;
+  const requiredDoneCount = [step1Done, step2Done, step4Done, step5Done].filter(Boolean).length;
 
   function onStartDateChange(value: string) {
     setTarikhMula(value);
@@ -89,9 +109,22 @@ export default function LaporanPssForm({
     });
   }
 
+  const submitHint = !schoolCode
+    ? "Pilih sekolah di bahagian 1 untuk mengaktifkan penghantaran."
+    : !hasReporter
+      ? "Kemas kini nama GPM di Direktori Sekolah dahulu."
+      : "Laporan OPR PDF boleh dimuat turun serta-merta selepas hantaran.";
+
   return (
-    <form onSubmit={onSubmit} className="space-y-6">
+    <form onSubmit={onSubmit} className="space-y-5 sm:space-y-6">
+      <FormProgressBar
+        completed={requiredDoneCount}
+        total={4}
+        label="bahagian wajib lengkap"
+      />
+
       <SchoolReporterCard
+        step={1}
         schools={schools}
         reporters={reporters}
         role="GPM"
@@ -99,17 +132,21 @@ export default function LaporanPssForm({
         onSchoolChange={setSchoolCode}
         zon={zon}
         onZonChange={setZon}
-        sectionTitle="1. Sekolah & Pelapor (GPM)"
+        sectionTitle="Sekolah & Pelapor (GPM)"
       />
 
-      <section className="card p-5 sm:p-7">
-        <h2 className="text-base font-semibold text-ink sm:text-lg">
-          2. Maklumat Program
-        </h2>
-        <div className="mt-5 space-y-5">
+      <FormSectionCard
+        step={2}
+        title="Maklumat Program"
+        description="Pilih dimensi PSS serta lengkapkan nama, tarikh dan tempoh program."
+        complete={step2Done}
+      >
+        <div className="space-y-5">
           <fieldset>
-            <legend className="label">Dimensi PSS *</legend>
-            <div className="mt-2 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+            <legend className="label">
+              Dimensi PSS <span className="whitespace-nowrap">*</span>
+            </legend>
+            <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-2.5">
               {PSS_DIMENSI_OPTIONS.map((opt) => {
                 const active = dimensi === opt.kod;
                 return (
@@ -118,13 +155,14 @@ export default function LaporanPssForm({
                     type="button"
                     onClick={() => setDimensi(opt.kod)}
                     aria-pressed={active}
-                    className={`rounded-lg border px-3.5 py-3 text-left text-sm font-medium transition ${
+                    className={`flex min-h-[50px] items-center gap-3 rounded-xl border px-3.5 py-3 text-left text-sm font-medium transition ${
                       active
-                        ? "border-ink bg-ink text-white"
-                        : "border-fog bg-white text-ink hover:border-ink/40"
+                        ? "border-ink bg-cloud/65 text-ink ring-1 ring-ink"
+                        : "border-fog bg-white text-ink hover:border-ink/40 hover:bg-cloud/25"
                     }`}
                   >
-                    {opt.label}
+                    <ChoiceIndicator active={active} variant="check" />
+                    <span className="leading-snug">{opt.label}</span>
                   </button>
                 );
               })}
@@ -134,7 +172,7 @@ export default function LaporanPssForm({
 
           <div>
             <label className="label" htmlFor="namaProgram">
-              Nama Program *
+              Nama Program <span className="whitespace-nowrap">*</span>
             </label>
             <input
               id="namaProgram"
@@ -142,14 +180,16 @@ export default function LaporanPssForm({
               className="input"
               required
               maxLength={300}
+              value={namaProgram}
+              onChange={(e) => setNamaProgram(e.target.value)}
               placeholder="cth. Program Jom Baca Bersama 10 Minit"
             />
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-3">
+          <div className="grid grid-cols-2 items-end gap-3 sm:grid-cols-3 sm:gap-4">
             <div>
               <label className="label" htmlFor="tarikhMula">
-                Tarikh Program Bermula *
+                Tarikh <span className="whitespace-nowrap">Mula *</span>
               </label>
               <input
                 id="tarikhMula"
@@ -164,7 +204,7 @@ export default function LaporanPssForm({
 
             <div>
               <label className="label" htmlFor="tarikhTamat">
-                Tarikh Program Tamat *
+                Tarikh <span className="whitespace-nowrap">Tamat *</span>
               </label>
               <input
                 id="tarikhTamat"
@@ -178,9 +218,9 @@ export default function LaporanPssForm({
               />
             </div>
 
-            <div>
+            <div className="col-span-2 sm:col-span-1">
               <label className="label" htmlFor="tempoh">
-                Tempoh *
+                Tempoh <span className="whitespace-nowrap">*</span>
               </label>
               <input
                 id="tempoh"
@@ -197,57 +237,84 @@ export default function LaporanPssForm({
               />
             </div>
           </div>
+          <p className="-mt-3 text-[11px] text-graphite">
+            Tempoh dikira automatik daripada tarikh, dan boleh diubah jika perlu.
+          </p>
         </div>
-      </section>
+      </FormSectionCard>
 
-      <section className="card p-5 sm:p-7">
-        <h2 className="text-base font-semibold text-ink sm:text-lg">
-          3. Penyertaan
-        </h2>
-        <div className="mt-5 grid grid-cols-2 gap-4 sm:max-w-md">
-          <div>
-            <label className="label" htmlFor="bilGuru">
-              Bil. Pegawai / Guru Terlibat *
-            </label>
+      <FormSectionCard
+        step={3}
+        title="Penyertaan"
+        description="Isi 0 jika kategori berkenaan tidak terlibat."
+      >
+        <div className="grid grid-cols-2 gap-3 sm:max-w-lg sm:gap-4">
+          <div className="flex h-full flex-col justify-between rounded-xl border border-fog bg-white p-3.5 sm:p-4">
+            <div className="mb-3">
+              <label
+                className="text-sm font-medium leading-snug text-charcoal"
+                htmlFor="bilGuru"
+              >
+                Bil. Pegawai / <span className="whitespace-nowrap">Guru *</span>
+              </label>
+              <p className="mt-0.5 text-[11px] leading-snug text-graphite">
+                Guru &amp; staf terlibat
+              </p>
+            </div>
             <input
               id="bilGuru"
               name="bilGuru"
               type="number"
+              inputMode="numeric"
               min={0}
               max={9999999}
               step={1}
               required
               defaultValue={0}
-              className="input tabular-nums"
+              onFocus={(e) => e.currentTarget.select()}
+              className="input mt-auto h-11 bg-white text-base font-medium tabular-nums"
             />
           </div>
-          <div>
-            <label className="label" htmlFor="bilMurid">
-              Bil. Murid Terlibat *
-            </label>
+
+          <div className="flex h-full flex-col justify-between rounded-xl border border-fog bg-white p-3.5 sm:p-4">
+            <div className="mb-3">
+              <label
+                className="text-sm font-medium leading-snug text-charcoal"
+                htmlFor="bilMurid"
+              >
+                Bil. <span className="whitespace-nowrap">Murid *</span>
+              </label>
+              <p className="mt-0.5 text-[11px] leading-snug text-graphite">
+                Peserta murid terlibat
+              </p>
+            </div>
             <input
               id="bilMurid"
               name="bilMurid"
               type="number"
+              inputMode="numeric"
               min={0}
               max={9999999}
               step={1}
               required
               defaultValue={0}
-              className="input tabular-nums"
+              onFocus={(e) => e.currentTarget.select()}
+              className="input mt-auto h-11 bg-white text-base font-medium tabular-nums"
             />
           </div>
         </div>
-      </section>
+      </FormSectionCard>
 
-      <section className="card p-5 sm:p-7">
-        <h2 className="text-base font-semibold text-ink sm:text-lg">
-          4. Butiran Laporan OPR
-        </h2>
-        <div className="mt-5 space-y-4">
+      <FormSectionCard
+        step={4}
+        title="Butiran Laporan OPR"
+        description="Tulis secara ringkas, padat dan jelas untuk cetakan laporan OPR PDF."
+        complete={step4Done}
+      >
+        <div className="space-y-4">
           <div>
             <label className="label" htmlFor="objektif">
-              Objektif Program (secara ringkas) *
+              Objektif Program <span className="whitespace-nowrap">*</span>
             </label>
             <textarea
               id="objektif"
@@ -255,12 +322,15 @@ export default function LaporanPssForm({
               rows={3}
               required
               maxLength={5000}
+              value={objektif}
+              onChange={(e) => setObjektif(e.target.value)}
+              placeholder="Nyatakan matlamat utama yang ingin dicapai…"
               className="textarea"
             />
           </div>
           <div>
             <label className="label" htmlFor="ringkasan">
-              Ringkasan Program (secara ringkas) *
+              Ringkasan Program <span className="whitespace-nowrap">*</span>
             </label>
             <textarea
               id="ringkasan"
@@ -268,12 +338,15 @@ export default function LaporanPssForm({
               rows={4}
               required
               maxLength={8000}
+              value={ringkasan}
+              onChange={(e) => setRingkasan(e.target.value)}
+              placeholder="Ceritakan perjalanan aktiviti secara ringkas…"
               className="textarea"
             />
           </div>
           <div>
             <label className="label" htmlFor="impak">
-              Impak Aktiviti kepada Kemenjadian Murid (secara ringkas) *
+              Impak kepada Kemenjadian Murid <span className="whitespace-nowrap">*</span>
             </label>
             <textarea
               id="impak"
@@ -281,40 +354,38 @@ export default function LaporanPssForm({
               rows={3}
               required
               maxLength={5000}
+              value={impak}
+              onChange={(e) => setImpak(e.target.value)}
+              placeholder="Nyatakan kesan atau pencapaian terhadap murid…"
               className="textarea"
             />
           </div>
         </div>
-      </section>
+      </FormSectionCard>
 
-      <section className="card p-5 sm:p-7">
-        <h2 className="text-base font-semibold text-ink sm:text-lg">
-          5. Gambar Program (Landskap) *
-        </h2>
-        <p className="mt-1 text-xs text-graphite">
-          Disimpan secara automatik ke Google Drive dan dimasukkan ke dalam laporan OPR PDF.
-        </p>
-        <div className="mt-4">
-          <PhotoInput photos={photos} onChange={setPhotos} disabled={pending} />
-        </div>
-      </section>
+      <FormSectionCard
+        step={5}
+        title="Gambar Program (Landskap)"
+        description="Disimpan secara automatik ke Google Drive dan dimasukkan ke dalam laporan OPR PDF."
+        complete={step5Done}
+      >
+        <PhotoInput photos={photos} onChange={setPhotos} disabled={pending} />
+      </FormSectionCard>
 
       {error && (
         <div
           role="alert"
-          className="rounded-lg border border-bloom-rose bg-bloom-rose/30 px-4 py-3 text-sm text-bloom-deep"
+          className="rounded-xl border border-bloom-rose bg-bloom-rose/30 px-4 py-3 text-sm text-bloom-deep"
         >
           {error}
         </div>
       )}
 
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-xs text-graphite">
-          Laporan OPR PDF boleh dimuat turun serta-merta selepas hantaran.
-        </p>
+      <div className="flex flex-col gap-3 rounded-xl border border-fog bg-cloud/50 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+        <p className="text-xs leading-relaxed text-graphite">{submitHint}</p>
         <button
           type="submit"
-          className="btn-primary w-full sm:w-auto"
+          className="btn-primary w-full shrink-0 sm:w-auto"
           disabled={pending || !schoolCode || !hasReporter}
         >
           {pending ? "Menghantar laporan…" : "Hantar Laporan PSS"}

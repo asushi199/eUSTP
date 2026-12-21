@@ -18,6 +18,20 @@
     apabila tahun bertambah dan kemas di telefon.
   - Ruang KPI (`p-4 sm:p-5`, `text-2xl sm:text-3xl`) dan jadual sekolah (`Bil`/`Kod`
     digabung ringkas di bawah nama sekolah pada skrin telefon) diperkemas tanpa tatal mendatar.
+- **Reka letak borang Laporan DPD & PSS (`FormSectionCard.tsx`, `SchoolReporterCard.tsx`,
+  `PhotoInput.tsx`, `LaporanDpdForm.tsx`, `LaporanPssForm.tsx`):**
+  - Tambah bar kemajuan ringkas (`4` bahagian wajib) dan lencana nombor/tanda semak pada setiap
+    kad seksyen.
+  - Gabung dua medan carian + dropdown sekolah kepada satu combobox boleh cari (`SchoolReporterCard`)
+    dengan ringkasan `Zon CoE` & nama pelapor (`GPICT`/`GPM`) yang bersih.
+  - Tukar pilihan `Teras` & `Dimensi` daripada kotak hitam pejal kepada kad radio tenang
+    (`border-ink` + tanda semak; senarai padat satu lajur di telefon, grid 2/3 lajur di desktop)
+    dan kumpulkan `Strategi`/`Inisiatif` dalam panel berlatar lembut.
+  - Betulkan jajaran input `Bilangan Penglibatan` (DPD) kepada grid `2×2` dan `Penyertaan` (PSS)
+    dengan kad medan `flex-col justify-between` + `mt-auto` + `inputMode="numeric"` + auto-select
+    semasa fokus supaya label panjang (cth. `Bil. Warga Sektor Swasta`) tidak lagi menolak input
+    atau memisahkan `*`.
+  - Naik taraf `PhotoInput` kepada kawasan muat naik/tarik-lepas penuh + grid pratonton `4:3`.
 
 ## 2026-12-20 — Migrasi Laporan DPD & PSS keluar dari Looker Studio
 
