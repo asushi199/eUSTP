@@ -70,7 +70,9 @@ export type AnalisisHomeModule = {
     | "penyertaan"
     | "khidmat-bantu"
     | "pinjaman-aset"
-    | "tempahan-pkg";
+    | "tempahan-pkg"
+    | "laporan-dpd"
+    | "laporan-pss";
   label: string;
   /** Nilai utama pada kad kecil halaman utama ("" jika belum ada data). */
   headlineValue: string;
@@ -91,6 +93,8 @@ export type AnalisisHomeModule = {
   dcsExplore?: { snapshots: DcsSnapshot[]; backup: DcsBackup };
   /** ESN: snapshot esn.moe.edu.my ikut tahun + senarai sekolah dalam modal. */
   esnExplore?: { snapshots: EsnSnapshot[] };
+  /** Laporan DPD / PSS: analisis penuh dimuat malas dalam modal mengikut tahun. */
+  laporanExplore?: { year: number; years: number[] };
   bars: HomeBarChart[];
   line?: HomeLineChart;
   note?: string;

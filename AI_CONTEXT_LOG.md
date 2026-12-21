@@ -1,5 +1,24 @@
 # AI Context Log — NEXa Manjung
 
+## 2026-12-21 — Selaraskan kad DPD/PSS di CoE Analytics & perkemas tab/pemilih tahun
+
+- **Halaman utama (`app/(public)/page.tsx`, `HomeAnalisisBand.tsx`, `lib/analisis/summary.ts`):**
+  Buang jalur 5 petak hitam statik berasingan. Ganti dengan 2 kad sepadan dalam grid
+  `CoE Analytics` (`Laporan DPD` & `Laporan PSS`, angka biru `#024ad8`, ikon carta,
+  klik buka modal analisis terperinci). Modal dimuat malas (`DpdExplore` & `PssExplore`
+  via `next/dynamic(..., { ssr: false })`) supaya `recharts` kekal di luar bundle awal;
+  data diambil melalui server action `lib/actions/laporan-stats.ts` yang mengesahkan tahun
+  terhadap senarai tahun tersedia (kekalkan 0 egress untuk arkib 2025–2026).
+- **Tab & pemilih tahun (`LaporanTabsHeader.tsx`, `TahunRouteSelect.tsx`, `DpdAnalisisView.tsx`,
+  `PssAnalisisView.tsx`, `app/(public)/statistik/page.tsx`):**
+  - Tab modul ditukar daripada butang berkotak kepada tab garis bawah satu baris (`Analisis`,
+    `Tulis Laporan`, `Senarai` di telefon / `Senarai Laporan` di skrin besar).
+  - Baris butang tahun (`2026` | `2025`) diganti dengan dropdown `TahunSelect` sedia ada
+    (`TahunRouteSelect` untuk halaman penuh), sebaris dengan nota sumber supaya tidak sesak
+    apabila tahun bertambah dan kemas di telefon.
+  - Ruang KPI (`p-4 sm:p-5`, `text-2xl sm:text-3xl`) dan jadual sekolah (`Bil`/`Kod`
+    digabung ringkas di bawah nama sekolah pada skrin telefon) diperkemas tanpa tatal mendatar.
+
 ## 2026-12-20 — Migrasi Laporan DPD & PSS keluar dari Looker Studio
 
 - **Keputusan & skop:** Looker Studio DPD/PSS ditamatkan (`LAPORAN_ENTRY_OVERRIDE.enabled = false`);

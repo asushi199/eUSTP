@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import PageHeader from "@/components/PageHeader";
 import PublicPageShell from "@/components/PublicPageShell";
+import TahunRouteSelect from "@/components/laporan/TahunRouteSelect";
 import BreakdownBarChart from "@/components/stats/BreakdownBarChart";
 import MonthlyLineChart from "@/components/stats/MonthlyLineChart";
 import StatKpiTiles from "@/components/stats/StatKpiTiles";
@@ -51,25 +52,13 @@ export default async function StatistikPage({
         description="Ringkasan bersepadu Laporan DPD dan Laporan PSS daerah Manjung (arkib statik 2025–2026; data langsung mulai 2027)."
       />
 
-      <div className="mt-5 flex flex-wrap gap-2" role="tablist" aria-label="Pilih tahun">
-        {allYears.map((y) => {
-          const active = y === tahun;
-          return (
-            <Link
-              key={y}
-              href={`/statistik?tahun=${y}`}
-              role="tab"
-              aria-selected={active}
-              className={`inline-flex h-9 items-center rounded-md border px-3.5 text-sm font-medium tabular-nums transition ${
-                active
-                  ? "border-ink bg-ink text-white"
-                  : "border-fog bg-white text-graphite hover:border-ink/40 hover:text-ink"
-              }`}
-            >
-              {y}
-            </Link>
-          );
-        })}
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-fog pb-4">
+        <TahunRouteSelect basePath="/statistik" year={tahun} years={allYears} />
+        <p className="text-xs text-graphite">
+          {tahun <= 2026
+            ? `Arkib statik ${tahun} (Looker Studio)`
+            : `Data langsung ${tahun} · Laporan NEXa`}
+        </p>
       </div>
 
       {/* ---------- DPD ---------- */}

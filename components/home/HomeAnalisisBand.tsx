@@ -39,6 +39,14 @@ const PenyertaanExplore = dynamic(() => import("@/components/analisis/Penyertaan
   ssr: false,
   loading: chartLoading,
 });
+const DpdExplore = dynamic(() => import("@/components/laporan/DpdExplore"), {
+  ssr: false,
+  loading: chartLoading,
+});
+const PssExplore = dynamic(() => import("@/components/laporan/PssExplore"), {
+  ssr: false,
+  loading: chartLoading,
+});
 const BreakdownBarChart = dynamic(() => import("@/components/stats/BreakdownBarChart"), {
   ssr: false,
   loading: chartLoading,
@@ -220,11 +228,13 @@ function ModuleCard({
 export default function HomeAnalisisBand({
   indikator,
   perkhidmatan,
+  laporan = [],
   years,
   initialYear,
 }: {
   indikator: AnalisisHomeModule[];
   perkhidmatan: AnalisisHomeModule[] | null;
+  laporan?: AnalisisHomeModule[];
   years: number[];
   initialYear: number;
 }) {
@@ -250,6 +260,7 @@ export default function HomeAnalisisBand({
     lead.find((m) => m.id === openId) ??
     mesyuarat.find((m) => m.id === openId) ??
     perkData.find((m) => m.id === openId) ??
+    laporan.find((m) => m.id === openId) ??
     null;
   const perkhidmatanOpen = openId != null && PERKHIDMATAN_IDS.has(openId);
 
@@ -261,7 +272,7 @@ export default function HomeAnalisisBand({
   useEffect(() => {
     const id = new URLSearchParams(window.location.search).get("analisis");
     if (!id) return;
-    const dikenali = [...lead, ...mesyuarat, ...perkData].some((m) => m.id === id);
+    const dikenali = [...lead, ...mesyuarat, ...perkData, ...laporan].some((m) => m.id === id);
     if (dikenali) openModule(id as AnalisisHomeModule["id"]);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -327,6 +338,7 @@ export default function HomeAnalisisBand({
     ...lead.map((mod) => ({ mod, onOpen: setOpenId })),
     ...mesyuarat.map((mod) => ({ mod, onOpen: setOpenId })),
     ...(perkhidmatan ? perkData.map((mod) => ({ mod, onOpen: openModule })) : []),
+    ...laporan.map((mod) => ({ mod, onOpen: setOpenId })),
   ];
 
   return (
@@ -359,7 +371,10 @@ export default function HomeAnalisisBand({
                 className={`relative z-[71] max-h-[88vh] w-full overflow-y-auto rounded-t-2xl bg-white p-5 shadow-modal sm:rounded-2xl sm:p-6 ${
                   openId === "bengkel" || openId === "tebus-buku"
                     ? "max-w-3xl"
-                    : openId === "dcs" || openId === "esn"
+                    : openId === "dcs" ||
+                        openId === "esn" ||
+                        openId === "laporan-dpd" ||
+                        openId === "laporan-pss"
                       ? "max-w-5xl"
                     : openId === "penyertaan"
                       ? "max-w-4xl"
@@ -433,6 +448,18 @@ export default function HomeAnalisisBand({
                   <EsnExplore key={openId} snapshots={active.esnExplore.snapshots} />
                 ) : active.id === "penyertaan" ? (
                   <PenyertaanExplore key={openId} />
+                ) : active.id === "laporan-dpd" && active.laporanExplore ? (
+                  <DpdExplore
+                    key={openId}
+                    initialYear={active.laporanExplore.year}
+                    years={active.laporanExplore.years}
+                  />
+                ) : active.id === "laporan-pss" && active.laporanExplore ? (
+                  <PssExplore
+                    key={openId}
+                    initialYear={active.laporanExplore.year}
+                    years={active.laporanExplore.years}
+                  />
                 ) : (
                   <AnalisisModuleBody active={active} loadingYear={loadingYear} />
                 )}

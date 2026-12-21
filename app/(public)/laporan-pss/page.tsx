@@ -67,7 +67,7 @@ export default async function LaporanPssPage({
         accent={accent}
       />
 
-      <div className="mt-7">
+      <div className="mt-5">
         {activeTab === "analisis" && analisis && (
           <PssAnalisisView data={analisis} years={years} />
         )}

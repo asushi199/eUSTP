@@ -66,7 +66,7 @@ export default async function LaporanDpdPage({
         accent={accent}
       />
 
-      <div className="mt-7">
+      <div className="mt-5">
         {activeTab === "analisis" && analisis && (
           <DpdAnalisisView data={analisis} years={years} />
         )}

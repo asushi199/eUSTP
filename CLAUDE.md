@@ -209,7 +209,8 @@ GPICT/DELIMa/GPM, Tempahan PKG, Portal Sumber/Analisis/Maklumat Asas). Sumber as
   DPD 2024 diabaikan). Mulai 2027, penghantaran terus masuk DB + `unstable_cache` (tag
   `laporan-dpd` / `laporan-pss`). Tanpa emel; nama pelapor ditarik daripada Direktori Sekolah
   (`GPICT` untuk DPD, `GPM` untuk PSS), 1–4 gambar landskap di Google Drive, jana PDF OPR
-  melalui `pdf-lib`. Petak statistik halaman utama diaktifkan (`SHOW_LAPORAN_TILES=true`).
+  melalui `pdf-lib`. Dua kad `Laporan DPD` & `Laporan PSS` dipaparkan dalam jalur
+  `CoE Analytics` (`HomeAnalisisBand`, modal dimuat malas; `SHOW_LAPORAN_TILES=true`).
 - **MJKD 2026 = satu acara, satu rekod `mjkd_mesyuarat`** (kehadiran, minit +
   perkara Bil.1/2026, maklum balas, bahan). Jangan pecah semula kepada Bil.1/Bil.2
   — keputusan pengurusan. Label minit dalam `lib/mjkd/acara.ts` (`MINIT_RUJUKAN`).

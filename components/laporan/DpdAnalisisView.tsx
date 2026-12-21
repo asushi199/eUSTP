@@ -1,7 +1,6 @@
 "use client";
 
-import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import {
   Bar,
   BarChart,
@@ -13,6 +12,8 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import TahunSelect from "@/components/analisis/TahunSelect";
+import TahunRouteSelect from "@/components/laporan/TahunRouteSelect";
 import type { DpdAnalisisData } from "@/lib/stats/dpd";
 
 function formatUpdatedDate(iso: string | null): string {
@@ -24,10 +25,25 @@ function formatUpdatedDate(iso: string | null): string {
 export default function DpdAnalisisView({
   data,
   years,
+  selectedYear,
+  onYearChange,
+  loading = false,
+  action,
 }: {
   data: DpdAnalisisData;
   years: number[];
+  selectedYear?: number;
+  onYearChange?: (year: number) => void;
+  loading?: boolean;
+  action?: ReactNode;
 }) {
+  const controlYear = selectedYear ?? data.tahun;
+  const sourceText =
+    data.sumber === "arkib"
+      ? `Arkib statik ${data.tahun} (Looker Studio)${
+          data.dikemaskiniPada ? ` · Dikemas kini ${formatUpdatedDate(data.dikemaskiniPada)}` : ""
+        }`
+      : `Data langsung ${data.tahun} · Dikira daripada laporan NEXa`;
   const [showCompare, setShowCompare] = useState(Boolean(data.bandingBulanan));
   const [search, setSearch] = useState("");
   const [showAllSchools, setShowAllSchools] = useState(false);
@@ -76,45 +92,35 @@ export default function DpdAnalisisView({
   return (
     <div className="space-y-6">
       {/* Bar tahun + status sumber */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label="Pilih tahun">
-          {years.map((y) => {
-            const active = y === data.tahun;
-            return (
-              <Link
-                key={y}
-                href={`/laporan-dpd?tahun=${y}`}
-                role="tab"
-                aria-selected={active}
-                className={`inline-flex h-9 items-center rounded-md border px-3.5 text-sm font-medium tabular-nums transition ${
-                  active
-                    ? "border-ink bg-ink text-white"
-                    : "border-fog bg-white text-graphite hover:border-ink/40 hover:text-ink"
-                }`}
-              >
-                {y}
-              </Link>
-            );
-          })}
+      {action ? (
+        <div className="space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            {onYearChange ? (
+              <TahunSelect year={controlYear} years={years} onChange={onYearChange} />
+            ) : (
+              <TahunRouteSelect basePath="/laporan-dpd" year={controlYear} years={years} />
+            )}
+            {action}
+          </div>
+          <p className="text-xs text-graphite">{sourceText}</p>
         </div>
-
-        <p className="text-xs text-graphite">
-          {data.sumber === "arkib" ? (
-            <>
-              Arkib statik {data.tahun} (Looker Studio)
-              {data.dikemaskiniPada ? ` · Dikemas kini ${formatUpdatedDate(data.dikemaskiniPada)}` : ""}
-            </>
+      ) : (
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+          {onYearChange ? (
+            <TahunSelect year={controlYear} years={years} onChange={onYearChange} />
           ) : (
-            <>Data langsung {data.tahun} · Dikira daripada laporan NEXa</>
+            <TahunRouteSelect basePath="/laporan-dpd" year={controlYear} years={years} />
           )}
-        </p>
-      </div>
+          <p className="text-xs text-graphite">{sourceText}</p>
+        </div>
+      )}
 
+      <div className={`space-y-6 transition-opacity ${loading ? "opacity-60" : ""}`}>
       {/* Ringkasan KPI utama */}
       <section className="grid grid-cols-2 gap-3 lg:grid-cols-4" aria-label="Ringkasan DPD">
-        <div className="card p-5">
+        <div className="card p-4 sm:p-5">
           <p className="text-xs font-medium text-graphite">Jumlah Program</p>
-          <p className="mt-2 text-3xl font-semibold tabular-nums tracking-tight text-ink">
+          <p className="mt-2 text-2xl font-semibold tabular-nums tracking-tight text-ink sm:text-3xl">
             {data.jumlahProgram.toLocaleString("ms-MY")}
           </p>
           {deltaProgram != null && data.bandingTahun != null && (
@@ -124,11 +130,11 @@ export default function DpdAnalisisView({
           )}
         </div>
 
-        <div className="card p-5">
+        <div className="card p-4 sm:p-5">
           <p className="text-xs font-medium text-graphite">Sekolah Menghantar</p>
-          <p className="mt-2 text-3xl font-semibold tabular-nums tracking-tight text-ink">
+          <p className="mt-2 text-2xl font-semibold tabular-nums tracking-tight text-ink sm:text-3xl">
             {data.jumlahSekolahAktif}
-            <span className="ml-1 text-base font-normal text-graphite">
+            <span className="ml-1 text-sm font-normal text-graphite sm:text-base">
               / {data.jumlahSekolahDaerah}
             </span>
           </p>
@@ -137,17 +143,17 @@ export default function DpdAnalisisView({
           </p>
         </div>
 
-        <div className="card p-5">
+        <div className="card p-4 sm:p-5">
           <p className="text-xs font-medium text-graphite">Jumlah Penglibatan</p>
-          <p className="mt-2 text-3xl font-semibold tabular-nums tracking-tight text-ink">
+          <p className="mt-2 text-2xl font-semibold tabular-nums tracking-tight text-ink sm:text-3xl">
             {data.jumlahPenglibatan.toLocaleString("ms-MY")}
           </p>
           <p className="mt-1.5 text-xs text-graphite">Murid, pendidik, pemimpin & swasta</p>
         </div>
 
-        <div className="card p-5">
+        <div className="card p-4 sm:p-5">
           <p className="text-xs font-medium text-graphite">Bulan Tertinggi</p>
-          <p className="mt-2 text-3xl font-semibold tabular-nums tracking-tight text-ink">
+          <p className="mt-2 text-2xl font-semibold tabular-nums tracking-tight text-ink sm:text-3xl">
             {data.bulanTertinggi ? data.bulanTertinggi.bulan : "—"}
           </p>
           <p className="mt-1.5 text-xs tabular-nums text-graphite">
@@ -301,13 +307,13 @@ export default function DpdAnalisisView({
         </div>
 
         <div className="mt-4 overflow-x-auto">
-          <table className="w-full min-w-[460px] text-sm">
+          <table className="w-full text-sm">
             <thead>
               <tr className="hairline border-b text-left text-xs uppercase tracking-[0.6px] text-graphite">
-                <th className="w-12 pb-2 pr-3 font-medium">Bil</th>
-                <th className="w-24 pb-2 pr-3 font-medium">Kod</th>
+                <th className="hidden w-12 pb-2 pr-3 font-medium sm:table-cell">Bil</th>
+                <th className="hidden w-24 pb-2 pr-3 font-medium sm:table-cell">Kod</th>
                 <th className="pb-2 pr-3 font-medium">Sekolah</th>
-                <th className="w-28 pb-2 text-right font-medium">Program</th>
+                <th className="w-20 pb-2 text-right font-medium sm:w-28">Program</th>
               </tr>
             </thead>
             <tbody>
@@ -320,9 +326,18 @@ export default function DpdAnalisisView({
               ) : (
                 visibleSchools.map((s, idx) => (
                   <tr key={`${s.code}-${s.name}`} className="hairline border-b last:border-0">
-                    <td className="py-2.5 pr-3 tabular-nums text-graphite">{idx + 1}</td>
-                    <td className="py-2.5 pr-3 font-mono text-xs text-graphite">{s.code}</td>
-                    <td className="py-2.5 pr-3 text-ink">{s.name}</td>
+                    <td className="hidden py-2.5 pr-3 tabular-nums text-graphite sm:table-cell">
+                      {idx + 1}
+                    </td>
+                    <td className="hidden py-2.5 pr-3 font-mono text-xs text-graphite sm:table-cell">
+                      {s.code}
+                    </td>
+                    <td className="py-2.5 pr-3 text-ink">
+                      <span className="block">{s.name}</span>
+                      <span className="mt-0.5 block font-mono text-[11px] text-graphite sm:hidden">
+                        {idx + 1}. {s.code}
+                      </span>
+                    </td>
                     <td className="py-2.5 text-right font-semibold tabular-nums text-ink">
                       {s.jumlah.toLocaleString("ms-MY")}
                     </td>
@@ -347,6 +362,7 @@ export default function DpdAnalisisView({
           </div>
         )}
       </section>
+      </div>
     </div>
   );
 }

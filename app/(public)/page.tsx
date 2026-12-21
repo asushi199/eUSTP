@@ -7,8 +7,9 @@ import {
 } from "@/lib/home-cache";
 import { bengkelHomeModule } from "@/lib/analisis/bengkel";
 import { penyertaanHomeModule } from "@/lib/analisis/penyertaan";
-import { getDpdSummary } from "@/lib/stats/dpd";
-import { getPssSummary } from "@/lib/stats/pss";
+import type { AnalisisHomeModule } from "@/lib/analisis/summary";
+import { getDpdAvailableYears, getDpdSummary } from "@/lib/stats/dpd";
+import { getPssAvailableYears, getPssSummary } from "@/lib/stats/pss";
 import { currentStatsYear } from "@/lib/stats/year";
 import { getSessionUser } from "@/lib/rbac";
 import { isKnownPeranan } from "@/lib/roles";
@@ -96,30 +97,63 @@ export default async function HomePage() {
     );
     return null;
   });
+  const [dpdYears, pssYears] = SHOW_LAPORAN_TILES
+    ? await Promise.all([
+        withDbTimeout(getDpdAvailableYears()).catch((e) => {
+          console.error(
+            "[home] getDpdAvailableYears gagal:",
+            e instanceof Error ? e.message : e,
+          );
+          return null;
+        }),
+        withDbTimeout(getPssAvailableYears()).catch((e) => {
+          console.error(
+            "[home] getPssAvailableYears gagal:",
+            e instanceof Error ? e.message : e,
+          );
+          return null;
+        }),
+      ])
+    : [null, null];
+  const dpdYear = dpdYears && dpdYears.length > 0 ? Math.max(...dpdYears) : null;
+  const pssYear = pssYears && pssYears.length > 0 ? Math.max(...pssYears) : null;
   const [dpd, pss] = await Promise.all([
-    SHOW_LAPORAN_TILES
-      ? withDbTimeout(getDpdSummary()).catch((e) => {
+    SHOW_LAPORAN_TILES && dpdYear != null
+      ? withDbTimeout(getDpdSummary(dpdYear)).catch((e) => {
           console.error("[home] getDpdSummary gagal:", e instanceof Error ? e.message : e);
           return null;
         })
       : Promise.resolve(null),
-    SHOW_LAPORAN_TILES
-      ? withDbTimeout(getPssSummary()).catch((e) => {
+    SHOW_LAPORAN_TILES && pssYear != null
+      ? withDbTimeout(getPssSummary(pssYear)).catch((e) => {
           console.error("[home] getPssSummary gagal:", e instanceof Error ? e.message : e);
           return null;
         })
       : Promise.resolve(null),
   ]);
-  const statsOk = dpd !== null && pss !== null;
-  const tiles = statsOk
-    ? [
-        { label: "Program Pendigitalan (DPD)", value: dpd.jumlahProgram },
-        { label: "Bil. Murid DPD", value: dpd.bilMurid },
-        { label: "Bil. Pendidik DPD", value: dpd.bilPendidik },
-        { label: "Laporan PSS", value: pss.jumlahLaporan },
-        { label: "Sekolah Aktif PSS", value: pss.bilSekolahAktif },
-      ]
-    : [];
+  const laporanModules: AnalisisHomeModule[] = [];
+  if (dpd && dpdYear != null && dpdYears) {
+    laporanModules.push({
+      id: "laporan-dpd",
+      label: "Laporan DPD",
+      headlineValue: dpd.jumlahProgram.toLocaleString("ms-MY"),
+      headlineLabel: `Program · ${dpd.jumlahSekolahAktif.toLocaleString("ms-MY")} sekolah`,
+      laporanExplore: { year: dpdYear, years: dpdYears },
+      tiles: [],
+      bars: [],
+    });
+  }
+  if (pss && pssYear != null && pssYears) {
+    laporanModules.push({
+      id: "laporan-pss",
+      label: "Laporan PSS",
+      headlineValue: pss.jumlahLaporan.toLocaleString("ms-MY"),
+      headlineLabel: `Laporan · ${pss.bilSekolahAktif.toLocaleString("ms-MY")} sekolah`,
+      laporanExplore: { year: pssYear, years: pssYears },
+      tiles: [],
+      bars: [],
+    });
+  }
 
   return (
     <>
@@ -134,7 +168,7 @@ export default async function HomePage() {
             <span className="h-0.5 w-7 shrink-0 rounded bg-primary" aria-hidden />
             CoE Analytics
           </h2>
-          {analisis || perkhidmatan ? (
+          {analisis || perkhidmatan || laporanModules.length > 0 ? (
             <HomeAnalisisBand
               indikator={[
                 ...(analisis ?? []).filter((m) => SHOW_PENSIJILAN || m.id !== "pensijilan"),
@@ -143,6 +177,7 @@ export default async function HomePage() {
                 penyertaanHomeModule,
               ]}
               perkhidmatan={perkhidmatan?.modules ?? null}
+              laporan={laporanModules}
               years={perkhidmatan?.years ?? [statsYear]}
               initialYear={perkhidmatan?.year ?? statsYear}
             />
@@ -152,23 +187,10 @@ export default async function HomePage() {
               sebentar lagi.
             </div>
           )}
-          {SHOW_LAPORAN_TILES ? (
-            statsOk ? (
-              <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-                {tiles.map((t) => (
-                  <div key={t.label} className="card p-4">
-                    <p className="text-2xl font-semibold tabular-nums tracking-tight text-ink">
-                      {t.value.toLocaleString("ms-MY")}
-                    </p>
-                    <p className="mt-1 text-xs leading-snug text-graphite">{t.label}</p>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <div className="card mt-3 p-4 text-sm text-graphite">
-                Statistik laporan tidak dapat dimuatkan buat masa ini.
-              </div>
-            )
+          {SHOW_LAPORAN_TILES && laporanModules.length === 0 ? (
+            <div className="card mt-3 p-4 text-sm text-graphite">
+              Statistik laporan tidak dapat dimuatkan buat masa ini.
+            </div>
           ) : null}
         </div>
       </section>
