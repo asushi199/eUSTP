@@ -1,4 +1,5 @@
 import Link from "next/link";
+import KepalaAdminLaporan from "@/components/admin-laporan/KepalaAdminLaporan";
 import DeleteLaporanButton from "@/components/laporan/DeleteLaporanButton";
 import StatusSelect from "@/components/laporan/StatusSelect";
 import { formatTarikhMs } from "@/lib/laporan/dpd-options";
@@ -13,20 +14,12 @@ export default async function AdminLaporanDpdPage() {
 
   return (
     <>
-      <Link href="/admin/pelaporan" className="text-sm text-graphite hover:text-ink">
-        ← CoE Reports
-      </Link>
-      <div className="mt-2 flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Laporan DPD — Admin</h1>
-          <p className="mt-1 text-sm text-graphite">
-            {rows.length} laporan dalam NEXa (arkib 2025–2026 disimpan secara statik).
-          </p>
-        </div>
-        <Link href="/laporan-dpd" className="btn-outline-ink !h-9 !min-h-0 px-3 py-0 text-xs">
-          Buka Halaman Awam ↗
-        </Link>
-      </div>
+      <KepalaAdminLaporan
+        tajuk="Laporan DPD — Admin"
+        borangHref="/laporan-dpd"
+        borangLabel="Buka halaman awam"
+        ringkasan={<>{rows.length} laporan dalam NEXa (arkib 2025–2026 disimpan secara statik).</>}
+      />
 
       <div className="card mt-6 overflow-x-auto">
         <table className="w-full min-w-[780px] text-left text-sm">
