@@ -8,11 +8,10 @@ import {
   isSesiSah,
   kiraLengkap,
   kiraNisbah,
+  LABEL_STATUS_SESI,
   labelSesi,
-  sesiAdmin,
-  sesiLalai,
 } from "@/lib/kunjung-bantu-pss/instrumen";
-import { listKodDrafPss, listRekodPssAdmin } from "@/lib/kunjung-bantu-pss/queries";
+import { listKodDrafPss, listRekodPssAdmin, pilihanSesiPss } from "@/lib/kunjung-bantu-pss/queries";
 import { requireKandunganAccess } from "@/lib/rbac";
 import { kenalJenisSekolah, peringkat } from "@/lib/sekolah/jenis-sekolah";
 
@@ -27,9 +26,10 @@ export default async function AdminKunjungBantuPssPage({ searchParams }: Props) 
   await requireKandunganAccess();
   const sp = await searchParams;
   const sesiMinta = (sp.sesi ?? "").trim().toUpperCase();
-  const sesi = isSesiSah(sesiMinta) ? sesiMinta : sesiLalai();
 
   let data: {
+    sesi: string;
+    pilihan: Awaited<ReturnType<typeof pilihanSesiPss>>["senarai"];
     schools: Awaited<ReturnType<typeof listSchoolOptions>>;
     rekod: Awaited<ReturnType<typeof listRekodPssAdmin>>;
     draf: string[];
@@ -37,10 +37,12 @@ export default async function AdminKunjungBantuPssPage({ searchParams }: Props) 
   try {
     data = await withDbTimeout(
       (async () => {
+        const { senarai, lalai } = await pilihanSesiPss();
+        const sesi = isSesiSah(sesiMinta) ? sesiMinta : lalai;
         const schools = await listSchoolOptions();
         const rekod = await listRekodPssAdmin(sesi);
         const draf = await listKodDrafPss(sesi);
-        return { schools, rekod, draf };
+        return { sesi, pilihan: senarai, schools, rekod, draf };
       })(),
     );
   } catch {
@@ -51,6 +53,8 @@ export default async function AdminKunjungBantuPssPage({ searchParams }: Props) 
     );
   }
 
+  const sesi = data.sesi;
+  const sesiIni = data.pilihan.find((x) => x.kod === sesi) ?? null;
   const peta = new Map(data.rekod.map((r) => [r.schoolCode, r]));
   const drafSet = new Set(data.draf);
   const baris = data.schools.map((s) => {
@@ -80,7 +84,9 @@ export default async function AdminKunjungBantuPssPage({ searchParams }: Props) 
     return `/admin/kunjung-bantu-pss?${p.toString()}`;
   }
 
-  const pilihanSesi = sesiAdmin().includes(sesi) ? sesiAdmin() : [sesi, ...sesiAdmin()];
+  const pilihanSesi = data.pilihan.some((x) => x.kod === sesi)
+    ? data.pilihan
+    : [{ kod: sesi, status: "DITUTUP" as const }, ...data.pilihan];
 
   return (
     <>
@@ -91,13 +97,28 @@ export default async function AdminKunjungBantuPssPage({ searchParams }: Props) 
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">{NAMA_INSTRUMEN_PSS}</h1>
           <p className="mt-1 text-sm text-graphite">
-            {labelSesi(sesi)} · {data.schools.length} sekolah · {data.rekod.length} sudah menghantar
+            {labelSesi(sesi)} ({sesiIni ? LABEL_STATUS_SESI[sesiIni.status] : "belum didaftarkan"}) ·{" "}
+            {data.schools.length} sekolah · {data.rekod.length} sudah menghantar
           </p>
         </div>
-        <Link href="/laporan-kunjung-bantu-pss" className="btn-outline-ink" target="_blank">
-          Borang awam ↗
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          <Link href="/admin/kunjung-bantu-pss/sesi" className="btn-ink">
+            Tetapan Sesi
+          </Link>
+          <Link href="/laporan-kunjung-bantu-pss" className="btn-outline-ink" target="_blank">
+            Borang awam ↗
+          </Link>
+        </div>
       </div>
+      {!data.pilihan.some((x) => x.status === "DIBUKA") ? (
+        <p className="card mt-4 border-2 border-steel/70 p-4 text-sm text-ink">
+          Tiada sesi dibuka — GPM belum boleh mengisi borang. Buka sesi di{" "}
+          <Link href="/admin/kunjung-bantu-pss/sesi" className="font-semibold underline">
+            Tetapan Sesi
+          </Link>
+          .
+        </p>
+      ) : null}
 
       <div className="mt-6 flex flex-wrap gap-2">
         <Link
@@ -121,8 +142,9 @@ export default async function AdminKunjungBantuPssPage({ searchParams }: Props) 
         {statusTapis ? <input type="hidden" name="status" value={statusTapis} /> : null}
         <select name="sesi" defaultValue={sesi} className="input max-w-[12rem]">
           {pilihanSesi.map((s) => (
-            <option key={s} value={s}>
-              {labelSesi(s)}
+            <option key={s.kod} value={s.kod}>
+              {labelSesi(s.kod)}
+              {s.status === "DIBUKA" ? " (dibuka)" : ""}
             </option>
           ))}
         </select>

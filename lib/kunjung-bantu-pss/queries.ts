@@ -2,12 +2,17 @@ import "server-only";
 
 import { and, eq } from "drizzle-orm";
 import { db } from "@/lib/db";
-import { kunjungBantuDraf, kunjungBantuPss } from "@/lib/schema";
+import { kunjungBantuDraf, kunjungBantuPss, kunjungBantuPssSesi } from "@/lib/schema";
 import {
+  PUSINGAN,
   bersihJawapanPss,
   isStatusRekod,
   sesiDrafPss,
+  sesiLalai,
+  susunSesiTerkini,
   type JawapanPss,
+  type Pusingan,
+  type SesiPss,
   type Semakan,
   type StatusRekod,
 } from "./instrumen";
@@ -129,4 +134,55 @@ export async function listKodDrafPss(sesi: string): Promise<string[]> {
     .from(kunjungBantuDraf)
     .where(eq(kunjungBantuDraf.sesi, sesiDrafPss(sesi)));
   return rows.map((r) => r.kod);
+}
+
+/* ============================== Tetapan Sesi ============================== */
+
+function keSesi(r: typeof kunjungBantuPssSesi.$inferSelect): SesiPss {
+  return {
+    kod: r.kod,
+    tahun: r.tahun,
+    pusingan: (PUSINGAN as readonly string[]).includes(r.pusingan) ? (r.pusingan as Pusingan) : "AWAL",
+    status: r.status === "DIBUKA" ? "DIBUKA" : "DITUTUP",
+    tarikhMula: r.tarikhMula,
+    tarikhAkhir: r.tarikhAkhir,
+  };
+}
+
+/** Semua sesi yang didaftarkan admin, terkini dahulu. */
+export async function listSesiPss(): Promise<SesiPss[]> {
+  const rows = await db.select().from(kunjungBantuPssSesi);
+  return rows.map(keSesi).sort((a, b) => susunSesiTerkini(a.kod, b.kod));
+}
+
+export async function getSesiPss(kod: string): Promise<SesiPss | null> {
+  const [row] = await db.select().from(kunjungBantuPssSesi).where(eq(kunjungBantuPssSesi.kod, kod)).limit(1);
+  return row ? keSesi(row) : null;
+}
+
+/** Sesi yang sedang dibuka untuk GPM (paling banyak satu), atau null. */
+export async function getSesiDibukaPss(): Promise<SesiPss | null> {
+  const [row] = await db
+    .select()
+    .from(kunjungBantuPssSesi)
+    .where(eq(kunjungBantuPssSesi.status, "DIBUKA"))
+    .limit(1);
+  return row ? keSesi(row) : null;
+}
+
+/**
+ * Pilihan sesi untuk penapis laporan + sesi lalai: sesi dibuka, jika tiada sesi terkini yang
+ * didaftarkan, jika tiada langsung ikut kalendar.
+ */
+export async function pilihanSesiPss(): Promise<{ senarai: SesiPss[]; lalai: string }> {
+  const senarai = await listSesiPss();
+  const lalai = senarai.find((s) => s.status === "DIBUKA")?.kod ?? senarai[0]?.kod ?? sesiLalai();
+  return { senarai, lalai };
+}
+
+/** Bilangan rekod + draf bagi satu sesi (sesi yang ada data tidak boleh dipadam). */
+export async function kiraDataSesiPss(kod: string): Promise<number> {
+  const rekod = await listKodSudahHantarPss(kod);
+  const draf = await listKodDrafPss(kod);
+  return rekod.length + draf.length;
 }

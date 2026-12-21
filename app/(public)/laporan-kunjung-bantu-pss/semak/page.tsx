@@ -9,13 +9,12 @@ import {
   ACCENT_KUNJUNG_BANTU_PSS,
   ITEM_SEMAK,
   NAMA_INSTRUMEN_PSS,
+  bolehKemaskini,
   isSesiSah,
   kiraLengkap,
   labelSesi,
-  sesiAdmin,
-  sesiLalai,
 } from "@/lib/kunjung-bantu-pss/instrumen";
-import { getRekodPssByResit, getSekolah } from "@/lib/kunjung-bantu-pss/queries";
+import { getRekodPssByResit, getSekolah, pilihanSesiPss } from "@/lib/kunjung-bantu-pss/queries";
 import { pautanMuatSemula } from "@/lib/mjkd/ralat-db";
 
 export const metadata: Metadata = {
@@ -29,19 +28,25 @@ type Props = {
   searchParams: Promise<{ kod?: string; sesi?: string; resit?: string }>;
 };
 
-async function muatData(kod: string, sesi: string, resit: string) {
-  if (!kod || !resit) return { sekolah: null, rekod: null, error: null as string | null };
+async function muatData(kod: string, sesiMinta: string, resit: string) {
+  // BERURUTAN — kolam serverless kecil.
+  const { senarai, lalai } = await pilihanSesiPss();
+  const sesi = isSesiSah(sesiMinta) ? sesiMinta : lalai;
+  const dibuka = senarai.some((x) => x.kod === sesi && x.status === "DIBUKA");
+  const asas = { sesi, senarai, dibuka };
+  if (!kod || !resit) return { ...asas, sekolah: null, rekod: null, error: null as string | null };
   const sekolah = await getSekolah(kod);
-  if (!sekolah) return { sekolah: null, rekod: null, error: "Kod sekolah tidak dijumpai." };
+  if (!sekolah) return { ...asas, sekolah: null, rekod: null, error: "Kod sekolah tidak dijumpai." };
   const rekod = await getRekodPssByResit(kod, sesi, resit);
   if (!rekod) {
     return {
+      ...asas,
       sekolah,
       rekod: null,
       error: "Nombor tiket tidak sepadan atau rekod tidak dijumpai bagi sesi ini.",
     };
   }
-  return { sekolah, rekod, error: null };
+  return { ...asas, sekolah, rekod, error: null };
 }
 
 function tarikh(d: Date | string | null) {
@@ -54,7 +59,6 @@ export default async function SemakKunjungBantuPssPage({ searchParams }: Props) 
   const sp = await searchParams;
   const kod = (sp.kod ?? "").trim().toUpperCase();
   const sesiMinta = (sp.sesi ?? "").trim().toUpperCase();
-  const sesi = isSesiSah(sesiMinta) ? sesiMinta : sesiLalai();
   const resit = (sp.resit ?? "").trim().toUpperCase();
   const header = (
     <PageHeader
@@ -67,7 +71,7 @@ export default async function SemakKunjungBantuPssPage({ searchParams }: Props) 
 
   let data: Awaited<ReturnType<typeof muatData>>;
   try {
-    data = await withDbTimeout(muatData(kod, sesi, resit));
+    data = await withDbTimeout(muatData(kod, sesiMinta, resit));
   } catch {
     return (
       <PublicPageShell narrow>
@@ -76,10 +80,11 @@ export default async function SemakKunjungBantuPssPage({ searchParams }: Props) 
       </PublicPageShell>
     );
   }
-  const { sekolah, rekod, error } = data;
+  const { sesi, senarai, dibuka, sekolah, rekod, error } = data;
   const qs = `kod=${encodeURIComponent(kod)}&sesi=${encodeURIComponent(sesi)}&resit=${encodeURIComponent(resit)}`;
   const baiki = rekod ? ITEM_SEMAK.filter((it) => rekod.semakan[it.id]?.status === "BAIKI") : [];
-  const pilihanSesi = sesiAdmin().includes(sesi) ? sesiAdmin() : [sesi, ...sesiAdmin()];
+  const pilihanSesi = senarai.some((x) => x.kod === sesi) ? senarai.map((x) => x.kod) : [sesi, ...senarai.map((x) => x.kod)];
+  const bolehUbah = rekod ? bolehKemaskini(dibuka, rekod.status) : false;
 
   return (
     <PublicPageShell narrow>
@@ -164,13 +169,15 @@ export default async function SemakKunjungBantuPssPage({ searchParams }: Props) 
             </div>
           ) : (
             <p className="text-sm text-graphite">
-              Menunggu lawatan dan semakan pegawai USTP PPD Manjung. Anda masih boleh mengemaskini
-              jawapan.
+              Menunggu lawatan dan semakan pegawai USTP PPD Manjung.
+              {bolehUbah
+                ? " Anda masih boleh mengemaskini jawapan."
+                : ` ${labelSesi(rekod.sesi)} telah ditutup, jadi jawapan tidak boleh dikemas kini lagi.`}
             </p>
           )}
 
           <div className="flex flex-wrap gap-3">
-            {rekod.status !== "DISAHKAN" ? (
+            {bolehUbah ? (
               <Link href={`/laporan-kunjung-bantu-pss?${qs}&kemaskini=1`} className="btn-primary">
                 Kemaskini jawapan
               </Link>

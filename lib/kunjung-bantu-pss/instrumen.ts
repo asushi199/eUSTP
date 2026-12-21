@@ -3,6 +3,7 @@
  * PERAK" (Google Form lama), disesuaikan untuk NEXa:
  * - Pelapor tetap GPM sekolah (nama daripada Direktori Sekolah).
  * - Dua pusingan setahun: Awal Tahun & Akhir Tahun (satu rekod setiap sekolah setiap pusingan).
+ *   Sesi dibuka/ditutup oleh admin (Tetapan Sesi) — bukan ikut tarikh kalendar.
  * - Tambahan: Enrolmen murid semasa & pautan saluran TV PSS.
  * - Nisbah koleksi buku dikira automatik (SR 1:15, SM 1:20 — buku bagi setiap murid).
  *
@@ -24,11 +25,6 @@ export const LABEL_PUSINGAN: Record<Pusingan, string> = {
   AKHIR: "Akhir Tahun",
 };
 
-/** Tahun semasa waktu Malaysia (UTC+8). */
-export function tahunSemasaMy(now = new Date()): number {
-  return new Date(now.getTime() + 8 * 3600_000).getUTCFullYear();
-}
-
 /** Kod sesi, cth. "2027-AWAL". */
 export function kodSesi(tahun: number, pusingan: Pusingan): string {
   return `${tahun}-${pusingan}`;
@@ -45,22 +41,59 @@ export function labelSesi(sesi: string): string {
   return h ? `${LABEL_PUSINGAN[h.pusingan]} ${h.tahun}` : sesi;
 }
 
-/** Sesi yang boleh diisi sekolah sekarang: Awal & Akhir Tahun bagi tahun semasa. */
-export function sesiTerbuka(now = new Date()): string[] {
-  const t = tahunSemasaMy(now);
-  return PUSINGAN.map((p) => kodSesi(t, p));
-}
-
-/** Sesi lalai: Awal Tahun Jan–Jun, Akhir Tahun Jul–Dis. */
+/** Sesi lalai jika belum ada sesi didaftarkan admin: Awal Tahun Jan–Jun, Akhir Tahun Jul–Dis. */
 export function sesiLalai(now = new Date()): string {
   const my = new Date(now.getTime() + 8 * 3600_000);
   return kodSesi(my.getUTCFullYear(), my.getUTCMonth() < 6 ? "AWAL" : "AKHIR");
 }
 
-/** Senarai sesi untuk penapis admin: tahun semasa dan tahun lalu, terkini dahulu. */
-export function sesiAdmin(now = new Date()): string[] {
-  const t = tahunSemasaMy(now);
-  return [kodSesi(t, "AKHIR"), kodSesi(t, "AWAL"), kodSesi(t - 1, "AKHIR"), kodSesi(t - 1, "AWAL")];
+/** Susun kod sesi terkini dahulu (tahun menurun, Akhir sebelum Awal). */
+export function susunSesiTerkini(a: string, b: string): number {
+  const ha = huraiSesi(a);
+  const hb = huraiSesi(b);
+  if (!ha || !hb) return a.localeCompare(b);
+  if (ha.tahun !== hb.tahun) return hb.tahun - ha.tahun;
+  return PUSINGAN.indexOf(hb.pusingan) - PUSINGAN.indexOf(ha.pusingan);
+}
+
+/* ------------------------- Tetapan Sesi (dibuka/ditutup admin) ------------------------- */
+
+export const STATUS_SESI = ["DIBUKA", "DITUTUP"] as const;
+export type StatusSesi = (typeof STATUS_SESI)[number];
+export const LABEL_STATUS_SESI: Record<StatusSesi, string> = {
+  DIBUKA: "Dibuka",
+  DITUTUP: "Ditutup",
+};
+
+/** Sesi yang didaftarkan admin. Tarikh (YYYY-MM-DD) hanya peringatan — admin tutup secara manual. */
+export type SesiPss = {
+  kod: string;
+  tahun: number;
+  pusingan: Pusingan;
+  status: StatusSesi;
+  tarikhMula: string | null;
+  tarikhAkhir: string | null;
+};
+
+/** "2027-01-15" → "15/1/2027" (tanpa zon waktu). */
+export function labelTarikh(t: string | null): string {
+  if (!t) return "";
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(t);
+  return m ? `${Number(m[3])}/${Number(m[2])}/${m[1]}` : t;
+}
+
+/** Hari ini waktu Malaysia (YYYY-MM-DD). */
+export function hariIniMy(now = new Date()): string {
+  return new Date(now.getTime() + 8 * 3600_000).toISOString().slice(0, 10);
+}
+
+/**
+ * Bolehkah rekod sedia ada dikemas kini? Sesi dibuka: ya (kecuali disahkan). Sesi ditutup:
+ * hanya jika PPD meminta pembetulan — supaya sekolah lewat masih boleh membaiki.
+ */
+export function bolehKemaskini(sesiDibuka: boolean, status: string): boolean {
+  if (status === "DISAHKAN") return false;
+  return sesiDibuka || status === "PERLU_PEMBETULAN";
 }
 
 export function isSesiSah(sesi: string): boolean {

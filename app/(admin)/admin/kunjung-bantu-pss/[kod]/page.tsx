@@ -8,9 +8,8 @@ import {
   kiraLengkap,
   kiraNisbah,
   labelSesi,
-  sesiLalai,
 } from "@/lib/kunjung-bantu-pss/instrumen";
-import { getRekodPss, getSekolah } from "@/lib/kunjung-bantu-pss/queries";
+import { getRekodPss, getSekolah, pilihanSesiPss } from "@/lib/kunjung-bantu-pss/queries";
 import { listPegawaiAktif } from "@/lib/maklumat/queries";
 import { requireKandunganAccess } from "@/lib/rbac";
 import { kenalJenisSekolah, peringkat } from "@/lib/sekolah/jenis-sekolah";
@@ -28,9 +27,9 @@ export default async function AdminKunjungBantuPssSekolahPage({ params, searchPa
   const user = await requireKandunganAccess();
   const kod = decodeURIComponent((await params).kod).trim().toUpperCase();
   const sesiMinta = ((await searchParams).sesi ?? "").trim().toUpperCase();
-  const sesi = isSesiSah(sesiMinta) ? sesiMinta : sesiLalai();
 
   let data: {
+    sesi: string;
     sekolah: Awaited<ReturnType<typeof getSekolah>>;
     rekod: Awaited<ReturnType<typeof getRekodPss>>;
     pegawai: { nama: string; jawatan: string }[];
@@ -38,12 +37,13 @@ export default async function AdminKunjungBantuPssSekolahPage({ params, searchPa
   try {
     data = await withDbTimeout(
       (async () => {
+        const sesi = isSesiSah(sesiMinta) ? sesiMinta : (await pilihanSesiPss()).lalai;
         const sekolah = await getSekolah(kod);
         const rekod = sekolah ? await getRekodPss(kod, sesi) : null;
         const pegawai = rekod
           ? (await listPegawaiAktif()).map((p) => ({ nama: p.nama, jawatan: p.jawatan }))
           : [];
-        return { sekolah, rekod, pegawai };
+        return { sesi, sekolah, rekod, pegawai };
       })(),
     );
   } catch {
@@ -53,7 +53,7 @@ export default async function AdminKunjungBantuPssSekolahPage({ params, searchPa
       </p>
     );
   }
-  const { sekolah, rekod, pegawai } = data;
+  const { sesi, sekolah, rekod, pegawai } = data;
   // Akaun log masuk mungkin akaun kongsi — hanya pilih lalai jika nama sepadan pegawai sebenar.
   const lalai = pegawai.find((p) => p.nama === user.nama);
   const jenis = sekolah ? kenalJenisSekolah(sekolah.name, sekolah.code) : null;

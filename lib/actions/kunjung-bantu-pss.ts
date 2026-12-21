@@ -2,20 +2,24 @@
 
 import { randomBytes } from "crypto";
 import { revalidatePath } from "next/cache";
-import { and, eq } from "drizzle-orm";
+import { and, eq, ne } from "drizzle-orm";
 import { z } from "zod";
 import { db, withDbTimeout } from "@/lib/db";
 import { deleteLaporanPhotoViaGas, isGasStorageConfigured, uploadFileViaGas } from "@/lib/gas-upload";
 import {
   ID_ITEM_SEMAK,
   ITEM_SEMAK,
+  PUSINGAN,
   bersihJawapanPss,
+  bolehKemaskini,
   huraiSesi,
   itemPerluBaiki,
+  kodSesi,
+  labelSesi,
   semakLengkapPss,
   sesiDrafPss,
-  sesiTerbuka,
   type JawapanPss,
+  type Pusingan,
   type Semakan,
 } from "@/lib/kunjung-bantu-pss/instrumen";
 import {
@@ -23,6 +27,9 @@ import {
   getNamaPeranan,
   getRekodPss,
   getSekolah,
+  getSesiDibukaPss,
+  getSesiPss,
+  kiraDataSesiPss,
 } from "@/lib/kunjung-bantu-pss/queries";
 import { LAPORAN_PHOTO_MAX_BYTES, detectLaporanImageType } from "@/lib/laporan/validation";
 import {
@@ -31,7 +38,7 @@ import {
   isRalatTimeoutDb,
 } from "@/lib/mjkd/ralat-db";
 import { requireKandunganAccess } from "@/lib/rbac";
-import { kunjungBantuDraf, kunjungBantuPss } from "@/lib/schema";
+import { kunjungBantuDraf, kunjungBantuPss, kunjungBantuPssSesi } from "@/lib/schema";
 
 function kodSekolah(v: unknown): string {
   return String(v ?? "")
@@ -49,6 +56,7 @@ function revalidatePss(kod?: string) {
   revalidatePath("/laporan-kunjung-bantu-pss");
   revalidatePath("/laporan-kunjung-bantu-pss/semak");
   revalidatePath("/admin/kunjung-bantu-pss");
+  revalidatePath("/admin/kunjung-bantu-pss/sesi");
   if (kod) revalidatePath(`/admin/kunjung-bantu-pss/${kod}`);
 }
 
@@ -103,11 +111,13 @@ export async function simpanDrafKunjungBantuPss(raw: {
 }): Promise<{ ok: boolean; error?: string; disimpan?: string }> {
   const kod = kodSekolah(raw?.schoolCode);
   const sesi = sesiDaripada(raw?.sesi);
-  if (!kod || !sesi || !sesiTerbuka().includes(sesi)) return { ok: false, error: "Draf tidak sah." };
+  if (!kod || !sesi) return { ok: false, error: "Draf tidak sah." };
   const data = bersihJawapanPss(raw?.jawapan);
   try {
     return await withDbTimeout(
       (async () => {
+        const dibuka = await getSesiDibukaPss();
+        if (dibuka?.kod !== sesi) return { ok: false, error: "Sesi ini tidak dibuka untuk pengisian." };
         const sekolah = await getSekolah(kod);
         if (!sekolah) return { ok: false, error: "Kod sekolah tidak dijumpai." };
         if (await getRekodPss(kod, sesi)) return { ok: false, error: "Sekolah ini sudah menghantar." };
@@ -178,9 +188,6 @@ export async function hantarKunjungBantuPss(formData: FormData): Promise<HantarP
   const kod = kodSekolah(formData.get("schoolCode"));
   const sesi = sesiDaripada(formData.get("sesi"));
   if (!kod || !sesi) return { ok: false, error: "Input tidak sah." };
-  if (!sesiTerbuka().includes(sesi)) {
-    return { ok: false, error: "Sesi ini tidak dibuka untuk pengisian." };
-  }
   let jawapanMentah: unknown;
   try {
     jawapanMentah = JSON.parse(String(formData.get("data") ?? "{}"));
@@ -210,6 +217,18 @@ export async function hantarKunjungBantuPss(formData: FormData): Promise<HantarP
       };
     }
     const sedia = await getRekodPss(kod, sesi);
+    // Sesi dibuka/ditutup oleh admin. Hantaran baharu hanya untuk sesi yang dibuka; rekod sedia
+    // ada dalam sesi ditutup masih boleh dibaiki jika PPD meminta pembetulan.
+    const dibuka = (await getSesiDibukaPss())?.kod === sesi;
+    if (!sedia && !dibuka) {
+      return { ok: false, error: `${labelSesi(sesi)} tidak dibuka untuk pengisian.` };
+    }
+    if (sedia && sedia.status !== "DISAHKAN" && !bolehKemaskini(dibuka, sedia.status)) {
+      return {
+        ok: false,
+        error: `${labelSesi(sesi)} telah ditutup. Rekod hanya boleh dikemas kini jika PPD meminta pembetulan.`,
+      };
+    }
     const ralat = semakLengkapPss(jawapan, Boolean(gambar.file || sedia?.gambarPath));
     if (ralat) return { ok: false, error: ralat };
 
@@ -412,6 +431,174 @@ export async function adminSemakKunjungBantuPss(raw: {
             .where(eq(kunjungBantuPss.id, rekod.id));
         }
         revalidatePss(kod);
+        return { ok: true };
+      })(),
+    );
+  } catch (e) {
+    if (isRalatTimeoutDb(e)) return { ok: false, error: "Pangkalan data perlahan. Sila cuba semula." };
+    return { ok: false, error: MESEJ_RALAT_UMUM };
+  }
+}
+
+/* ============================ Admin: Tetapan Sesi ============================ */
+
+type HasilSesi = { ok: boolean; error?: string };
+
+function tarikhAtauNull(v: unknown): string | null {
+  const t = String(v ?? "").trim();
+  return /^\d{4}-\d{2}-\d{2}$/.test(t) ? t : null;
+}
+
+function semakJulatTarikh(mula: string | null, akhir: string | null): string | null {
+  return mula && akhir && akhir < mula ? "Tarikh akhir tidak boleh sebelum tarikh mula." : null;
+}
+
+/** Admin: daftar sesi baharu (status Ditutup). Pilihan: terus buka (menutup sesi lain). */
+export async function tambahSesiPss(raw: {
+  tahun: number | string;
+  pusingan: string;
+  tarikhMula?: string;
+  tarikhAkhir?: string;
+  buka?: boolean;
+}): Promise<HasilSesi> {
+  await requireKandunganAccess();
+  const tahun = Number(raw?.tahun);
+  const pusingan = String(raw?.pusingan ?? "").toUpperCase();
+  if (!Number.isInteger(tahun) || tahun < 2020 || tahun > 2100) return { ok: false, error: "Tahun tidak sah." };
+  if (!(PUSINGAN as readonly string[]).includes(pusingan)) return { ok: false, error: "Pusingan tidak sah." };
+  const tarikhMula = tarikhAtauNull(raw?.tarikhMula);
+  const tarikhAkhir = tarikhAtauNull(raw?.tarikhAkhir);
+  const ralatTarikh = semakJulatTarikh(tarikhMula, tarikhAkhir);
+  if (ralatTarikh) return { ok: false, error: ralatTarikh };
+  const kod = kodSesi(tahun, pusingan as Pusingan);
+  try {
+    return await withDbTimeout(
+      (async () => {
+        const now = new Date();
+        const ralat = await db.transaction(async (tx) => {
+          const [baru] = await tx
+            .insert(kunjungBantuPssSesi)
+            .values({ kod, tahun, pusingan, status: "DITUTUP", tarikhMula, tarikhAkhir, createdAt: now, updatedAt: now })
+            .onConflictDoNothing()
+            .returning({ kod: kunjungBantuPssSesi.kod });
+          if (!baru) return `${labelSesi(kod)} sudah ada dalam senarai.`;
+          if (raw?.buka) {
+            await tx
+              .update(kunjungBantuPssSesi)
+              .set({ status: "DITUTUP", updatedAt: now })
+              .where(and(eq(kunjungBantuPssSesi.status, "DIBUKA"), ne(kunjungBantuPssSesi.kod, kod)));
+            await tx
+              .update(kunjungBantuPssSesi)
+              .set({ status: "DIBUKA", updatedAt: now })
+              .where(eq(kunjungBantuPssSesi.kod, kod));
+          }
+          return null;
+        });
+        if (ralat) return { ok: false, error: ralat };
+        revalidatePss();
+        return { ok: true };
+      })(),
+    );
+  } catch (e) {
+    if (isRalatTimeoutDb(e)) return { ok: false, error: "Pangkalan data perlahan. Sila cuba semula." };
+    return { ok: false, error: MESEJ_RALAT_UMUM };
+  }
+}
+
+/** Admin: buka satu sesi untuk GPM — sesi lain yang sedang dibuka ditutup serentak. */
+export async function bukaSesiPss(kodMentah: string): Promise<HasilSesi> {
+  await requireKandunganAccess();
+  const kod = sesiDaripada(kodMentah);
+  if (!kod) return { ok: false, error: "Sesi tidak sah." };
+  try {
+    return await withDbTimeout(
+      (async () => {
+        if (!(await getSesiPss(kod))) return { ok: false, error: "Sesi tidak dijumpai." };
+        const now = new Date();
+        await db.transaction(async (tx) => {
+          await tx
+            .update(kunjungBantuPssSesi)
+            .set({ status: "DITUTUP", updatedAt: now })
+            .where(and(eq(kunjungBantuPssSesi.status, "DIBUKA"), ne(kunjungBantuPssSesi.kod, kod)));
+          await tx
+            .update(kunjungBantuPssSesi)
+            .set({ status: "DIBUKA", updatedAt: now })
+            .where(eq(kunjungBantuPssSesi.kod, kod));
+        });
+        revalidatePss();
+        return { ok: true };
+      })(),
+    );
+  } catch (e) {
+    if (isRalatTimeoutDb(e)) return { ok: false, error: "Pangkalan data perlahan. Sila cuba semula." };
+    return { ok: false, error: MESEJ_RALAT_UMUM };
+  }
+}
+
+/** Admin: tutup sesi — GPM tidak lagi boleh menghantar rekod baharu bagi sesi ini. */
+export async function tutupSesiPss(kodMentah: string): Promise<HasilSesi> {
+  await requireKandunganAccess();
+  const kod = sesiDaripada(kodMentah);
+  if (!kod) return { ok: false, error: "Sesi tidak sah." };
+  try {
+    await withDbTimeout(
+      db
+        .update(kunjungBantuPssSesi)
+        .set({ status: "DITUTUP", updatedAt: new Date() })
+        .where(eq(kunjungBantuPssSesi.kod, kod)),
+    );
+    revalidatePss();
+    return { ok: true };
+  } catch (e) {
+    if (isRalatTimeoutDb(e)) return { ok: false, error: "Pangkalan data perlahan. Sila cuba semula." };
+    return { ok: false, error: MESEJ_RALAT_UMUM };
+  }
+}
+
+/** Admin: ubah tarikh mula/akhir (peringatan sahaja). */
+export async function kemaskiniTarikhSesiPss(raw: {
+  kod: string;
+  tarikhMula?: string;
+  tarikhAkhir?: string;
+}): Promise<HasilSesi> {
+  await requireKandunganAccess();
+  const kod = sesiDaripada(raw?.kod);
+  if (!kod) return { ok: false, error: "Sesi tidak sah." };
+  const tarikhMula = tarikhAtauNull(raw?.tarikhMula);
+  const tarikhAkhir = tarikhAtauNull(raw?.tarikhAkhir);
+  const ralatTarikh = semakJulatTarikh(tarikhMula, tarikhAkhir);
+  if (ralatTarikh) return { ok: false, error: ralatTarikh };
+  try {
+    await withDbTimeout(
+      db
+        .update(kunjungBantuPssSesi)
+        .set({ tarikhMula, tarikhAkhir, updatedAt: new Date() })
+        .where(eq(kunjungBantuPssSesi.kod, kod)),
+    );
+    revalidatePss();
+    return { ok: true };
+  } catch (e) {
+    if (isRalatTimeoutDb(e)) return { ok: false, error: "Pangkalan data perlahan. Sila cuba semula." };
+    return { ok: false, error: MESEJ_RALAT_UMUM };
+  }
+}
+
+/** Admin: padam sesi yang didaftarkan tersilap — hanya jika ditutup dan tiada rekod/draf. */
+export async function padamSesiPss(kodMentah: string): Promise<HasilSesi> {
+  await requireKandunganAccess();
+  const kod = sesiDaripada(kodMentah);
+  if (!kod) return { ok: false, error: "Sesi tidak sah." };
+  try {
+    return await withDbTimeout(
+      (async () => {
+        const sesi = await getSesiPss(kod);
+        if (!sesi) return { ok: true };
+        if (sesi.status === "DIBUKA") return { ok: false, error: "Tutup sesi ini dahulu sebelum memadam." };
+        if ((await kiraDataSesiPss(kod)) > 0) {
+          return { ok: false, error: "Sesi ini sudah ada rekod atau draf sekolah, jadi tidak boleh dipadam." };
+        }
+        await db.delete(kunjungBantuPssSesi).where(eq(kunjungBantuPssSesi.kod, kod));
+        revalidatePss();
         return { ok: true };
       })(),
     );

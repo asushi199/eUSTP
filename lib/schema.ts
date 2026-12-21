@@ -15,6 +15,7 @@ import {
   jsonb,
   type AnyPgColumn,
 } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
 
 /* ============================== Auth ============================== */
 
@@ -1931,6 +1932,32 @@ export const kunjungBantuPss = pgTable(
   },
   (t) => ({
     sesiSekolahUq: uniqueIndex("kunjung_bantu_pss_sesi_sekolah_uq").on(t.sesi, t.schoolCode),
+  }),
+);
+
+/**
+ * Sesi (pusingan) Kunjung Bantu PSS yang dibuka/ditutup oleh admin. Kod = "2027-AWAL".
+ * Hanya satu sesi boleh DIBUKA pada satu masa (indeks unik separa); GPM hanya mengisi sesi itu.
+ * Tarikh mula/akhir sebagai peringatan sahaja — admin menutup sesi secara manual.
+ */
+export const kunjungBantuPssSesi = pgTable(
+  "kunjung_bantu_pss_sesi",
+  {
+    kod: text("kod").primaryKey(),
+    tahun: integer("tahun").notNull(),
+    /** "AWAL" | "AKHIR" */
+    pusingan: text("pusingan").notNull(),
+    /** "DIBUKA" | "DITUTUP" */
+    status: text("status").notNull().default("DITUTUP"),
+    tarikhMula: date("tarikh_mula"),
+    tarikhAkhir: date("tarikh_akhir"),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => ({
+    satuDibukaUq: uniqueIndex("kunjung_bantu_pss_sesi_satu_dibuka_uq")
+      .on(t.status)
+      .where(sql`status = 'DIBUKA'`),
   }),
 );
 
