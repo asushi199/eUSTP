@@ -2,10 +2,11 @@ import "server-only";
 
 import { and, eq } from "drizzle-orm";
 import { db } from "@/lib/db";
-import { kunjungBantuPss } from "@/lib/schema";
+import { kunjungBantuDraf, kunjungBantuPss } from "@/lib/schema";
 import {
   bersihJawapanPss,
   isStatusRekod,
+  sesiDrafPss,
   type JawapanPss,
   type Semakan,
   type StatusRekod,
@@ -104,5 +105,28 @@ export async function listKodSudahHantarPss(sesi: string): Promise<string[]> {
     .select({ kod: kunjungBantuPss.schoolCode })
     .from(kunjungBantuPss)
     .where(eq(kunjungBantuPss.sesi, sesi));
+  return rows.map((r) => r.kod);
+}
+
+/** Draf pelayan sekolah bagi satu sesi (null jika tiada). */
+export async function getDrafPss(
+  schoolCode: string,
+  sesi: string,
+): Promise<{ jawapan: JawapanPss; disimpan: string } | null> {
+  const [row] = await db
+    .select()
+    .from(kunjungBantuDraf)
+    .where(and(eq(kunjungBantuDraf.sesi, sesiDrafPss(sesi)), eq(kunjungBantuDraf.schoolCode, schoolCode)))
+    .limit(1);
+  if (!row) return null;
+  return { jawapan: bersihJawapanPss(row.data), disimpan: row.updatedAt.toISOString() };
+}
+
+/** Kod sekolah yang ada draf pelayan bagi satu sesi (untuk status "Draf" admin). */
+export async function listKodDrafPss(sesi: string): Promise<string[]> {
+  const rows = await db
+    .select({ kod: kunjungBantuDraf.schoolCode })
+    .from(kunjungBantuDraf)
+    .where(eq(kunjungBantuDraf.sesi, sesiDrafPss(sesi)));
   return rows.map((r) => r.kod);
 }

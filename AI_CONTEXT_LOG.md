@@ -18,7 +18,8 @@
   (1 keping, dimampat klien) ke Google Drive melalui GAS (`{tahun}/KUNJUNG-BANTU-PSS`).
   `PhotoInput` kini menerima `max`/`min`; `CopSah` menerima `label`.
 - **DB:** jadual `kunjung_bantu_pss` (RLS dihidupkan tanpa polisi) — migrasi `0068_kunjung_bantu_pss`.
-  Tiada draf pelayan (draf disimpan dalam localStorage peranti sahaja).
+  Draf auto-simpan (1.2 s) ke peranti + pelayan, berkongsi jadual `kunjung_bantu_draf` dengan
+  sesi diawali `PSS:` (cth. `PSS:2027-AWAL`) — tiada migrasi tambahan; admin papar status "Draf".
 
 ## 2026-12-21 — Laporan DPD & PSS dibuka kepada semua (identiti pelapor)
 

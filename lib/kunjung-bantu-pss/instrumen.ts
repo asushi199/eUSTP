@@ -67,6 +67,14 @@ export function isSesiSah(sesi: string): boolean {
   return huraiSesi(sesi) !== null;
 }
 
+/**
+ * Draf pelayan dikongsi dengan jadual `kunjung_bantu_draf` (Kunjung Bantu DELIMa) — sesi
+ * diawali "PSS:" supaya tidak bertembung dengan sesi DELIMa (cth. "2026-2027").
+ */
+export function sesiDrafPss(sesi: string): string {
+  return `PSS:${sesi}`;
+}
+
 /* ------------------------------ Bahagian 1: Pengurusan ------------------------------ */
 
 export const TAHAP = ["TIADA", "TIDAK_LENGKAP", "LENGKAP"] as const;

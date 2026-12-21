@@ -12,14 +12,14 @@ import {
   sesiAdmin,
   sesiLalai,
 } from "@/lib/kunjung-bantu-pss/instrumen";
-import { listRekodPssAdmin } from "@/lib/kunjung-bantu-pss/queries";
+import { listKodDrafPss, listRekodPssAdmin } from "@/lib/kunjung-bantu-pss/queries";
 import { requireKandunganAccess } from "@/lib/rbac";
 import { kenalJenisSekolah, peringkat } from "@/lib/sekolah/jenis-sekolah";
 
 export const dynamic = "force-dynamic";
 
-type StatusPapar = "DIHANTAR" | "PERLU_PEMBETULAN" | "DISAHKAN" | "BELUM";
-const URUTAN: StatusPapar[] = ["DIHANTAR", "PERLU_PEMBETULAN", "DISAHKAN", "BELUM"];
+type StatusPapar = "DIHANTAR" | "PERLU_PEMBETULAN" | "DISAHKAN" | "DRAF" | "BELUM";
+const URUTAN: StatusPapar[] = ["DIHANTAR", "PERLU_PEMBETULAN", "DISAHKAN", "DRAF", "BELUM"];
 
 type Props = { searchParams: Promise<{ sesi?: string; status?: string; zon?: string; q?: string }> };
 
@@ -32,13 +32,15 @@ export default async function AdminKunjungBantuPssPage({ searchParams }: Props) 
   let data: {
     schools: Awaited<ReturnType<typeof listSchoolOptions>>;
     rekod: Awaited<ReturnType<typeof listRekodPssAdmin>>;
+    draf: string[];
   };
   try {
     data = await withDbTimeout(
       (async () => {
         const schools = await listSchoolOptions();
         const rekod = await listRekodPssAdmin(sesi);
-        return { schools, rekod };
+        const draf = await listKodDrafPss(sesi);
+        return { schools, rekod, draf };
       })(),
     );
   } catch {
@@ -50,9 +52,10 @@ export default async function AdminKunjungBantuPssPage({ searchParams }: Props) 
   }
 
   const peta = new Map(data.rekod.map((r) => [r.schoolCode, r]));
+  const drafSet = new Set(data.draf);
   const baris = data.schools.map((s) => {
     const r = peta.get(s.code);
-    const status: StatusPapar = r ? r.status : "BELUM";
+    const status: StatusPapar = r ? r.status : drafSet.has(s.code) ? "DRAF" : "BELUM";
     return { ...s, status, r };
   });
   const kiraan = Object.fromEntries(

@@ -7,6 +7,8 @@ import PhotoInput, { type PickedPhoto } from "@/components/laporan/PhotoInput";
 import {
   hantarKunjungBantuPss,
   muatSekolahKunjungBantuPss,
+  padamDrafKunjungBantuPss,
+  simpanDrafKunjungBantuPss,
 } from "@/lib/actions/kunjung-bantu-pss";
 import {
   ITEM_PENGURUSAN,
@@ -47,21 +49,33 @@ function kunciDraf(kod: string, sesi: string, kemaskini: boolean) {
   return `kbpss-draf:${sesi}:${kemaskini ? "kemaskini:" : ""}${kod}`;
 }
 
-function bacaDraf(kunci: string): JawapanPss | null {
+type DrafTempatan = { jawapan: JawapanPss; disimpan: string };
+
+function bacaDraf(kunci: string): DrafTempatan | null {
   try {
     const raw = window.localStorage.getItem(kunci);
-    return raw ? bersihJawapanPss(JSON.parse(raw)) : null;
+    if (!raw) return null;
+    const d = JSON.parse(raw) as Partial<DrafTempatan> | null;
+    if (!d || typeof d !== "object" || !d.jawapan) return null;
+    return { jawapan: bersihJawapanPss(d.jawapan), disimpan: String(d.disimpan ?? "") };
   } catch {
     return null;
   }
 }
 
-function tulisDraf(kunci: string, j: JawapanPss) {
+function tulisDraf(kunci: string, d: DrafTempatan) {
   try {
-    window.localStorage.setItem(kunci, JSON.stringify(j));
+    window.localStorage.setItem(kunci, JSON.stringify(d));
   } catch {
     /* localStorage tidak tersedia */
   }
+}
+
+function masa(iso: string) {
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime())
+    ? ""
+    : d.toLocaleTimeString("ms-MY", { hour: "2-digit", minute: "2-digit" });
 }
 
 function buangDraf(kunci: string) {
@@ -158,6 +172,8 @@ export default function BorangKunjungBantuPss({ schools, sesiPilihan, sesiAwal, 
   const [jawapan, setJawapan] = useState<JawapanPss>(existing?.jawapan ?? JAWAPAN_KOSONG);
   const [photos, setPhotos] = useState<PickedPhoto[]>([]);
   const [ralat, setRalat] = useState<string | null>(null);
+  const [statusSimpan, setStatusSimpan] = useState<string | null>(null);
+  const [drafDipulih, setDrafDipulih] = useState<string | null>(null);
   const [menghantar, startHantar] = useTransition();
   const ubah = useRef(false);
   const semakan = existing?.semakan ?? {};
@@ -175,13 +191,31 @@ export default function BorangKunjungBantuPss({ schools, sesiPilihan, sesiAwal, 
   useEffect(() => {
     if (!existing) return;
     const d = bacaDraf(kunciDraf(existing.schoolCode, existing.sesi, true));
-    if (d) setJawapan(d);
+    if (d) {
+      setJawapan(d.jawapan);
+      setDrafDipulih(d.disimpan);
+    }
   }, [existing]);
 
-  // Simpan draf dalam peranti ini 800 ms selepas suntingan terakhir.
+  // Auto-simpan 1.2 s selepas suntingan terakhir: peranti ini + pelayan (borang baharu sahaja;
+  // mod kemaskini disimpan dalam peranti kerana rekod sudah dihantar).
   useEffect(() => {
-    if (!sedia || !ubah.current) return;
-    const t = setTimeout(() => tulisDraf(kunciDraf(schoolCode, sesi, kemaskini), jawapan), 800);
+    if (!sedia || !schoolCode || !ubah.current) return;
+    const t = setTimeout(async () => {
+      const now = new Date().toISOString();
+      tulisDraf(kunciDraf(schoolCode, sesi, kemaskini), { jawapan, disimpan: now });
+      if (kemaskini) {
+        setStatusSimpan(`Draf disimpan dalam peranti ini ${masa(now)}`);
+        return;
+      }
+      setStatusSimpan("Menyimpan…");
+      const r = await simpanDrafKunjungBantuPss({ schoolCode, sesi, jawapan });
+      setStatusSimpan(
+        r.ok && r.disimpan
+          ? `Draf disimpan ${masa(r.disimpan)}`
+          : "Draf disimpan dalam peranti ini sahaja (pelayan tidak dapat dihubungi)",
+      );
+    }, 1200);
     return () => clearTimeout(t);
   }, [jawapan, schoolCode, sesi, sedia, kemaskini]);
 
@@ -189,6 +223,8 @@ export default function BorangKunjungBantuPss({ schools, sesiPilihan, sesiAwal, 
     setRalat(null);
     setSudahHantar(false);
     setNamaGpm("");
+    setStatusSimpan(null);
+    setDrafDipulih(null);
     ubah.current = false;
     if (!kod) return;
     setMemuat(true);
@@ -203,7 +239,27 @@ export default function BorangKunjungBantuPss({ schools, sesiPilihan, sesiAwal, 
       setSudahHantar(true);
       return;
     }
-    setJawapan(bacaDraf(kunciDraf(kod, s, false)) ?? JAWAPAN_KOSONG);
+    // Pilih draf paling baharu: peranti ini atau pelayan (boleh diisi dari peranti lain).
+    const tempatan = bacaDraf(kunciDraf(kod, s, false));
+    const pelayan = r.draf;
+    const pilih =
+      tempatan && (!pelayan || tempatan.disimpan > pelayan.disimpan) ? tempatan : pelayan;
+    setJawapan(pilih?.jawapan ?? JAWAPAN_KOSONG);
+    setDrafDipulih(pilih?.disimpan ?? null);
+  }
+
+  async function buangDrafIni() {
+    if (!schoolCode || !window.confirm("Buang draf dan mula semula?")) return;
+    buangDraf(kunciDraf(schoolCode, sesi, kemaskini));
+    setStatusSimpan(null);
+    setDrafDipulih(null);
+    ubah.current = false;
+    if (existing) {
+      setJawapan(existing.jawapan);
+      return;
+    }
+    await padamDrafKunjungBantuPss(schoolCode, sesi);
+    setJawapan(JAWAPAN_KOSONG);
   }
 
   function pilihSekolah(kod: string) {
@@ -553,9 +609,19 @@ export default function BorangKunjungBantuPss({ schools, sesiPilihan, sesiAwal, 
           ) : null}
 
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="text-sm text-graphite">
-              Jawapan disimpan dalam peranti ini sehingga dihantar.
-            </p>
+            <div className="text-sm text-graphite">
+              <p>
+                {statusSimpan ??
+                  (drafDipulih
+                    ? `Draf dipulihkan (disimpan ${masa(drafDipulih)}).`
+                    : "Jawapan disimpan automatik sehingga dihantar.")}
+              </p>
+              {statusSimpan || drafDipulih ? (
+                <button type="button" onClick={buangDrafIni} className="mt-1 text-xs underline-offset-2 hover:underline">
+                  Buang draf
+                </button>
+              ) : null}
+            </div>
             <button
               type="button"
               className="btn-primary h-12 px-8"

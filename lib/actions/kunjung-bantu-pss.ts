@@ -2,7 +2,7 @@
 
 import { randomBytes } from "crypto";
 import { revalidatePath } from "next/cache";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 import { db, withDbTimeout } from "@/lib/db";
 import { deleteLaporanPhotoViaGas, isGasStorageConfigured, uploadFileViaGas } from "@/lib/gas-upload";
@@ -13,10 +13,13 @@ import {
   huraiSesi,
   itemPerluBaiki,
   semakLengkapPss,
+  sesiDrafPss,
   sesiTerbuka,
+  type JawapanPss,
   type Semakan,
 } from "@/lib/kunjung-bantu-pss/instrumen";
 import {
+  getDrafPss,
   getNamaPeranan,
   getRekodPss,
   getSekolah,
@@ -28,7 +31,7 @@ import {
   isRalatTimeoutDb,
 } from "@/lib/mjkd/ralat-db";
 import { requireKandunganAccess } from "@/lib/rbac";
-import { kunjungBantuPss } from "@/lib/schema";
+import { kunjungBantuDraf, kunjungBantuPss } from "@/lib/schema";
 
 function kodSekolah(v: unknown): string {
   return String(v ?? "")
@@ -57,6 +60,8 @@ export type MuatSekolahPssResult = {
   sudahHantar: boolean;
   /** Nama GPM daripada Direktori Sekolah ("" jika belum direkodkan). */
   namaGpm: string;
+  /** Draf pelayan (jika belum dihantar). `disimpan` = ISO masa terakhir disimpan. */
+  draf: { jawapan: JawapanPss; disimpan: string } | null;
 };
 
 /** Awam: dipanggil apabila sekolah/sesi dipilih, dan oleh butang "Muat semula". */
@@ -64,7 +69,7 @@ export async function muatSekolahKunjungBantuPss(
   schoolCode: string,
   sesi: string,
 ): Promise<MuatSekolahPssResult> {
-  const kosong = { ok: false, sudahHantar: false, namaGpm: "" };
+  const kosong = { ok: false, sudahHantar: false, namaGpm: "", draf: null };
   const kod = kodSekolah(schoolCode);
   const s = sesiDaripada(sesi);
   if (!kod || !s) return kosong;
@@ -76,11 +81,67 @@ export async function muatSekolahKunjungBantuPss(
         // BERURUTAN — kolam serverless kecil.
         const rekod = await getRekodPss(kod, s);
         const namaGpm = await getNamaPeranan(kod, "GPM");
-        return { ok: true, sudahHantar: Boolean(rekod), namaGpm };
+        const draf = rekod ? null : await getDrafPss(kod, s);
+        return { ok: true, sudahHantar: Boolean(rekod), namaGpm, draf };
       })(),
     );
   } catch {
     return kosong;
+  }
+}
+
+/* ============================ Awam: draf pelayan ============================ */
+
+/**
+ * Awam: simpan draf sekolah (menimpa) dalam `kunjung_bantu_draf` dengan sesi "PSS:…".
+ * Ditolak jika sekolah sudah menghantar bagi sesi itu. Gambar tidak disimpan dalam draf.
+ */
+export async function simpanDrafKunjungBantuPss(raw: {
+  schoolCode: string;
+  sesi: string;
+  jawapan: unknown;
+}): Promise<{ ok: boolean; error?: string; disimpan?: string }> {
+  const kod = kodSekolah(raw?.schoolCode);
+  const sesi = sesiDaripada(raw?.sesi);
+  if (!kod || !sesi || !sesiTerbuka().includes(sesi)) return { ok: false, error: "Draf tidak sah." };
+  const data = bersihJawapanPss(raw?.jawapan);
+  try {
+    return await withDbTimeout(
+      (async () => {
+        const sekolah = await getSekolah(kod);
+        if (!sekolah) return { ok: false, error: "Kod sekolah tidak dijumpai." };
+        if (await getRekodPss(kod, sesi)) return { ok: false, error: "Sekolah ini sudah menghantar." };
+        const now = new Date();
+        const sesiDraf = sesiDrafPss(sesi);
+        await db
+          .insert(kunjungBantuDraf)
+          .values({ sesi: sesiDraf, schoolCode: kod, data, updatedAt: now })
+          .onConflictDoUpdate({
+            target: [kunjungBantuDraf.sesi, kunjungBantuDraf.schoolCode],
+            set: { data, updatedAt: now },
+          });
+        return { ok: true, disimpan: now.toISOString() };
+      })(),
+    );
+  } catch {
+    return { ok: false, error: "Draf belum disimpan di pelayan." };
+  }
+}
+
+/** Awam: buang draf pelayan (butang "Buang draf"). */
+export async function padamDrafKunjungBantuPss(schoolCode: string, sesi: string): Promise<{ ok: boolean }> {
+  const kod = kodSekolah(schoolCode);
+  const s = sesiDaripada(sesi);
+  if (!kod || !s) return { ok: false };
+  try {
+    await withDbTimeout(
+      db
+        .delete(kunjungBantuDraf)
+        .where(and(eq(kunjungBantuDraf.sesi, sesiDrafPss(s)), eq(kunjungBantuDraf.schoolCode, kod))),
+    );
+    return { ok: true };
+  } catch {
+    return { ok: false };
   }
 }
 
@@ -225,7 +286,13 @@ export async function hantarKunjungBantuPss(formData: FormData): Promise<HantarP
   try {
     const hasil = await withDbTimeout(simpan(), 60_000);
     if (!hasil.ok && muat.fail) void deleteLaporanPhotoViaGas(muat.fail.path);
-    if (hasil.ok) revalidatePss(kod);
+    if (hasil.ok) {
+      await db
+        .delete(kunjungBantuDraf)
+        .where(and(eq(kunjungBantuDraf.sesi, sesiDrafPss(sesi)), eq(kunjungBantuDraf.schoolCode, kod)))
+        .catch(() => undefined);
+      revalidatePss(kod);
+    }
     return hasil;
   } catch (e) {
     if (isRalatTimeoutDb(e)) return { ok: false, error: MESEJ_PENGHANTARAN_TIDAK_PASTI };
