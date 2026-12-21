@@ -1,4 +1,5 @@
 import Link from "next/link";
+import KepalaAdminLaporan from "@/components/admin-laporan/KepalaAdminLaporan";
 import DeleteLaporanButton from "@/components/laporan/DeleteLaporanButton";
 import PssMonthlyChart from "@/components/laporan/PssMonthlyChart";
 import StatusSelect from "@/components/laporan/StatusSelect";
@@ -33,20 +34,12 @@ export default async function AdminLaporanPssPage() {
 
   return (
     <>
-      <Link href="/admin/pelaporan" className="text-sm text-graphite hover:text-ink">
-        ← CoE Reports
-      </Link>
-      <div className="mt-2 flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Laporan PSS — Admin</h1>
-          <p className="mt-1 text-sm text-graphite">
-            {rows.length} laporan dalam NEXa · arkib mengikut bulan (2026 disimpan secara statik).
-          </p>
-        </div>
-        <Link href="/laporan-pss" className="btn-outline-ink !h-9 !min-h-0 px-3 py-0 text-xs">
-          Buka Halaman Awam ↗
-        </Link>
-      </div>
+      <KepalaAdminLaporan
+        tajuk="Laporan PSS — Admin"
+        borangHref="/laporan-pss"
+        borangLabel="Buka halaman awam"
+        ringkasan={<>{rows.length} laporan dalam NEXa · arkib mengikut bulan (2026 disimpan secara statik).</>}
+      />
 
       {monthly.length > 0 && (
         <div className="mt-6">
