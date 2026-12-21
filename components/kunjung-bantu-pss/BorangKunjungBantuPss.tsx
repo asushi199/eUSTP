@@ -30,9 +30,10 @@ type SchoolOption = { code: string; name: string; zone: string };
 
 type Props = {
   schools: SchoolOption[];
-  /** Sesi yang boleh dipilih (Awal / Akhir Tahun tahun semasa). */
-  sesiPilihan: string[];
-  sesiAwal: string;
+  /** Sesi yang dibuka oleh admin (atau sesi rekod dalam mod kemaskini). */
+  sesi: string;
+  /** Tarikh akhir sesi untuk paparan (peringatan sahaja), "" jika tiada. */
+  tarikhAkhir: string;
   /** Mod kemaskini (nombor tiket sudah disahkan oleh halaman). */
   existing?: {
     schoolCode: string;
@@ -160,12 +161,11 @@ const PILIHAN_YA: { v: "YA" | "TIDAK"; label: string }[] = [
   { v: "TIDAK", label: "Tidak" },
 ];
 
-export default function BorangKunjungBantuPss({ schools, sesiPilihan, sesiAwal, existing }: Props) {
+export default function BorangKunjungBantuPss({ schools, sesi, tarikhAkhir, existing }: Props) {
   const router = useRouter();
   const kemaskini = Boolean(existing);
   const [query, setQuery] = useState("");
   const [schoolCode, setSchoolCode] = useState(existing?.schoolCode ?? "");
-  const [sesi, setSesi] = useState(existing?.sesi ?? sesiAwal);
   const [namaGpm, setNamaGpm] = useState(existing?.namaGpm ?? "");
   const [sudahHantar, setSudahHantar] = useState(false);
   const [memuat, setMemuat] = useState(false);
@@ -267,11 +267,6 @@ export default function BorangKunjungBantuPss({ schools, sesiPilihan, sesiAwal, 
     void muat(kod, sesi);
   }
 
-  function pilihSesi(s: string) {
-    setSesi(s);
-    if (schoolCode) void muat(schoolCode, s);
-  }
-
   async function muatSemulaGpm() {
     if (!schoolCode) return;
     setMemuat(true);
@@ -330,25 +325,13 @@ export default function BorangKunjungBantuPss({ schools, sesiPilihan, sesiAwal, 
       <Seksyen no="A" tajuk="Sekolah, sesi & pelapor">
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label className="label" htmlFor="pss-sesi">
-              Sesi penilaian *
-            </label>
-            {kemaskini ? (
-              <p className="input flex items-center bg-cloud/60">{labelSesi(sesi)}</p>
-            ) : (
-              <select
-                id="pss-sesi"
-                className="input"
-                value={sesi}
-                onChange={(e) => pilihSesi(e.target.value)}
-              >
-                {sesiPilihan.map((s) => (
-                  <option key={s} value={s}>
-                    {labelSesi(s)}
-                  </option>
-                ))}
-              </select>
-            )}
+            <p className="label">Sesi penilaian</p>
+            <p className="input flex items-center bg-cloud/60">
+              {labelSesi(sesi)}
+            </p>
+            {tarikhAkhir ? (
+              <p className="mt-1 text-xs text-graphite">Tarikh akhir: {tarikhAkhir}</p>
+            ) : null}
           </div>
           <div>
             <label className="label" htmlFor="pss-sekolah">

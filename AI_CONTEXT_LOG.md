@@ -1,5 +1,21 @@
 # AI Context Log — NEXa Manjung
 
+## 2026-12-21 — Kunjung Bantu PSS: sesi dibuka/ditutup oleh admin (Tetapan Sesi)
+
+- **Masalah:** sesi yang boleh diisi GPM dikira daripada tahun kalendar (`sesiTerbuka()`), jadi pada
+  Disember 2026 GPM tidak boleh mula mengisi 2027 Awal Tahun.
+- **Kini:** jadual `kunjung_bantu_pss_sesi` (kod "2027-AWAL", status DIBUKA/DITUTUP, tarikh mula/akhir
+  pilihan) — migrasi `0070_kunjung_bantu_pss_sesi` (RLS tanpa polisi; sesi yang sudah ada rekod/draf
+  didaftarkan sebagai DITUTUP). **Satu sesi sahaja boleh DIBUKA** (indeks unik separa + transaksi
+  semasa buka). Halaman admin `/admin/kunjung-bantu-pss/sesi`: tambah, buka, tutup, ubah tarikh,
+  padam (hanya jika ditutup dan tiada rekod/draf).
+- Tarikh akhir = peringatan sahaja; admin tutup secara manual (sekolah selalu lewat).
+- Borang awam hanya untuk sesi dibuka (tiada pilihan sesi); tiada sesi dibuka = mesej "Tiada sesi
+  dibuka". Draf pelayan hanya diterima bagi sesi dibuka. Rekod dalam sesi ditutup hanya boleh
+  dikemas kini jika status `PERLU_PEMBETULAN` (`bolehKemaskini`).
+- Penapis sesi laporan admin & halaman Semak = sesi yang didaftarkan; lalai = sesi dibuka, jika tiada
+  sesi terkini.
+
 ## 2026-12-21 — Peranti & Log Masuk (sejarah log masuk + log keluar dari jauh)
 
 - **Halaman `/admin/sesi`** (menu avatar → Peranti & Log Masuk): setiap staf nampak peranti sendiri,

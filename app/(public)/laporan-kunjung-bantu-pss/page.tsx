@@ -10,11 +10,12 @@ import {
   ACCENT_KUNJUNG_BANTU_PSS,
   NAMA_INSTRUMEN_PSS,
   TAJUK_RASMI_PSS,
+  bolehKemaskini,
   isSesiSah,
-  sesiLalai,
-  sesiTerbuka,
+  labelSesi,
+  labelTarikh,
 } from "@/lib/kunjung-bantu-pss/instrumen";
-import { getNamaPeranan, getRekodPssByResit } from "@/lib/kunjung-bantu-pss/queries";
+import { getNamaPeranan, getRekodPssByResit, getSesiDibukaPss } from "@/lib/kunjung-bantu-pss/queries";
 import { pautanMuatSemula } from "@/lib/mjkd/ralat-db";
 
 export const metadata: Metadata = {
@@ -31,6 +32,7 @@ type Props = { searchParams: Promise<SP> };
 /** Dimuat BERURUTAN (kolam serverless kecil) dalam satu timeout. */
 async function muatData(sp: SP) {
   const schools = await listSchoolOptions();
+  const dibuka = await getSesiDibukaPss();
   const kod = sp.kod?.trim().toUpperCase() ?? "";
   const sesi = sp.sesi?.trim().toUpperCase() ?? "";
   const resit = sp.resit?.trim().toUpperCase() ?? "";
@@ -39,11 +41,11 @@ async function muatData(sp: SP) {
       ? await getRekodPssByResit(kod, sesi, resit)
       : null;
   const namaGpm = rekod ? await getNamaPeranan(kod, "GPM") : "";
-  return { schools, rekod, namaGpm };
+  return { schools, dibuka, rekod, namaGpm };
 }
 
 const LANGKAH = [
-  ["Isi", "GPM memilih sesi, sekolah dan menjawab semua bahagian. Jawapan disimpan dalam peranti."],
+  ["Isi", "GPM memilih sekolah dan menjawab semua bahagian bagi sesi yang dibuka. Draf disimpan automatik."],
   ["Hantar", "Simpan nombor tiket — untuk semak status, kemaskini dan cetak."],
   ["Lawatan PPD", "Pegawai USTP menyemak bukti di PSS berdasarkan jawapan anda."],
   ["Disahkan", "Jika lengkap, PPD mengesahkan dan cop pengesahan dipaparkan pada cetakan."],
@@ -56,7 +58,7 @@ export default async function LaporanKunjungBantuPssPage({ searchParams }: Props
       eyebrow="CoE Reports"
       title={NAMA_INSTRUMEN_PSS}
       accent={ACCENT_KUNJUNG_BANTU_PSS}
-      description={`${TAJUK_RASMI_PSS} · Awal Tahun & Akhir Tahun`}
+      description={TAJUK_RASMI_PSS}
     />
   );
 
@@ -71,7 +73,10 @@ export default async function LaporanKunjungBantuPssPage({ searchParams }: Props
       </PublicPageShell>
     );
   }
-  const { schools, rekod, namaGpm } = data;
+  const { schools, dibuka, rekod, namaGpm } = data;
+  // Rekod dalam sesi yang sudah ditutup hanya boleh dibaiki jika PPD meminta pembetulan.
+  const rekodDikunciSesi =
+    rekod && rekod.status !== "DISAHKAN" && !bolehKemaskini(dibuka?.kod === rekod.sesi, rekod.status);
   const mintaKemaskini = sp.kemaskini === "1";
   const qsSemak = rekod
     ? `kod=${encodeURIComponent(rekod.schoolCode)}&sesi=${encodeURIComponent(rekod.sesi)}&resit=${encodeURIComponent(rekod.receiptToken)}`
@@ -87,7 +92,18 @@ export default async function LaporanKunjungBantuPssPage({ searchParams }: Props
       </div>
 
       {rekod ? (
-        rekod.status === "DISAHKAN" ? (
+        rekodDikunciSesi ? (
+          <div className="card mt-6 border-2 border-ink p-5 sm:p-6" role="status">
+            <p className="text-lg font-semibold text-ink">{labelSesi(rekod.sesi)} telah ditutup</p>
+            <p className="mt-1 text-[15px] text-charcoal">
+              Jawapan tidak boleh dikemas kini lagi kecuali PPD meminta pembetulan. Anda masih boleh
+              menyemak status dan mencetak rekod.
+            </p>
+            <Link href={`/laporan-kunjung-bantu-pss/semak?${qsSemak}`} className="btn-outline-ink mt-4 inline-flex">
+              Lihat status & cetak
+            </Link>
+          </div>
+        ) : rekod.status === "DISAHKAN" ? (
           <div className="card mt-6 border-2 border-ink p-5 sm:p-6" role="status">
             <p className="text-lg font-semibold text-ink">Rekod ini telah disahkan oleh PPD</p>
             <p className="mt-1 text-[15px] text-charcoal">
@@ -143,13 +159,25 @@ export default async function LaporanKunjungBantuPssPage({ searchParams }: Props
         </>
       )}
 
-      {rekod?.status !== "DISAHKAN" ? (
+      {!rekod && !dibuka ? (
+        <div className="card mt-8 border-2 border-steel/70 p-5 sm:p-6" role="status">
+          <p className="text-lg font-semibold text-ink">Tiada sesi dibuka buat masa ini</p>
+          <p className="mt-1 text-[15px] text-charcoal">
+            Borang akan dibuka oleh USTP PPD Manjung apabila sesi penilaian bermula. Sekolah yang sudah
+            menghantar masih boleh menyemak status dan mencetak melalui Semak / Kemaskini.
+          </p>
+        </div>
+      ) : null}
+
+      {(rekod && rekod.status !== "DISAHKAN" && !rekodDikunciSesi) || (!rekod && dibuka) ? (
         <div className="mt-8">
           <BorangKunjungBantuPss
             key={rekod?.id ?? "baharu"}
             schools={schools}
-            sesiPilihan={sesiTerbuka()}
-            sesiAwal={sesiLalai()}
+            sesi={rekod?.sesi ?? dibuka?.kod ?? ""}
+            tarikhAkhir={
+              !rekod && dibuka?.tarikhAkhir ? labelTarikh(dibuka.tarikhAkhir) : ""
+            }
             existing={
               rekod
                 ? {
