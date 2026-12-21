@@ -19,6 +19,8 @@ export type BarisSekolah = {
 };
 
 const URUTAN: StatusPapar[] = ["DIHANTAR", "PERLU_PEMBETULAN", "DISAHKAN", "DRAF", "BELUM"];
+/** Susunan petak: aliran kerja dari belum diisi hingga disahkan. */
+const PETAK: StatusPapar[] = ["BELUM", "DRAF", "DIHANTAR", "PERLU_PEMBETULAN", "DISAHKAN"];
 const SUDAH_HANTAR: StatusPapar[] = ["DISAHKAN", "DIHANTAR", "PERLU_PEMBETULAN"];
 const WARNA_BAR: Partial<Record<StatusPapar, string>> = {
   DISAHKAN: "bg-primary",
@@ -28,7 +30,7 @@ const WARNA_BAR: Partial<Record<StatusPapar, string>> = {
 
 /**
  * Senarai sekolah mengikut status (Kunjung Bantu DELIMa / PSS), disusun:
- * kemajuan → status (satu baris boleh leret) → cari + tapis zon → senarai.
+ * kemajuan + petak status (3×2 di telefon, tiada leret) → cari + tapis zon → senarai.
  * Tapisan berlaku serta-merta di klien (±100 sekolah) — URL dikemas kini tanpa muat semula,
  * jadi butang Kembali dari halaman sekolah mengekalkan tapisan.
  */
@@ -97,23 +99,39 @@ export default function SenaraiStatusSekolah({
     .filter((b) => !cari || `${b.code} ${b.name}`.toLowerCase().includes(cari))
     .sort((a, b) => URUTAN.indexOf(a.status) - URUTAN.indexOf(b.status) || a.code.localeCompare(b.code));
 
-  function cip(label: string, n: number, aktif: boolean, onClick: () => void) {
+  function petak(kunci: StatusPapar | null, label: string, n: number) {
+    const aktif = status === kunci;
     const sifar = n === 0 && !aktif;
+    const titik = kunci ? WARNA_BAR[kunci] : undefined;
     return (
       <button
+        key={kunci ?? "SEMUA"}
         type="button"
-        onClick={onClick}
+        onClick={() => setStatus(kunci === null || aktif ? null : kunci)}
         aria-pressed={aktif}
-        className={`inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 text-sm transition ${
-          aktif
-            ? "border-ink bg-ink text-white"
-            : sifar
-              ? "border-fog bg-white text-steel"
-              : "border-fog bg-white text-ink hover:border-steel"
+        className={`flex min-w-0 flex-col items-start justify-between gap-1 rounded-lg border px-2.5 py-2 text-left transition ${
+          aktif ? "border-ink bg-ink text-white" : "border-fog bg-white hover:border-steel"
         }`}
       >
-        {label}
-        <span className={`tabular-nums ${aktif ? "text-white/70" : sifar ? "" : "text-graphite"}`}>{n}</span>
+        <span className="flex w-full items-center justify-between gap-1">
+          <span
+            className={`text-xl font-semibold leading-none tabular-nums ${
+              aktif ? "text-white" : sifar ? "text-steel" : "text-ink"
+            }`}
+          >
+            {n}
+          </span>
+          {titik ? (
+            <span className={`h-2 w-2 shrink-0 rounded-full ${titik} ${sifar ? "opacity-30" : ""}`} aria-hidden />
+          ) : null}
+        </span>
+        <span
+          className={`w-full break-words text-[11px] font-medium leading-tight sm:text-xs ${
+            aktif ? "text-white/80" : sifar ? "text-steel" : "text-graphite"
+          }`}
+        >
+          {label}
+        </span>
       </button>
     );
   }
@@ -136,21 +154,13 @@ export default function SenaraiStatusSekolah({
             ) : null,
           )}
         </div>
-      </section>
 
-      {/* Status — satu baris, leret ke kanan di telefon */}
-      <div
-        className="-mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0 [&::-webkit-scrollbar]:hidden"
-        role="group"
-        aria-label="Tapis status"
-      >
-        {cip("Semua", jumlah, !status, () => setStatus(null))}
-        {URUTAN.map((s) => (
-          <span key={s} className="contents">
-            {cip(STATUS_LABEL[s], kiraan[s], status === s, () => setStatus(status === s ? null : s))}
-          </span>
-        ))}
-      </div>
+        {/* Status — petak boleh ditekan untuk menapis (tiada leret) */}
+        <div className="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-6" role="group" aria-label="Tapis status">
+          {petak(null, "Semua", jumlah)}
+          {PETAK.map((s) => petak(s, STATUS_LABEL[s], kiraan[s]))}
+        </div>
+      </section>
 
       {/* Cari + tapis zon */}
       <div className="mt-3 flex gap-2">
@@ -246,7 +256,9 @@ export default function SenaraiStatusSekolah({
                     {b.meta ? ` · ${b.meta}` : ""}
                   </span>
                 </span>
-                <StatusLencana status={b.status} />
+                <span className="self-start sm:self-auto">
+                  <StatusLencana status={b.status} />
+                </span>
               </Link>
             </li>
           ))
