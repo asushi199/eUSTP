@@ -1,5 +1,16 @@
 # AI Context Log — NEXa Manjung
 
+## 2026-12-21 — Log keluar semua staf (versi sesi)
+
+- **Sebab:** akaun staf tertinggal log masuk pada komputer lain. Sesi ialah JWT tanpa rekod DB,
+  jadi tiada sesi untuk dipadam, dan menukar kata laluan TIDAK membatalkan sesi sedia ada.
+- **Cara:** `VERSI_SESI_STAF` dalam `lib/auth.config.ts` dicap pada token semasa log masuk; token
+  staf tanpa versi semasa ditolak (callback `jwt` pulang `null`) dan kukinya dibuang. Untuk log
+  keluar semua staf lagi: naikkan nombor + deploy. Akaun Google MOE-DL tidak terjejas.
+- **JANGAN tukar `AUTH_SECRET`** untuk tujuan ini — ia juga kunci penyulitan MyKad
+  (`lib/peralatan/mykad.ts`) dan tandatangan gambar bukti (MJKD, Maklum Balas).
+- Ujian: `npx tsx --test tests/auth/versi-sesi.test.ts`.
+
 ## 2026-12-21 — Laporan DPD & PSS dibuka kepada semua (identiti pelapor)
 
 - **Keputusan pengurusan:** borang Laporan DPD & PSS boleh diisi oleh sesiapa (kekal tanpa log
