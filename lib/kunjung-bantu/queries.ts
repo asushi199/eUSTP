@@ -142,7 +142,7 @@ export async function listKodSudahHantar(sesi = SESI_KUNJUNG_BANTU): Promise<str
 /** Nama pemegang peranan direktori (nama sahaja). */
 export async function getNamaPeranan(
   schoolCode: string,
-  role: "PGB" | "PK_PENTADBIRAN" | "DELIMA" | "GPICT",
+  role: "PGB" | "PK_PENTADBIRAN" | "DELIMA" | "GPICT" | "GPM",
 ): Promise<string> {
   const [row] = await db
     .select({ nama: contactRoles.teacherName })

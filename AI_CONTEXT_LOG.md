@@ -1,5 +1,25 @@
 # AI Context Log — NEXa Manjung
 
+## 2026-12-21 — Kunjung Bantu PSS (modul baharu CoE Reports)
+
+- **Asal:** borang Google JPN Perak "INSTRUMEN DRiFT PENARAFAN PSS PERAK". Dipindah ke NEXa
+  dengan aliran sama seperti Kunjung Bantu DELIMa: sekolah hantar → nombor tiket → PPD semak
+  (Disahkan / Perlu dibaiki) → sekolah kemaskini dengan tiket → disahkan & dikunci → cetak bercop.
+- **Keputusan pengguna:** pelapor tetap **GPM** daripada Direktori (butang `Kemas kini Direktori` +
+  `Muat semula`; pelayan membaca semula nama semasa hantar). Dua pusingan setahun (`sesi` =
+  `2027-AWAL` / `2027-AKHIR`), satu rekod setiap sekolah setiap pusingan. Grid Pengurusan hanya
+  `Tiada / Tidak Lengkap / Lengkap` (22 item). Tambahan: **Enrolmen murid semasa** (ganti "Bil.
+  Murid") dan **pautan saluran TV PSS**. Nisbah koleksi buku dikira automatik (buku ÷ enrolmen;
+  sasaran SR 1:15, SM 1:20 melalui `lib/sekolah/jenis-sekolah`). Nama/telefon/IC GPM, senarai
+  sekolah dan "Jenis Penilaian" dibuang (Direktori / semakan PPD menggantikannya).
+- **Kod:** `lib/kunjung-bantu-pss/{instrumen,queries}.ts`, `lib/actions/kunjung-bantu-pss.ts`,
+  `components/kunjung-bantu-pss/*`, halaman `/laporan-kunjung-bantu-pss` (+ `berjaya`, `semak`),
+  `/admin/kunjung-bantu-pss` (+ `[kod]?sesi=`), `/cetak/kunjung-bantu-pss`. Gambar keseluruhan PSS
+  (1 keping, dimampat klien) ke Google Drive melalui GAS (`{tahun}/KUNJUNG-BANTU-PSS`).
+  `PhotoInput` kini menerima `max`/`min`; `CopSah` menerima `label`.
+- **DB:** jadual `kunjung_bantu_pss` (RLS dihidupkan tanpa polisi) — migrasi `0068_kunjung_bantu_pss`.
+  Tiada draf pelayan (draf disimpan dalam localStorage peranti sahaja).
+
 ## 2026-12-21 — Laporan DPD & PSS dibuka kepada semua (identiti pelapor)
 
 - **Keputusan pengurusan:** borang Laporan DPD & PSS boleh diisi oleh sesiapa (kekal tanpa log

@@ -11,10 +11,16 @@ export default function PhotoInput({
   photos,
   onChange,
   disabled,
+  max = LAPORAN_MAX_PHOTOS,
+  min = LAPORAN_MIN_PHOTOS,
 }: {
   photos: PickedPhoto[];
   onChange: (next: PickedPhoto[]) => void;
   disabled?: boolean;
+  /** Bilangan maksimum gambar (lalai 4). */
+  max?: number;
+  /** Bilangan minimum gambar untuk teks panduan (lalai 1). */
+  min?: number;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
@@ -29,8 +35,8 @@ export default function PhotoInput({
     const next = [...photos];
     const notices: string[] = [];
     for (const raw of files) {
-      if (next.length >= LAPORAN_MAX_PHOTOS) {
-        notices.push(`Maksimum ${LAPORAN_MAX_PHOTOS} gambar sahaja dibenarkan.`);
+      if (next.length >= max) {
+        notices.push(`Maksimum ${max} gambar sahaja dibenarkan.`);
         break;
       }
       try {
@@ -109,7 +115,7 @@ export default function PhotoInput({
             {busy ? "Memproses gambar…" : "Pilih atau tarik gambar program ke sini"}
           </span>
           <span className="mt-1 text-xs text-graphite">
-            JPG, PNG atau WebP · {LAPORAN_MIN_PHOTOS}–{LAPORAN_MAX_PHOTOS} keping (format landskap digalakkan)
+            JPG, PNG atau WebP · {min === max ? `${max} keping` : `${min}–${max} keping`} (format landskap digalakkan)
           </span>
         </button>
       ) : (
@@ -142,7 +148,7 @@ export default function PhotoInput({
             </div>
           ))}
 
-          {photos.length < LAPORAN_MAX_PHOTOS && (
+          {photos.length < max && (
             <button
               type="button"
               className="flex aspect-[4/3] flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-steel bg-cloud/30 text-graphite transition hover:border-ink hover:bg-cloud/60 hover:text-ink disabled:opacity-50"
@@ -174,7 +180,7 @@ export default function PhotoInput({
       <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-graphite">
         <span>Gambar dimampatkan secara automatik sebelum dimuat naik.</span>
         <span className="font-semibold tabular-nums text-ink">
-          {photos.length}/{LAPORAN_MAX_PHOTOS} gambar
+          {photos.length}/{max} gambar
         </span>
       </div>
       {notice && (

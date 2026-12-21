@@ -1,0 +1,268 @@
+/**
+ * Instrumen Kunjung Bantu PSS — berdasarkan borang JPN Perak "INSTRUMEN DRiFT PENARAFAN PSS
+ * PERAK" (Google Form lama), disesuaikan untuk NEXa:
+ * - Pelapor tetap GPM sekolah (nama daripada Direktori Sekolah).
+ * - Dua pusingan setahun: Awal Tahun & Akhir Tahun (satu rekod setiap sekolah setiap pusingan).
+ * - Tambahan: Enrolmen murid semasa & pautan saluran TV PSS.
+ * - Nisbah koleksi buku dikira automatik (SR 1:15, SM 1:20 — buku bagi setiap murid).
+ *
+ * Fail tulen (tiada DB) — selamat diimport komponen klien.
+ */
+
+import type { Peringkat } from "@/lib/sekolah/jenis-sekolah";
+
+export const NAMA_INSTRUMEN_PSS = "Kunjung Bantu PSS";
+export const TAJUK_RASMI_PSS = "Instrumen Penarafan Pusat Sumber Sekolah (PSS)";
+export const ACCENT_KUNJUNG_BANTU_PSS = "#7C3AED";
+
+/* ------------------------------ Sesi (pusingan) ------------------------------ */
+
+export const PUSINGAN = ["AWAL", "AKHIR"] as const;
+export type Pusingan = (typeof PUSINGAN)[number];
+export const LABEL_PUSINGAN: Record<Pusingan, string> = {
+  AWAL: "Awal Tahun",
+  AKHIR: "Akhir Tahun",
+};
+
+/** Tahun semasa waktu Malaysia (UTC+8). */
+export function tahunSemasaMy(now = new Date()): number {
+  return new Date(now.getTime() + 8 * 3600_000).getUTCFullYear();
+}
+
+/** Kod sesi, cth. "2027-AWAL". */
+export function kodSesi(tahun: number, pusingan: Pusingan): string {
+  return `${tahun}-${pusingan}`;
+}
+
+export function huraiSesi(sesi: string): { tahun: number; pusingan: Pusingan } | null {
+  const m = /^(\d{4})-(AWAL|AKHIR)$/.exec(sesi.trim().toUpperCase());
+  if (!m) return null;
+  return { tahun: Number(m[1]), pusingan: m[2] as Pusingan };
+}
+
+export function labelSesi(sesi: string): string {
+  const h = huraiSesi(sesi);
+  return h ? `${LABEL_PUSINGAN[h.pusingan]} ${h.tahun}` : sesi;
+}
+
+/** Sesi yang boleh diisi sekolah sekarang: Awal & Akhir Tahun bagi tahun semasa. */
+export function sesiTerbuka(now = new Date()): string[] {
+  const t = tahunSemasaMy(now);
+  return PUSINGAN.map((p) => kodSesi(t, p));
+}
+
+/** Sesi lalai: Awal Tahun Jan–Jun, Akhir Tahun Jul–Dis. */
+export function sesiLalai(now = new Date()): string {
+  const my = new Date(now.getTime() + 8 * 3600_000);
+  return kodSesi(my.getUTCFullYear(), my.getUTCMonth() < 6 ? "AWAL" : "AKHIR");
+}
+
+/** Senarai sesi untuk penapis admin: tahun semasa dan tahun lalu, terkini dahulu. */
+export function sesiAdmin(now = new Date()): string[] {
+  const t = tahunSemasaMy(now);
+  return [kodSesi(t, "AKHIR"), kodSesi(t, "AWAL"), kodSesi(t - 1, "AKHIR"), kodSesi(t - 1, "AWAL")];
+}
+
+export function isSesiSah(sesi: string): boolean {
+  return huraiSesi(sesi) !== null;
+}
+
+/* ------------------------------ Bahagian 1: Pengurusan ------------------------------ */
+
+export const TAHAP = ["TIADA", "TIDAK_LENGKAP", "LENGKAP"] as const;
+export type Tahap = (typeof TAHAP)[number];
+export const LABEL_TAHAP: Record<Tahap, string> = {
+  TIADA: "Tiada",
+  TIDAK_LENGKAP: "Tidak Lengkap",
+  LENGKAP: "Lengkap",
+};
+
+export type ItemPengurusan = { id: string; no: string; item: string };
+
+export const ITEM_PENGURUSAN: ItemPengurusan[] = [
+  {
+    id: "1.1",
+    no: "1.1",
+    item: "Perancangan Tahunan (Pengenalan, Matlamat, Objektif, Aktiviti, Implikasi Kewangan, Carta Gantt)",
+  },
+  { id: "1.2", no: "1.2", item: "Fail 600-7/1/1: Jawatankuasa Pusat Sumber Sekolah" },
+  { id: "1.3", no: "1.3", item: "Fail 600-7/1/2: Penggunaan Pusat Sumber Sekolah" },
+  { id: "1.4", no: "1.4", item: "Fail 600-7/1/3: Rekod Pelupusan Bahan" },
+  { id: "1.5", no: "1.5", item: "Fail 600-7/1/4: Pertandingan Pusat Sumber" },
+  { id: "1.6", no: "1.6", item: "Fail 600-7/1/5: Perolehan Bahan Pusat Sumber" },
+  { id: "1.7", no: "1.7", item: "Fail 600-7/1/6: Perolehan Secara Sumbangan/Hadiah" },
+  { id: "1.8", no: "1.8", item: "Fail 600-7/1/7: Pelupusan Bahan Pusat Sumber" },
+  { id: "1.9", no: "1.9", item: "Fail 600-7/1/8: Pengurusan Nadi Ilmu Amalan Membaca (NILAM)" },
+  { id: "1.10", no: "1.10", item: "Fail Kuasa (mengandungi 15 bab)" },
+  { id: "1.11", no: "1.11", item: "MyPortfolio / Job Description" },
+  { id: "1.12", no: "1.12", item: "Rekod Pinjaman Bahan Murid" },
+  { id: "1.13", no: "1.13", item: "Rekod Pinjaman Bahan Guru" },
+  { id: "1.14", no: "1.14", item: "100% murid terlibat dalam NILAM" },
+  {
+    id: "1.15",
+    no: "1.15",
+    item: "Perekodan bacaan NILAM (semua bentuk perekodan bercetak atau digital yang bersesuaian diterima)",
+  },
+  { id: "1.16", no: "1.16", item: "GPM mengajar Literasi Maklumat (rujuk RPH)" },
+  { id: "1.17", no: "1.17", item: "Pelibatan panitia dalam aktiviti Literasi Maklumat" },
+  { id: "1.18", no: "1.18", item: "Saluran TV PSS" },
+  { id: "1.19", no: "1.19", item: "Carta Organisasi TV PSS" },
+  { id: "1.20", no: "1.20", item: "Studio / Bilik / Sudut TV PSS" },
+  { id: "1.21", no: "1.21", item: "Peralatan rakaman" },
+  { id: "1.22", no: "1.22", item: "Senarai penghasilan video" },
+];
+export const ID_PENGURUSAN = new Set(ITEM_PENGURUSAN.map((i) => i.id));
+
+/* ------------------------------ Jawapan sekolah ------------------------------ */
+
+export type JawapanPss = {
+  pengurusan: Record<string, Tahap>;
+  sistemAutomasi: "ADA" | "TIADA" | "";
+  namaSistem: string;
+  bilBuku: string;
+  enrolmen: string;
+  bahanTambahan: "YA" | "TIDAK" | "";
+  tahunBahanTambahan: string;
+  linkTvpss: string;
+  catatan: string;
+};
+
+export const JAWAPAN_KOSONG: JawapanPss = {
+  pengurusan: {},
+  sistemAutomasi: "",
+  namaSistem: "",
+  bilBuku: "",
+  enrolmen: "",
+  bahanTambahan: "",
+  tahunBahanTambahan: "",
+  linkTvpss: "",
+  catatan: "",
+};
+
+export function isPautan(v: string): boolean {
+  return /^https?:\/\/\S+\.\S+/i.test(v.trim());
+}
+
+function nomborBulat(v: string): number | null {
+  const t = v.trim().replace(/[,\s]/g, "");
+  if (!/^\d{1,7}$/.test(t)) return null;
+  return Number(t);
+}
+
+export function bilBukuNombor(j: JawapanPss): number | null {
+  return nomborBulat(j.bilBuku);
+}
+export function enrolmenNombor(j: JawapanPss): number | null {
+  return nomborBulat(j.enrolmen);
+}
+
+/** Sasaran buku bagi setiap murid: SR 1:15, SM 1:20. */
+export const SASARAN_NISBAH: Record<Peringkat, number> = { SR: 15, SM: 20 };
+
+export type NisbahBuku = {
+  bukuSeorang: number;
+  sasaran: number;
+  patuh: boolean;
+};
+
+/** Nisbah koleksi buku dikira automatik; null jika data belum lengkap. */
+export function kiraNisbah(j: JawapanPss, peringkat: Peringkat | null): NisbahBuku | null {
+  const buku = bilBukuNombor(j);
+  const murid = enrolmenNombor(j);
+  if (buku == null || murid == null || murid <= 0 || !peringkat) return null;
+  const bukuSeorang = Math.round((buku / murid) * 10) / 10;
+  const sasaran = SASARAN_NISBAH[peringkat];
+  return { bukuSeorang, sasaran, patuh: buku / murid >= sasaran };
+}
+
+export function formatNisbah(n: NisbahBuku): string {
+  return `1 : ${n.bukuSeorang.toLocaleString("ms-MY", { maximumFractionDigits: 1 })}`;
+}
+
+/** Bahagian kecuali Pengurusan — dipaparkan sebagai item semakan pegawai. */
+export const ITEM_LAIN: { id: string; no: string; item: string }[] = [
+  { id: "2", no: "2", item: "Sistem Automasi PSS" },
+  { id: "3", no: "3", item: "Bahan Bacaan (bilangan buku, enrolmen, nisbah & bahan bacaan tambahan)" },
+  { id: "4", no: "4", item: "Saluran TV PSS (pautan)" },
+  { id: "5", no: "5", item: "Gambar keseluruhan PSS" },
+];
+
+/** Semua item yang disemak pegawai (SAH / BAIKI). */
+export const ITEM_SEMAK = [...ITEM_PENGURUSAN, ...ITEM_LAIN];
+export const ID_ITEM_SEMAK = new Set(ITEM_SEMAK.map((i) => i.id));
+
+/** Semak jawapan sebelum dihantar. `adaGambar` = gambar baharu atau gambar sedia ada. */
+export function semakLengkapPss(j: JawapanPss, adaGambar: boolean): string | null {
+  for (const it of ITEM_PENGURUSAN) {
+    if (!j.pengurusan[it.id]) {
+      return `Sila pilih Tiada / Tidak Lengkap / Lengkap bagi item ${it.no} (${it.item}).`;
+    }
+  }
+  if (!j.sistemAutomasi) return "Sila nyatakan sama ada PSS mempunyai sistem automasi.";
+  if (j.sistemAutomasi === "ADA" && !j.namaSistem.trim()) return "Sila isi nama sistem automasi.";
+  if (bilBukuNombor(j) == null) return "Sila isi bilangan buku PSS (nombor sahaja).";
+  if (enrolmenNombor(j) == null || enrolmenNombor(j) === 0) {
+    return "Sila isi enrolmen murid semasa (nombor sahaja).";
+  }
+  if (!j.bahanTambahan) return "Sila nyatakan status penerimaan bahan bacaan tambahan.";
+  if (j.bahanTambahan === "YA" && !/^\d{4}$/.test(j.tahunBahanTambahan.trim())) {
+    return "Sila isi tahun penerimaan bahan bacaan tambahan (cth. 2026).";
+  }
+  if (!isPautan(j.linkTvpss)) return "Sila isi pautan saluran TV PSS (bermula https://).";
+  if (!adaGambar) return "Sila muat naik 1 keping gambar keseluruhan PSS.";
+  return null;
+}
+
+export function kiraLengkap(j: JawapanPss): { lengkap: number; jumlah: number } {
+  let lengkap = 0;
+  for (const it of ITEM_PENGURUSAN) if (j.pengurusan[it.id] === "LENGKAP") lengkap += 1;
+  return { lengkap, jumlah: ITEM_PENGURUSAN.length };
+}
+
+/** Bersihkan jawapan daripada JSON (pelayan / draf / DB) — buang medan tidak dikenali. */
+export function bersihJawapanPss(raw: unknown): JawapanPss {
+  const r = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
+  const teks = (v: unknown, max: number) => String(v ?? "").trim().slice(0, max);
+  const pengurusan: Record<string, Tahap> = {};
+  const p = (r.pengurusan && typeof r.pengurusan === "object" ? r.pengurusan : {}) as Record<
+    string,
+    unknown
+  >;
+  for (const it of ITEM_PENGURUSAN) {
+    const v = p[it.id];
+    if (typeof v === "string" && (TAHAP as readonly string[]).includes(v)) {
+      pengurusan[it.id] = v as Tahap;
+    }
+  }
+  const sa = r.sistemAutomasi;
+  const bt = r.bahanTambahan;
+  const sistemAutomasi = sa === "ADA" || sa === "TIADA" ? sa : "";
+  const bahanTambahan = bt === "YA" || bt === "TIDAK" ? bt : "";
+  return {
+    pengurusan,
+    sistemAutomasi,
+    namaSistem: sistemAutomasi === "ADA" ? teks(r.namaSistem, 200) : "",
+    bilBuku: teks(r.bilBuku, 12),
+    enrolmen: teks(r.enrolmen, 12),
+    bahanTambahan,
+    tahunBahanTambahan: bahanTambahan === "YA" ? teks(r.tahunBahanTambahan, 4) : "",
+    linkTvpss: teks(r.linkTvpss, 500),
+    catatan: teks(r.catatan, 2000),
+  };
+}
+
+/* ------------------------------ Semakan & status ------------------------------ */
+
+export type StatusSemakItem = "SAH" | "BAIKI";
+export type SemakanItem = { status: StatusSemakItem | null; catatan: string };
+export type Semakan = Record<string, SemakanItem>;
+
+export type StatusRekod = "DIHANTAR" | "PERLU_PEMBETULAN" | "DISAHKAN";
+
+export function isStatusRekod(v: string): v is StatusRekod {
+  return v === "DIHANTAR" || v === "PERLU_PEMBETULAN" || v === "DISAHKAN";
+}
+
+export function itemPerluBaiki(semakan: Semakan): string[] {
+  return ITEM_SEMAK.filter((it) => semakan[it.id]?.status === "BAIKI").map((it) => it.id);
+}
