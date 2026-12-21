@@ -32,6 +32,13 @@
     semasa fokus supaya label panjang (cth. `Bil. Warga Sektor Swasta`) tidak lagi menolak input
     atau memisahkan `*`.
   - Naik taraf `PhotoInput` kepada kawasan muat naik/tarik-lepas penuh + grid pratonton `4:3`.
+- **Ikon & hierarki kad `Teras` / `Dimensi` (`LaporanIcons.tsx`, `DpdAnalisisView.tsx`,
+  `PssAnalisisView.tsx`, `LaporanDpdForm.tsx`, `LaporanPssForm.tsx`):**
+  Tambah ikon dwitona (`@phosphor-icons/react` `duotone` via `dist/ssr`) bagi 6 Teras DPD
+  & 4 Dimensi PSS serta naikkan kejelasan lencana `Teras 1–6` (`bg-ink text-white text-xs`),
+  saiz tajuk (`15–16px semibold`), peratus (`text-sm semibold`), angka (`text-3xl`) dan bar
+  kemajuan (`h-2`). Ikon turut diguna semula dalam kad pilihan borang supaya halaman analisis
+  dan borang seragam.
 
 ## 2026-12-20 — Migrasi Laporan DPD & PSS keluar dari Looker Studio
 

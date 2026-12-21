@@ -17,6 +17,7 @@ import {
   FormProgressBar,
   FormSectionCard,
 } from "./FormSectionCard";
+import { DpdTerasIcon } from "./LaporanIcons";
 import PhotoInput, { type PickedPhoto } from "./PhotoInput";
 import SchoolReporterCard from "./SchoolReporterCard";
 
@@ -336,15 +337,20 @@ export default function LaporanDpdForm({
                     <span className="shrink-0 sm:hidden">
                       <ChoiceIndicator active={active} variant="check" />
                     </span>
-                    <div className="min-w-0 flex-1">
-                      <span
-                        className={`block text-[11px] font-semibold tracking-wide ${
-                          active ? "text-ink" : "text-graphite"
-                        }`}
-                      >
+                    <span
+                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border transition ${
+                        active
+                          ? "border-ink/20 bg-white text-ink"
+                          : "border-fog bg-cloud/70 text-charcoal"
+                      }`}
+                    >
+                      <DpdTerasIcon kod={t.kod} className="h-5 w-5" />
+                    </span>
+                    <div className="min-w-0 flex-1 sm:hidden">
+                      <span className="block text-xs font-bold tracking-wide text-ink">
                         {t.shortLabel}
                       </span>
-                      <span className="mt-0.5 block text-sm font-medium leading-snug text-ink sm:hidden">
+                      <span className="mt-0.5 block text-sm font-medium leading-snug text-ink">
                         {t.tajuk}
                       </span>
                     </div>
@@ -352,9 +358,18 @@ export default function LaporanDpdForm({
                       <ChoiceIndicator active={active} variant="check" />
                     </span>
                   </div>
-                  <span className="hidden text-sm font-medium leading-snug text-ink sm:block">
-                    {t.tajuk}
-                  </span>
+                  <div className="hidden sm:block">
+                    <span
+                      className={`inline-flex items-center rounded px-2 py-0.5 text-xs font-semibold tracking-wide ${
+                        active ? "bg-ink text-white" : "bg-cloud text-ink"
+                      }`}
+                    >
+                      {t.shortLabel}
+                    </span>
+                    <span className="mt-1.5 block text-sm font-semibold leading-snug text-ink">
+                      {t.tajuk}
+                    </span>
+                  </div>
                 </button>
               );
             })}

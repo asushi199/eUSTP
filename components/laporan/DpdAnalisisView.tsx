@@ -13,6 +13,7 @@ import {
   YAxis,
 } from "recharts";
 import TahunSelect from "@/components/analisis/TahunSelect";
+import { DpdTerasIcon } from "@/components/laporan/LaporanIcons";
 import TahunRouteSelect from "@/components/laporan/TahunRouteSelect";
 import type { DpdAnalisisData } from "@/lib/stats/dpd";
 
@@ -177,29 +178,36 @@ export default function DpdAnalisisView({
 
         <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {data.teras.map((t) => (
-            <div key={t.kod} className="card flex flex-col justify-between p-5">
+            <div key={t.kod} className="card flex flex-col justify-between p-4 sm:p-5">
               <div>
-                <div className="flex items-center justify-between gap-2">
-                  <span className="rounded bg-cloud px-2 py-0.5 text-[11px] font-semibold tracking-wide text-ink">
-                    {t.shortLabel}
-                  </span>
-                  <span className="text-xs tabular-nums text-graphite">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex items-center gap-2.5">
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-fog bg-cloud/80 text-ink">
+                      <DpdTerasIcon kod={t.kod} className="h-6 w-6" />
+                    </span>
+                    <span className="inline-flex items-center rounded-md bg-ink px-2.5 py-1 text-xs font-semibold tracking-wide text-white">
+                      {t.shortLabel}
+                    </span>
+                  </div>
+                  <span className="pt-1 text-sm font-semibold tabular-nums text-charcoal">
                     {t.sharePct.toFixed(1)}%
                   </span>
                 </div>
-                <p className="mt-2.5 text-sm font-medium leading-snug text-ink">{t.tajuk}</p>
+                <p className="mt-3 text-[15px] font-semibold leading-snug text-ink sm:text-base">
+                  {t.tajuk}
+                </p>
               </div>
 
               <div className="mt-4">
-                <p className="text-2xl font-semibold tabular-nums tracking-tight text-ink">
+                <p className="text-3xl font-semibold tabular-nums tracking-tight text-ink">
                   {t.kpiValue.toLocaleString("ms-MY")}
                 </p>
-                <p className="mt-0.5 text-xs text-graphite">
+                <p className="mt-1 text-xs font-medium text-graphite">
                   {t.kpiLabel} · {t.program.toLocaleString("ms-MY")} program
                 </p>
-                <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-cloud">
+                <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-cloud">
                   <div
-                    className="h-full rounded-full bg-ink/80 transition-all"
+                    className="h-full rounded-full bg-ink transition-all"
                     style={{ width: `${Math.min(100, Math.max(t.program > 0 ? 2 : 0, t.sharePct))}%` }}
                   />
                 </div>

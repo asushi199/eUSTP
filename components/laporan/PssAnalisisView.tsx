@@ -13,6 +13,7 @@ import {
   YAxis,
 } from "recharts";
 import TahunSelect from "@/components/analisis/TahunSelect";
+import { PssDimensiIcon } from "@/components/laporan/LaporanIcons";
 import TahunRouteSelect from "@/components/laporan/TahunRouteSelect";
 import type { PssAnalisisData } from "@/lib/stats/pss";
 
@@ -162,20 +163,25 @@ export default function PssAnalisisView({
         </h2>
         <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {data.dimensi.map((d) => (
-            <div key={d.kod} className="card flex flex-col justify-between p-5">
-              <p className="text-sm font-medium leading-snug text-ink">{d.label}</p>
+            <div key={d.kod} className="card flex flex-col justify-between p-4 sm:p-5">
+              <div className="flex items-start justify-between gap-2">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-fog bg-cloud/80 text-ink">
+                  <PssDimensiIcon kod={d.kod} className="h-6 w-6" />
+                </span>
+                <span className="pt-1 text-sm font-semibold tabular-nums text-charcoal">
+                  {d.sharePct.toFixed(1)}%
+                </span>
+              </div>
+              <p className="mt-3 text-[15px] font-semibold leading-snug text-ink sm:text-base">
+                {d.label}
+              </p>
               <div className="mt-4">
-                <div className="flex items-baseline justify-between gap-2">
-                  <p className="text-2xl font-semibold tabular-nums tracking-tight text-ink">
-                    {d.jumlah.toLocaleString("ms-MY")}
-                  </p>
-                  <span className="text-xs tabular-nums text-graphite">
-                    {d.sharePct.toFixed(1)}%
-                  </span>
-                </div>
-                <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-cloud">
+                <p className="text-3xl font-semibold tabular-nums tracking-tight text-ink">
+                  {d.jumlah.toLocaleString("ms-MY")}
+                </p>
+                <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-cloud">
                   <div
-                    className="h-full rounded-full bg-ink/80 transition-all"
+                    className="h-full rounded-full bg-ink transition-all"
                     style={{ width: `${Math.min(100, Math.max(d.jumlah > 0 ? 2 : 0, d.sharePct))}%` }}
                   />
                 </div>
