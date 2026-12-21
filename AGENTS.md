@@ -13,12 +13,13 @@ Panduan ringkas untuk agen AI. Baca `CLAUDE.md` untuk peraturan penuh.
   snapshot ambil terkini sahaja. Butiran: `CLAUDE.md` § Egress Supabase.
 - Verifikasi minimum sebelum tuntut siap: `npm run build` + `npm run typecheck`.
 - Catat keputusan besar dalam `AI_CONTEXT_LOG.md`.
-- **CodeGraph:** indeks `.codegraph/` dikongsi dalam git. Selepas perubahan
-  struktur kod (fail baharu/padam, refactor, laluan), gunakan MCP
-  `mcp__codegraph__index_project` untuk mengemas kini indeks — jangan panggil
-  `codegraph sync .` atau `codegraph index .`, kerana `codegraph.exe` projek
-  ialah pelayan MCP dan bukannya CLI. Sertakan `codegraph.db` dalam commit
-  apabila pengguna minta commit, jika indeks berubah.
+- **CodeGraph:** indeks `.codegraph/` adalah setempat (diabaikan oleh `.gitignore`,
+  dijana semula per mesin). Selepas perubahan struktur kod (fail baharu/padam,
+  refactor, laluan), kemas kini secara inkremental dengan `codegraph sync .`
+  (atau `codegraph index .` jika indeks lapuk/versi enjin berubah), dan semak
+  dengan `codegraph status .`. Jangan komit `.codegraph/`. Pelayan MCP boleh
+  digunakan terus melalui alat `codegraph_explore` (dikonfigurasi melalui
+  `codegraph serve --mcp`).
 - Data sekolah: `ABA1031` mesti dipaparkan sebagai **SK PANGKALAN TLDM II**
   (angka Rom `II`, bukan angka `11`). Kekalkan ejaan ini dalam jadual `schools`,
   semua versi direktori dan mana-mana import akan datang.
