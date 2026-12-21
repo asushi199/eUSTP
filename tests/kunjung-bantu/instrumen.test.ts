@@ -7,9 +7,15 @@ import {
   kiraYa,
   semakLengkap,
   type Jawapan,
+  type MaklumatSekolah,
 } from "../../lib/kunjung-bantu/instrumen";
 
-const maklumat = { namaPgb: "Puan A", namaPkPentadbiran: "", namaAdminDelima: "Encik B" };
+const maklumat: MaklumatSekolah = {
+  namaPgb: "Puan A",
+  namaPkPentadbiran: "",
+  namaAdminDelima: "Encik B",
+  kategoriPelapor: "DELIMA",
+};
 
 function semuaYa(): Jawapan {
   const j: Jawapan = {};
