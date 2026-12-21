@@ -26,6 +26,7 @@ export default function robots(): MetadataRoute.Robots {
         "/laporan-pss",
         "/laporan-mjkd",
         "/laporan-kunjung-bantu",
+        "/laporan-kunjung-bantu-pss",
         "/cetak",
         "/laporan-akhbar",
         "/khidmat-bantu",

@@ -137,6 +137,16 @@ export const MODULES = [
     iconKey: "laporan" as const,
   },
   {
+    href: "/laporan-kunjung-bantu-pss",
+    internalHref: "/laporan-kunjung-bantu-pss",
+    external: false,
+    title: "Kunjung Bantu PSS",
+    description:
+      "Instrumen penarafan Pusat Sumber Sekolah — GPM isi kendiri (Awal & Akhir Tahun), PPD lawat dan sahkan, boleh dicetak.",
+    accent: "#7C3AED",
+    iconKey: "laporan" as const,
+  },
+  {
     href: "/laporan/tebus-buku",
     internalHref: "/laporan/tebus-buku",
     external: false,
@@ -245,7 +255,9 @@ export const DIREKTORI_SECTIONS = MODULES.filter((m) =>
  * Untuk papar semula, tambah href kembali ke senarai di bawah.
  */
 export const LAPORAN_SECTIONS = MODULES.filter((m) =>
-  ["/laporan-dpd", "/laporan-pss", "/laporan-kunjung-bantu"].includes(m.internalHref),
+  ["/laporan-dpd", "/laporan-pss", "/laporan-kunjung-bantu", "/laporan-kunjung-bantu-pss"].includes(
+    m.internalHref,
+  ),
 );
 
 /** Sub-modul di bawah hub /tempahan — dipapar dalam halaman CoE Services. */

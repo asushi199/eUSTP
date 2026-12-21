@@ -1866,6 +1866,45 @@ export const kunjungBantu = pgTable(
 );
 
 /** Draf Kunjung Bantu (belum dihantar) — satu per sekolah setiap sesi, dikongsi merentas peranti. */
+/**
+ * Kunjung Bantu PSS — instrumen penarafan Pusat Sumber Sekolah (lib/kunjung-bantu-pss).
+ * Satu rekod bagi setiap sekolah setiap pusingan (`sesi` = "2027-AWAL" / "2027-AKHIR").
+ */
+export const kunjungBantuPss = pgTable(
+  "kunjung_bantu_pss",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    sesi: text("sesi").notNull(),
+    schoolCode: text("school_code")
+      .notNull()
+      .references(() => schools.code, { onDelete: "restrict" }),
+    /** Snapshot nama GPM daripada Direktori Sekolah semasa hantar/kemaskini. */
+    namaPelapor: text("nama_pelapor").notNull().default(""),
+    /** JawapanPss (lib/kunjung-bantu-pss/instrumen.ts). */
+    jawapan: jsonb("jawapan").notNull(),
+    /** Gambar keseluruhan PSS di Google Drive ("drive/{fileId}"). */
+    gambarPath: text("gambar_path").notNull().default(""),
+    gambarUrl: text("gambar_url").notNull().default(""),
+    receiptToken: text("receipt_token").notNull(),
+    status: text("status").notNull().default("DIHANTAR"),
+    tarikhHantar: timestamp("tarikh_hantar", { withTimezone: true }).defaultNow().notNull(),
+    /** { [itemId]: { status: "SAH"|"BAIKI"|null, catatan: string } } */
+    semakan: jsonb("semakan").notNull().default({}),
+    isu: text("isu").notNull().default(""),
+    ulasanPegawai: text("ulasan_pegawai").notNull().default(""),
+    namaPegawai: text("nama_pegawai").notNull().default(""),
+    jawatanPegawai: text("jawatan_pegawai").notNull().default(""),
+    tarikhPenilaian: date("tarikh_penilaian"),
+    disemakPada: timestamp("disemak_pada", { withTimezone: true }),
+    disahkanPada: timestamp("disahkan_pada", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => ({
+    sesiSekolahUq: uniqueIndex("kunjung_bantu_pss_sesi_sekolah_uq").on(t.sesi, t.schoolCode),
+  }),
+);
+
 export const kunjungBantuDraf = pgTable(
   "kunjung_bantu_draf",
   {

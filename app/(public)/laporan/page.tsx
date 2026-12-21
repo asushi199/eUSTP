@@ -11,7 +11,7 @@ import { isKnownPeranan } from "@/lib/roles";
 export const metadata: Metadata = {
   title: "CoE Reports — NEXa Manjung",
   description:
-    "Pilih Laporan DPD, Laporan PSS atau Kunjung Bantu DELIMa.",
+    "Pilih Laporan DPD, Laporan PSS, Kunjung Bantu DELIMa atau Kunjung Bantu PSS.",
 };
 
 const SECTION_TAG: Record<string, string> = {
@@ -20,6 +20,7 @@ const SECTION_TAG: Record<string, string> = {
   "/laporan-akhbar": "Langganan Akhbar 2026",
   "/laporan-mjkd": "Mesyuarat Kurikulum",
   "/laporan-kunjung-bantu": "Instrumen JPN 2026–2027",
+  "/laporan-kunjung-bantu-pss": "Penarafan PSS",
   "/laporan/tebus-buku": "Baucar Buku",
 };
 

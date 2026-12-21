@@ -1,5 +1,14 @@
 /** Cop pengesahan elektronik (SVG) untuk cetakan Kunjung Bantu yang telah disahkan. */
-export default function CopSah({ tarikh, pegawai }: { tarikh: string; pegawai: string }) {
+export default function CopSah({
+  tarikh,
+  pegawai,
+  label = "KUNJUNG BANTU DELIMa",
+}: {
+  tarikh: string;
+  pegawai: string;
+  /** Teks lengkung bawah cop (lalai: Kunjung Bantu DELIMa). */
+  label?: string;
+}) {
   const warna = "#1e3a8a";
   return (
     <svg
@@ -23,7 +32,7 @@ export default function CopSah({ tarikh, pegawai }: { tarikh: string; pegawai: s
       </text>
       <text fill="currentColor" fontSize="10.5" fontWeight="600" letterSpacing="1">
         <textPath href="#cop-bawah" startOffset="50%" textAnchor="middle">
-          KUNJUNG BANTU DELIMa
+          {label}
         </textPath>
       </text>
       <rect x="22" y="80" width="156" height="40" fill="none" stroke="currentColor" strokeWidth="2.5" />

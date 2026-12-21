@@ -23,6 +23,11 @@ const CARDS: AdminCard[] = [
     description: "Pantau instrumen sekolah, semak semasa lawatan, minta pembetulan atau sahkan berjaya.",
   },
   {
+    href: "/admin/kunjung-bantu-pss",
+    title: "Kunjung Bantu PSS",
+    description: "Instrumen penarafan PSS (Awal & Akhir Tahun) — semak semasa lawatan, minta pembetulan atau sahkan.",
+  },
+  {
     href: "/admin/laporan-akhbar",
     title: "Laporan Akhbar",
     description: "Tinjauan Langganan Akhbar 2026 — termasuk data 2024–2025, semakan PPD & eksport Excel JPN.",
