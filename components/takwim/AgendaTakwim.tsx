@@ -12,7 +12,7 @@ import {
   type AktivitiTakwim,
   type RingkasanBulan,
 } from "@/lib/takwim/takwim";
-import { cutiDalamJulat } from "@/lib/takwim/cuti";
+import { cutiBulan, cutiDalamJulat } from "@/lib/takwim/cuti";
 import Berterusan from "./Berterusan";
 import KalendarBulan, { KepalaBulan, TitikCuti } from "./KalendarBulan";
 import LencanaTakwim from "./Lencana";
@@ -51,12 +51,13 @@ export default function AgendaTakwim({
         <nav className="grid grid-cols-6 gap-1 lg:grid-cols-12" aria-label="Pilih bulan">
           {ringkasan.map((r) => {
             const on = r.bulan === bulan;
+            const puasa = cutiBulan(tahun, r.bulan).some((c) => c.jenis === "puasa");
             return (
               <button
                 key={r.bulan}
                 type="button"
                 aria-pressed={on}
-                aria-label={`${BULAN[r.bulan - 1]}: ${r.bilangan} aktiviti bertarikh${r.ppd ? ", ada yang perlu Tuan PPD" : ""}${r.bulan === bulanIni ? " (bulan ini)" : ""}`}
+                aria-label={`${BULAN[r.bulan - 1]}: ${r.bilangan} aktiviti bertarikh${r.ppd ? ", ada yang perlu Tuan PPD" : ""}${puasa ? ", bulan puasa" : ""}${r.bulan === bulanIni ? " (bulan ini)" : ""}`}
                 onClick={() => onBulan(r.bulan)}
                 className={cn(
                   "relative flex h-12 flex-col items-center justify-center rounded-md border text-xs font-semibold leading-tight",
@@ -70,6 +71,7 @@ export default function AgendaTakwim({
                   {r.bilangan || "–"}
                 </span>
                 {r.ppd ? <span className="absolute right-1 top-0.5 text-[10px] leading-3" aria-hidden>★</span> : null}
+                {puasa ? <span className="absolute inset-x-2 bottom-0.5 h-[3px] rounded-full bg-cyan-400" aria-hidden /> : null}
               </button>
             );
           })}
@@ -180,14 +182,18 @@ export default function AgendaTakwim({
   );
 }
 
-/** Makluman jika tarikh aktiviti jatuh pada cuti Perak: merah = kelepasan am, kuning = cuti sekolah. */
+/** Makluman jika tarikh aktiviti jatuh pada cuti Perak: merah = kelepasan am, kuning = cuti sekolah, biru kehijauan = bulan puasa. */
 function CutiAktiviti({ mula, tamat }: { mula: string; tamat: string }) {
   return cutiDalamJulat(mula, tamat).map((c) => (
     <span
       key={c.mula + c.nama}
       className={cn(
         "mr-1 mt-1 inline-flex items-center gap-1.5 rounded px-1.5 py-0.5 text-xs font-medium leading-4",
-        c.jenis === "umum" ? "bg-rose-50 text-bloom-deep" : "bg-yellow-100 text-yellow-900",
+        c.jenis === "umum"
+            ? "bg-rose-50 text-bloom-deep"
+            : c.jenis === "sekolah"
+              ? "bg-yellow-100 text-yellow-900"
+              : "bg-cyan-100 text-cyan-950",
       )}
     >
       <TitikCuti jenis={c.jenis} />

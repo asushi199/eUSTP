@@ -6,12 +6,14 @@ import { bilHari, hariDalamBulan } from "./takwim";
  * 2027:
  * - Hari kelepasan am: "Jadual Hari Kelepasan Am Persekutuan dan Negeri 2027", BKPP JPM
  *   https://www.kabinet.gov.my/storage/2026/08/HKA_2027.pdf (lajur PERAK)
+ * - Bulan puasa: Awal Ramadan 8 Feb (jadual JPM, *tertakluk kepada perubahan) hingga sehari sebelum Hari Raya Puasa
  * - Cuti sekolah: "Kalendar Akademik Tahun 2027", KPM, Lampiran B & C (Perak = Kumpulan B)
  *   https://www.moe.gov.my/storage/files/shares/Takwim/Takwim%20Persekolahan/Kalendar%20Akademik%20Tahun%202027.pdf
  * - Cuti ganti (kelepasan am jatuh Ahad) TIADA dalam jadual JPM. 8 Feb & 16 Ogos selari dengan kiraan hari
  *   persekolahan KPM (Feb 14 hari, Ogos 19 hari). 8 Jun tidak: KPM masih mengiranya hari sekolah (Jun 17 hari).
  */
-export type JenisCuti = "umum" | "sekolah";
+/** "puasa" = bulan Ramadan: bukan cuti, tetapi kurang sesuai untuk aktiviti. */
+export type JenisCuti = "umum" | "sekolah" | "puasa";
 export type Cuti = {
   mula: string;
   tamat: string;
@@ -31,6 +33,7 @@ const CUTI: Record<number, Cuti[]> = {
     sekolah("2027-02-05", "2027-02-05", "Cuti Tambahan KPM (Tahun Baharu Cina)"),
     umum("2027-02-06", "Tahun Baharu Cina", "2027-02-07"),
     umum("2027-02-08", "Cuti ganti Tahun Baharu Cina"),
+    { mula: "2027-02-08", tamat: "2027-03-09", nama: "Bulan Ramadan (puasa)", jenis: "puasa", bintang: true },
     sekolah("2027-02-09", "2027-02-12", "Cuti Tambahan KPM (Tahun Baharu Cina)"),
     umum("2027-02-24", "Hari Nuzul Al-Quran"),
     sekolah("2027-03-06", "2027-03-14", "Cuti Penggal 1"),

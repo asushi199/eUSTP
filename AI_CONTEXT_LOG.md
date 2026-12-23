@@ -1,5 +1,10 @@
 # AI Context Log — NEXa Manjung
 
+## 2026-12-23 — Takwim USTP: bulan puasa dalam kalendar
+
+- Ramadan 2027 = 8 Feb – 9 Mac (Awal Ramadan daripada jadual JPM, tertakluk kepada perubahan). Warna cyan: petak kalendar,
+  garis bawah pada pemilih bulan, kepala bulan telefon dan label aktiviti. Bukan cuti — tidak dikira dalam "N cuti".
+
 ## 2026-12-23 — Takwim USTP: kalendar cuti Perak
 
 - Paparan **Bulan**: skrin lebar = kalendar dinding (Ahad–Sabtu; kelepasan am merah, cuti sekolah KPM kuning, aktiviti

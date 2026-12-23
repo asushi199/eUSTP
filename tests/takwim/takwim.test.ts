@@ -93,7 +93,7 @@ test("kiraan cuti Perak 2027 sepadan dengan hari persekolahan rasmi KPM (Kumpula
       const d = new Date(t);
       if (d.getUTCDay() % 6 === 0) continue;
       const iso = d.toISOString().slice(0, 10);
-      if (!cutiDalamJulat(iso, iso).some((c) => !negeri.includes(c.nama) && !c.nama.includes("belum disahkan"))) n += 1;
+      if (!cutiDalamJulat(iso, iso).some((c) => c.jenis !== "puasa" && !negeri.includes(c.nama) && !c.nama.includes("belum disahkan"))) n += 1;
     }
     assert.equal(n, jumlah, mula);
   }
@@ -105,6 +105,8 @@ test("kalendar bulan bermula Ahad; cuti merentas bulan muncul pada kedua-dua bul
   assert.equal(mei.flat().filter(Boolean).length, 31);
   for (const b of [5, 6]) assert.ok(cutiBulan(2027, b).some((c) => c.nama === "Cuti Pertengahan Tahun"));
   assert.equal(cutiBulan(2027, 7).length, 0);
+  const puasa = (iso: string) => cutiDalamJulat(iso, iso).some((c) => c.jenis === "puasa");
+  assert.deepEqual(["2027-02-07", "2027-02-08", "2027-03-09", "2027-03-10"].map(puasa), [false, true, true, false]);
 });
 
 test("Gantt: bar kekal dalam carta dan tidak bertindih dalam lorong yang sama", () => {
