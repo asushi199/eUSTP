@@ -20,7 +20,7 @@ const JARAK = 3;
 /**
  * Carta Gantt setahun yang sentiasa muat pada lebar skrin (tiada tatal melintang).
  * Telefon: nama di atas garis masa; skrin lebar: nama di lajur kiri.
- * Program berterusan dilipat di bawah supaya aktiviti bertarikh jelas kelihatan.
+ * Program berterusan disenaraikan selepas aktiviti bertarikh (sentiasa terbuka; hanya agenda bulan yang melipatnya).
  */
 export default function CartaGantt({
   tahun,
@@ -70,16 +70,12 @@ export default function CartaGantt({
       )}
 
       {terus.length > 0 ? (
-        <details className="group border-t border-fog" open={bertarikh.length === 0}>
-          <summary className="flex min-h-[2.75rem] cursor-pointer list-none items-center gap-2 bg-cloud px-4 py-2 text-sm [&::-webkit-details-marker]:hidden">
-            <span className="font-semibold">Program berterusan</span>
-            <span className="text-graphite">{terus.length}</span>
-            <span className="ml-auto text-lg text-graphite transition-transform group-open:rotate-90" aria-hidden>
-              ›
-            </span>
-          </summary>
+        <div>
+          <h2 className="flex items-center gap-2 bg-cloud px-3 py-2.5 text-sm font-semibold">
+            Program berterusan <span className="font-normal text-graphite">{terus.length}</span>
+          </h2>
           <Kumpulan senarai={terus} {...baris} />
-        </details>
+        </div>
       ) : null}
     </section>
   );
