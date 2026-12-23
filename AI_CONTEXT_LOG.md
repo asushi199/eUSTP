@@ -1,5 +1,26 @@
 # AI Context Log — NEXa Manjung
 
+## 2026-12-23 — Takwim USTP (Carta Gantt + agenda) disegerakkan ke Sentra
+
+- **Keputusan pengurusan:** takwim USTP diurus di NEXa sahaja; perubahan dihantar automatik ke Sentra
+  (sehala). Takwim lama (benam Google Calendar dalam Direktori USTP + tetapan `takwim_*`) dimansuhkan.
+- **Halaman `/admin/takwim`** (semua staf boleh lihat; bukan awam): Carta Gantt setahun ikut fokus dan
+  agenda bulan ikut minggu seperti Sentra; carian setahun, tapis fokus / Tuan PPD, tambah, sunting, padam.
+  Admin/Pegawai urus semua; Pentadbir PKG hanya aktiviti yang ditambah sendiri. "Seluruh PPD" = Admin.
+- **DB:** `takwim_aktiviti` + `takwim_sesi` (migrasi `0071_takwim`, RLS tanpa polisi). Satu aktiviti ada
+  banyak sesi: `TARIKH` (dihantar ke Sentra) atau `TEMPOH` (berterusan, Gantt sahaja).
+- **Penyegerakan:** `lib/takwim/sentra.ts` → `POST {SENTRA_SYNC_URL}/api/nexa/takwim` dengan
+  `SENTRA_SYNC_KUNCI` (= `NEXA_SYNC_KUNCI` di Sentra). Satu sesi = satu rekod Sentra, rujukan `nexa:<id>`.
+  `sentra_status` ialah peti keluar: gagal (cth. bilik bertembung) dipapar bersama sebabnya dan boleh
+  "Hantar semula". Tempahan bilik dan pergerakan Tuan PPD dibuat oleh Sentra. Rekod itu baca sahaja di Sentra.
+- **Data 2027:** `scripts/data/takwim-2027.json` (34 aktiviti Daerah daripada lampiran takwim; program Negeri dan
+  Kebangsaan belum bertarikh, tidak diimport) → `npm run db:import-takwim -- <fail> [--dry-run]`. Enam rekod
+  Sentra sedia ada dipaut; dua (GPICT 18 Mac, GPM 24 Mac) dipadam kerana dipinda ke 2 & 3 Feb dalam talian.
+  Empat aktiviti perlu Tuan PPD (JKPA, MJKD, Majlis Aspresiasi, Perak R.E.A.D); GPGD & JU 16 Feb tidak perlu.
+- **Susunan deploy:** (1) Sentra: migrasi 0019 + `NEXA_SYNC_KUNCI` + deploy; (2) NEXa: migrasi 0071 +
+  `SENTRA_SYNC_URL` / `SENTRA_SYNC_KUNCI` + deploy; (3) skrip import.
+- Ujian: `npx tsx --test tests/takwim/takwim.test.ts`; aliran penuh diuji dengan NEXa + Sentra setempat (PGlite).
+
 ## 2026-12-21 — Kunjung Bantu PSS: sesi dibuka/ditutup oleh admin (Tetapan Sesi)
 
 - **Masalah:** sesi yang boleh diisi GPM dikira daripada tahun kalendar (`sesiTerbuka()`), jadi pada

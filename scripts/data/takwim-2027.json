@@ -1,0 +1,642 @@
+{
+ "tahun": 2027,
+ "sentraPadam": [
+  {
+   "id": 350,
+   "nota": "Bengkel GPICT 18 Mac - diganti 2 Feb (dalam talian)"
+  },
+  {
+   "id": 352,
+   "nota": "Bengkel GPM 24 Mac - diganti 3 Feb (dalam talian)"
+  }
+ ],
+ "aktiviti": [
+  {
+   "fokus": "PENGURUSAN",
+   "aktiviti": "Taklimat Pengurusan USTP",
+   "sasaran": "USTP",
+   "lokasi": "CoE",
+   "pelaksana": "USTP",
+   "perluPpd": false,
+   "skop": "sektor",
+   "sesi": [
+    {
+     "jenis": "TARIKH",
+     "mula": "2027-01-04T08:00",
+     "tamat": "2027-01-04T17:00"
+    },
+    {
+     "jenis": "TARIKH",
+     "mula": "2027-03-08T08:00",
+     "tamat": "2027-03-08T17:00"
+    },
+    {
+     "jenis": "TARIKH",
+     "mula": "2027-05-03T08:00",
+     "tamat": "2027-05-03T17:00"
+    },
+    {
+     "jenis": "TARIKH",
+     "mula": "2027-07-05T08:00",
+     "tamat": "2027-07-05T17:00"
+    },
+    {
+     "jenis": "TARIKH",
+     "mula": "2027-09-06T08:00",
+     "tamat": "2027-09-06T17:00"
+    },
+    {
+     "jenis": "TARIKH",
+     "mula": "2027-11-08T08:00",
+     "tamat": "2027-11-08T17:00"
+    }
+   ]
+  },
+  {
+   "fokus": "PENGURUSAN",
+   "aktiviti": "Taklimat JKPA Mengikut Zon CoE",
+   "sasaran": "Pengurusan Tertinggi PPD, PGB",
+   "lokasi": "Atas Talian",
+   "pelaksana": "USTP",
+   "perluPpd": true,
+   "skop": "sektor",
+   "sesi": [
+    {
+     "jenis": "TARIKH",
+     "mula": "2027-01-19T14:00",
+     "tamat": "2027-01-19T17:00",
+     "catatan": "Bil. 1/2027",
+     "sentraId": 342
+    },
+    {
+     "jenis": "TARIKH",
+     "mula": "2027-10-04T14:00",
+     "tamat": "2027-10-04T17:00",
+     "catatan": "Bil. 2/2027",
+     "sentraId": 343
+    }
+   ]
+  },
+  {
+   "fokus": "PENGURUSAN",
+   "aktiviti": "Bengkel Pengukuhan & Pemantapan Digital Guru Penyelaras ICT (GPICT) / Penyelaras DELIMa",
+   "sasaran": "GPICT, GP DELIMa",
+   "lokasi": "Atas Talian",
+   "pelaksana": "SSTP / USTP",
+   "perluPpd": false,
+   "skop": "sektor",
+   "sesi": [
+    {
+     "jenis": "TARIKH",
+     "mula": "2027-02-02T08:00",
+     "tamat": "2027-02-02T17:00"
+    }
+   ]
+  },
+  {
+   "fokus": "PENGURUSAN",
+   "aktiviti": "Bengkel Pengukuhan & Pemantapan Guru Perpustakaan dan Media (GPM)",
+   "sasaran": "GPM",
+   "lokasi": "Atas Talian",
+   "pelaksana": "SSTP / USTP",
+   "perluPpd": false,
+   "skop": "sektor",
+   "sesi": [
+    {
+     "jenis": "TARIKH",
+     "mula": "2027-02-03T08:00",
+     "tamat": "2027-02-03T17:00"
+    }
+   ]
+  },
+  {
+   "fokus": "PENGURUSAN",
+   "aktiviti": "Bengkel Pengurusan Kerja GPGD & JU Daerah Manjung",
+   "sasaran": "GPGD & JU Daerah Manjung",
+   "lokasi": "Atas Talian",
+   "pelaksana": "PPD / USTP",
+   "perluPpd": false,
+   "skop": "sektor",
+   "sesi": [
+    {
+     "jenis": "TARIKH",
+     "mula": "2027-02-16T08:00",
+     "tamat": "2027-02-16T17:00"
+    }
+   ]
+  },
+  {
+   "fokus": "PENGURUSAN",
+   "aktiviti": "Mesyuarat JK Kurikulum Daerah (MJKD)",
+   "sasaran": "Pengurusan Tertinggi PPD, PGB",
+   "lokasi": "Dewan Bestari",
+   "pelaksana": "PPD / USTP",
+   "perluPpd": true,
+   "skop": "sektor",
+   "sesi": [
+    {
+     "jenis": "TARIKH",
+     "mula": "2027-01-20T08:00",
+     "tamat": "2027-01-20T17:00",
+     "catatan": "Bil. 1/2027",
+     "sentraId": 344
+    },
+    {
+     "jenis": "TARIKH",
+     "mula": "2027-10-20T08:00",
+     "tamat": "2027-10-20T17:00",
+     "catatan": "Bil. 2/2027",
+     "sentraId": 345
+    }
+   ]
+  },
+  {
+   "fokus": "PENGURUSAN",
+   "aktiviti": "Majlis Aspresiasi Digital & Sumber Pendidikan Daerah",
+   "sasaran": "Pengurusan Tertinggi PPD, Penerima",
+   "lokasi": "Dewan Bestari",
+   "pelaksana": "USTP",
+   "perluPpd": true,
+   "skop": "sektor",
+   "sesi": [
+    {
+     "jenis": "TARIKH",
+     "mula": "2027-11-04T14:00",
+     "tamat": "2027-11-04T17:00",
+     "sentraId": 346
+    }
+   ]
+  },
+  {
+   "fokus": "UPBP",
+   "aktiviti": "Program Edu Spark CoE: Multi Camera Production (MCP)",
+   "sasaran": "1 sekolah / kelompok CoE",
+   "lokasi": "CoE @ Sekolah",
+   "pelaksana": "USTP / JTK",
+   "perluPpd": false,
+   "skop": "sektor",
+   "sesi": [
+    {
+     "jenis": "TARIKH",
+     "mula": "2027-07-06T08:00",
+     "tamat": "2027-07-08T17:00",
+     "catatan": "CoE Sitiawan, Seri Manjung & Ayer Tawar"
+    },
+    {
+     "jenis": "TARIKH",
+     "mula": "2027-07-14T08:00",
+     "tamat": "2027-07-15T17:00",
+     "catatan": "CoE Beruas & Pantai Remis"
+    }
+   ]
+  },
+  {
+   "fokus": "UPBP",
+   "aktiviti": "Program Edu Spark CoE: Siri Scitok & Video Kreatif Bahasa",
+   "sasaran": "Semua sekolah Daerah Manjung",
+   "lokasi": "Atas Talian",
+   "pelaksana": "USTP / Panitia Sains & Bahasa Daerah Manjung",
+   "perluPpd": false,
+   "skop": "sektor",
+   "sesi": [
+    {
+     "jenis": "TEMPOH",
+     "mula": "2027-01-01T00:00",
+     "tamat": "2027-12-31T23:59"
+    }
+   ]
+  },
+  {
+   "fokus": "UPBP",
+   "aktiviti": "Bengkel Penghasilan Kandungan Digital Berkualiti (AI)",
+   "sasaran": "Guru Pemulihan & PPKI - SK, SJKC, SJKT & SMK",
+   "lokasi": "CoE masing-masing",
+   "pelaksana": "USTP / GPGD / JU",
+   "perluPpd": false,
+   "skop": "sektor",
+   "sesi": [
+    {
+     "jenis": "TARIKH",
+     "mula": "2027-04-01T08:00",
+     "tamat": "2027-04-01T17:00"
+    }
+   ]
+  },
+  {
+   "fokus": "UPBP",
+   "aktiviti": "Program Siri 'Video Inspirasi Pengajaran' - VIP@USTP #GuruManjungkuHebat",
+   "sasaran": "Semua sekolah",
+   "lokasi": "Atas Talian",
+   "pelaksana": "GPGD / JU",
+   "perluPpd": false,
+   "skop": "sektor",
+   "sesi": [
+    {
+     "jenis": "TEMPOH",
+     "mula": "2027-01-01T00:00",
+     "tamat": "2027-12-31T23:59"
+    }
+   ]
+  },
+  {
+   "fokus": "UPBP",
+   "aktiviti": "Siri Podcast #AnakManjungkuHebat",
+   "sasaran": "Guru & murid terpilih (Akademik / HEM / Koko)",
+   "lokasi": "CoE",
+   "pelaksana": "Guru / Murid (Akademik / HEM / Koko)",
+   "perluPpd": false,
+   "skop": "sektor",
+   "sesi": [
+    {
+     "jenis": "TEMPOH",
+     "mula": "2027-01-01T00:00",
+     "tamat": "2027-12-31T23:59"
+    }
+   ]
+  },
+  {
+   "fokus": "UPBP",
+   "aktiviti": "Program Etika Siber Nasional (ESN)",
+   "sasaran": "SR: Tahun 3 & 6, SM: Tingkatan 2 & 4",
+   "lokasi": "Atas Talian",
+   "pelaksana": "SSTP / USTP / JU ESN",
+   "perluPpd": false,
+   "skop": "sektor",
+   "sesi": [
+    {
+     "jenis": "TEMPOH",
+     "mula": "2027-06-01T00:00",
+     "tamat": "2027-12-31T23:59"
+    }
+   ]
+  },
+  {
+   "fokus": "UPBP",
+   "aktiviti": "Program Pemantapan DCS 1.0",
+   "sasaran": "SR: Tahun 6, SM: Tingkatan 3 & 5",
+   "lokasi": "Atas Talian",
+   "pelaksana": "USTP",
+   "perluPpd": false,
+   "skop": "sektor",
+   "sesi": [
+    {
+     "jenis": "TEMPOH",
+     "mula": "2027-04-01T00:00",
+     "tamat": "2027-12-31T23:59"
+    }
+   ]
+  },
+  {
+   "fokus": "UPTP",
+   "aktiviti": "Program Edu Spark CoE: Humanoid & AI Robotik",
+   "sasaran": "8 sekolah / daerah",
+   "lokasi": "CoE @ Sekolah",
+   "pelaksana": "USTP / SISC+ TVET / JU RBT",
+   "perluPpd": false,
+   "skop": "sektor",
+   "sesi": [
+    {
+     "jenis": "TEMPOH",
+     "mula": "2027-03-08T00:00",
+     "tamat": "2027-04-11T23:59"
+    },
+    {
+     "jenis": "TARIKH",
+     "mula": "2027-06-16T08:00",
+     "tamat": "2027-06-18T17:00"
+    },
+    {
+     "jenis": "TARIKH",
+     "mula": "2027-06-21T08:00",
+     "tamat": "2027-06-22T17:00"
+    }
+   ]
+  },
+  {
+   "fokus": "UPTP",
+   "aktiviti": "Program Edu Spark CoE: Rekaedukit",
+   "sasaran": "1 sekolah / kelompok CoE",
+   "lokasi": "CoE @ Sekolah",
+   "pelaksana": "USTP / SISC+ TVET / JU RBT",
+   "perluPpd": false,
+   "skop": "sektor",
+   "sesi": [
+    {
+     "jenis": "TEMPOH",
+     "mula": "2027-03-08T00:00",
+     "tamat": "2027-04-11T23:59"
+    }
+   ]
+  },
+  {
+   "fokus": "UPTP",
+   "aktiviti": "Program Edu Spark CoE: Pencetak 3D",
+   "sasaran": "4 sekolah / kelompok CoE",
+   "lokasi": "CoE @ Sekolah",
+   "pelaksana": "USTP / JTK / JU RBT",
+   "perluPpd": false,
+   "skop": "sektor",
+   "sesi": [
+    {
+     "jenis": "TARIKH",
+     "mula": "2027-04-07T08:00",
+     "tamat": "2027-04-08T17:00",
+     "catatan": "CoE Beruas & Pantai Remis"
+    },
+    {
+     "jenis": "TARIKH",
+     "mula": "2027-04-13T08:00",
+     "tamat": "2027-04-15T17:00",
+     "catatan": "CoE Ayer Tawar, Seri Manjung & Sitiawan"
+    }
+   ]
+  },
+  {
+   "fokus": "UPTP",
+   "aktiviti": "Program Edu Spark CoE: Asas Drone",
+   "sasaran": "5 sekolah / kelompok CoE",
+   "lokasi": "CoE @ Sekolah",
+   "pelaksana": "USTP / JTK / JU RBT",
+   "perluPpd": false,
+   "skop": "sektor",
+   "sesi": [
+    {
+     "jenis": "TARIKH",
+     "mula": "2027-05-04T08:00",
+     "tamat": "2027-05-06T17:00",
+     "catatan": "CoE Sitiawan, Seri Manjung & Ayer Tawar"
+    },
+    {
+     "jenis": "TARIKH",
+     "mula": "2027-05-12T08:00",
+     "tamat": "2027-05-13T17:00",
+     "catatan": "CoE Beruas & Pantai Remis"
+    }
+   ]
+  },
+  {
+   "fokus": "UPTP",
+   "aktiviti": "Program Edu Spark CoE: Asas VR",
+   "sasaran": "1 sekolah / kelompok CoE",
+   "lokasi": "CoE @ Sekolah",
+   "pelaksana": "USTP / JTK",
+   "perluPpd": false,
+   "skop": "sektor",
+   "sesi": [
+    {
+     "jenis": "TARIKH",
+     "mula": "2027-06-15T08:00",
+     "tamat": "2027-06-17T17:00",
+     "catatan": "CoE Sitiawan, Seri Manjung & Ayer Tawar"
+    },
+    {
+     "jenis": "TARIKH",
+     "mula": "2027-06-23T08:00",
+     "tamat": "2027-06-24T17:00",
+     "catatan": "CoE Beruas & Pantai Remis"
+    }
+   ]
+  },
+  {
+   "fokus": "UPSP",
+   "aktiviti": "Bengkel Pengurusan Kerja JU Pemerkasaan Bacaan Daerah Manjung",
+   "sasaran": "JU",
+   "lokasi": "Bersemuka",
+   "pelaksana": "USTP",
+   "perluPpd": false,
+   "skop": "sektor",
+   "sesi": [
+    {
+     "jenis": "TARIKH",
+     "mula": "2027-04-27T08:00",
+     "tamat": "2027-04-27T17:00"
+    }
+   ]
+  },
+  {
+   "fokus": "UPSP",
+   "aktiviti": "Bengkel Pengkarya Muda (Penulisan Cerpen Efektif)",
+   "sasaran": "Semua SMK Daerah Manjung",
+   "lokasi": "Atas Talian",
+   "pelaksana": "USTP / SISC+ Bahasa / Penceramah jemputan",
+   "perluPpd": false,
+   "skop": "sektor",
+   "sesi": [
+    {
+     "jenis": "TARIKH",
+     "mula": "2027-05-10T08:00",
+     "tamat": "2027-05-10T17:00"
+    }
+   ]
+  },
+  {
+   "fokus": "UPSP",
+   "aktiviti": "Bengkel Protégé Pembaca Bestari (NILAM)",
+   "sasaran": "Calon yang berpotensi daripada sekolah",
+   "lokasi": "Atas Talian",
+   "pelaksana": "USTP / SISC+ Bahasa / Penceramah jemputan",
+   "perluPpd": false,
+   "skop": "sektor",
+   "sesi": [
+    {
+     "jenis": "TARIKH",
+     "mula": "2027-05-11T08:00",
+     "tamat": "2027-05-11T17:00"
+    }
+   ]
+  },
+  {
+   "fokus": "UPSP",
+   "aktiviti": "Bengkel Protégé Bicara Buku",
+   "sasaran": "Calon yang berpotensi daripada sekolah",
+   "lokasi": "Atas Talian",
+   "pelaksana": "USTP / SISC+ Bahasa / Penceramah jemputan",
+   "perluPpd": false,
+   "skop": "sektor",
+   "sesi": [
+    {
+     "jenis": "TARIKH",
+     "mula": "2027-05-11T08:00",
+     "tamat": "2027-05-11T17:00"
+    }
+   ]
+  },
+  {
+   "fokus": "UPSP",
+   "aktiviti": "Perak R.E.A.D 2027 (Jom Baca Bersama 10 Minit)",
+   "sasaran": "Warga pendidikan Manjung",
+   "lokasi": "Lokasi masing-masing",
+   "pelaksana": "SSTP / USTP",
+   "perluPpd": true,
+   "skop": "ppd",
+   "sesi": [
+    {
+     "jenis": "TARIKH",
+     "mula": "2027-04-23T11:00",
+     "tamat": "2027-04-23T11:10",
+     "sentraId": 349
+    }
+   ]
+  },
+  {
+   "fokus": "UPSP",
+   "aktiviti": "Kutipan Data Ains / Nilam Fasa 1",
+   "sasaran": "Semua sekolah Daerah Manjung",
+   "lokasi": "Atas Talian",
+   "pelaksana": "USTP",
+   "perluPpd": false,
+   "skop": "sektor",
+   "sesi": [
+    {
+     "jenis": "TEMPOH",
+     "mula": "2027-06-01T00:00",
+     "tamat": "2027-06-30T23:59"
+    }
+   ]
+  },
+  {
+   "fokus": "UPSP",
+   "aktiviti": "Kutipan Data Ains / Nilam Fasa 2",
+   "sasaran": "Semua sekolah Daerah Manjung",
+   "lokasi": "Atas Talian",
+   "pelaksana": "USTP",
+   "perluPpd": false,
+   "skop": "sektor",
+   "sesi": [
+    {
+     "jenis": "TEMPOH",
+     "mula": "2027-11-01T00:00",
+     "tamat": "2027-11-30T23:59"
+    }
+   ]
+  },
+  {
+   "fokus": "UPSP",
+   "aktiviti": "Pertandingan Tokoh Nilam Daerah (Berdasarkan Rekod Ains)",
+   "sasaran": "Semua sekolah Daerah Manjung",
+   "lokasi": "Atas Talian",
+   "pelaksana": "USTP",
+   "perluPpd": false,
+   "skop": "sektor",
+   "sesi": [
+    {
+     "jenis": "TEMPOH",
+     "mula": "2027-12-01T00:00",
+     "tamat": "2027-12-31T23:59"
+    }
+   ]
+  },
+  {
+   "fokus": "KIP",
+   "aktiviti": "Bengkel Tatakelola Aset, Perolehan & Penyelenggaraan USTP Daerah Manjung",
+   "sasaran": "USTP Daerah Manjung",
+   "lokasi": "Bersemuka",
+   "pelaksana": "Unit KIP",
+   "perluPpd": false,
+   "skop": "sektor",
+   "sesi": [
+    {
+     "jenis": "TARIKH",
+     "mula": "2027-01-18T08:00",
+     "tamat": "2027-01-19T17:00"
+    }
+   ]
+  },
+  {
+   "fokus": "KHIDMAT_BANTU",
+   "aktiviti": "Khidmat Bantu Media & Pembangunan Bahan Digital",
+   "sasaran": "102 sekolah",
+   "lokasi": "",
+   "pelaksana": "USTP",
+   "perluPpd": false,
+   "skop": "sektor",
+   "sesi": [
+    {
+     "jenis": "TEMPOH",
+     "mula": "2027-01-01T00:00",
+     "tamat": "2027-12-31T23:59"
+    }
+   ]
+  },
+  {
+   "fokus": "KHIDMAT_BANTU",
+   "aktiviti": "Khidmat Bantu Teknologi Pendidikan & Pelantar Digital",
+   "sasaran": "102 sekolah",
+   "lokasi": "",
+   "pelaksana": "USTP",
+   "perluPpd": false,
+   "skop": "sektor",
+   "sesi": [
+    {
+     "jenis": "TEMPOH",
+     "mula": "2027-01-01T00:00",
+     "tamat": "2027-12-31T23:59"
+    }
+   ]
+  },
+  {
+   "fokus": "KHIDMAT_BANTU",
+   "aktiviti": "Khidmat Bantu Pengurusan Sumber Pendidikan",
+   "sasaran": "102 sekolah",
+   "lokasi": "",
+   "pelaksana": "USTP",
+   "perluPpd": false,
+   "skop": "sektor",
+   "sesi": [
+    {
+     "jenis": "TEMPOH",
+     "mula": "2027-01-01T00:00",
+     "tamat": "2027-12-31T23:59"
+    }
+   ]
+  },
+  {
+   "fokus": "PERTANDINGAN",
+   "aktiviti": "Pertandingan Tokoh Pembaca Bestari Zon/Daerah",
+   "sasaran": "4 sekolah / kelompok CoE",
+   "lokasi": "CoE",
+   "pelaksana": "USTP / Juri jemputan",
+   "perluPpd": false,
+   "skop": "sektor",
+   "sesi": [
+    {
+     "jenis": "TARIKH",
+     "mula": "2027-06-22T08:00",
+     "tamat": "2027-06-24T17:00"
+    }
+   ]
+  },
+  {
+   "fokus": "PERTANDINGAN",
+   "aktiviti": "Pertandingan Bicara Buku Zon/Daerah",
+   "sasaran": "4 sekolah / kelompok CoE",
+   "lokasi": "CoE",
+   "pelaksana": "USTP / Juri jemputan",
+   "perluPpd": false,
+   "skop": "sektor",
+   "sesi": [
+    {
+     "jenis": "TARIKH",
+     "mula": "2027-06-22T08:00",
+     "tamat": "2027-06-24T17:00"
+    }
+   ]
+  },
+  {
+   "fokus": "PERTANDINGAN",
+   "aktiviti": "Pertandingan Pengkarya Muda Zon/Daerah",
+   "sasaran": "4 sekolah / kelompok CoE",
+   "lokasi": "CoE",
+   "pelaksana": "USTP / Juri jemputan",
+   "perluPpd": false,
+   "skop": "sektor",
+   "sesi": [
+    {
+     "jenis": "TARIKH",
+     "mula": "2027-06-22T08:00",
+     "tamat": "2027-06-24T17:00"
+    }
+   ]
+  }
+ ]
+}

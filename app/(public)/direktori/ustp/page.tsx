@@ -4,7 +4,6 @@ import DirectoryViewerBar from "@/components/direktori/DirectoryViewerBar";
 import PageHeader from "@/components/PageHeader";
 import PublicPageShell from "@/components/PublicPageShell";
 import PegawaiGrid from "@/components/maklumat/PegawaiGrid";
-import TakwimEmbed from "@/components/maklumat/TakwimEmbed";
 import { getDirectoryContactAccess } from "@/lib/direktori/access";
 import { driveFilePreviewUrl } from "@/lib/kandungan/embed-urls";
 import { getSettings, listPegawaiAktif } from "@/lib/maklumat/queries";
@@ -16,7 +15,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Direktori USTP — NEXa Manjung",
   description:
-    "Carta organisasi, maklumat PKG/CoE, takwim dan pegawai Unit Sumber Teknologi Pendidikan PPD Manjung.",
+    "Carta organisasi, maklumat PKG/CoE dan pegawai Unit Sumber Teknologi Pendidikan PPD Manjung.",
 };
 
 /** Imej tetapan: laluan tempatan (public/) → <img>; pautan Drive → iframe preview. */
@@ -51,7 +50,7 @@ export default async function DirektoriUstpPage() {
           eyebrow="CoE Directory"
           title="Direktori USTP"
           accent={accent}
-          description="Carta organisasi, maklumat PKG/CoE, takwim dan senarai pegawai USTP."
+          description="Carta organisasi, maklumat PKG/CoE dan senarai pegawai USTP."
         />
         <div className="mt-8 rounded-xl border hairline bg-white px-4 py-5 sm:flex sm:items-center sm:justify-between sm:gap-4">
           <p className="text-sm leading-relaxed text-graphite">
@@ -75,8 +74,6 @@ export default async function DirektoriUstpPage() {
       "pkg_image_url",
       "pkg_title",
       "pkg_blurb",
-      "takwim_embed_url",
-      "takwim_title",
     ]),
     listPegawaiAktif(),
   ]);
@@ -92,7 +89,7 @@ export default async function DirektoriUstpPage() {
         eyebrow="CoE Directory"
         title="Direktori USTP"
         accent={accent}
-        description="Organisasi, kemudahan dan takwim Unit Sumber Teknologi Pendidikan PPD Manjung."
+        description="Organisasi dan kemudahan Unit Sumber Teknologi Pendidikan PPD Manjung."
       />
 
       {access.authKind === "moe-dl" ? (
@@ -122,10 +119,6 @@ export default async function DirektoriUstpPage() {
             </div>
           </section>
         ) : null}
-      </div>
-
-      <div className="mt-4">
-        <TakwimEmbed embedUrl={s("takwim_embed_url")} title={s("takwim_title")} />
       </div>
 
       {senaraiPegawai.length > 0 ? (

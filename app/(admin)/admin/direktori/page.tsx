@@ -26,7 +26,7 @@ export default async function AdminDirektoriHubPage() {
     {
       href: "/admin/direktori/tetapan",
       title: "Tetapan USTP",
-      description: "Carta organisasi, imej PKG dan takwim Direktori USTP.",
+      description: "Carta organisasi dan imej PKG Direktori USTP.",
     },
   ];
 
