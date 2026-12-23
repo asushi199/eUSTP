@@ -11,8 +11,8 @@ export default function LencanaTakwim({
   return (
     <>
       {a.perluPpd ? (
-        <span className={`${kelas} bg-amber-100 text-amber-900`} title="Memerlukan kehadiran Tuan PPD">
-          Tuan PPD
+        <span className={`${kelas} bg-ink text-white`} title="Memerlukan kehadiran Tuan PPD">
+          ★ Tuan PPD
         </span>
       ) : null}
       {a.skop === "ppd" ? (

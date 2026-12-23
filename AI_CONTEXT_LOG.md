@@ -1,5 +1,14 @@
 # AI Context Log — NEXa Manjung
 
+## 2026-12-23 — Takwim USTP: kalendar cuti Perak
+
+- Paparan **Bulan**: skrin lebar = kalendar dinding (Ahad–Sabtu; kelepasan am merah, cuti sekolah KPM kuning, aktiviti
+  ikut warna fokus); telefon/tablet = cuti dilipat dalam kepala bulan senarai aktiviti ("N cuti ›"), ketik untuk membuka. Aktiviti pada hari cuti diberi label cuti itu (aktiviti USTP semasa cuti sekolah tiada masalah — makluman sahaja).
+  Penanda "perlu Tuan PPD" kini ★ hitam (bukan kuning) supaya tidak keliru dengan cuti sekolah.
+- Data statik `lib/takwim/cuti.ts` (0 egress) disalin daripada jadual HKA 2027 (JPM) dan Kalendar Akademik 2027 KPM
+  (Kumpulan B). **Kemas kini setahun sekali.** Ujian membandingkan kiraan hari persekolahan dengan jadual KPM.
+- Cuti ganti 8 Jun 2027 ditanda "belum disahkan": tiada dalam jadual JPM dan KPM mengiranya hari sekolah.
+
 ## 2026-12-23 — Takwim USTP: susun atur telefon
 
 - `/admin/takwim` kini dibuka pada paparan **Bulan**: pemilih 12 bulan (bilangan aktiviti bertarikh; titik kuning =

@@ -12,7 +12,9 @@ import {
   type AktivitiTakwim,
   type RingkasanBulan,
 } from "@/lib/takwim/takwim";
+import { cutiDalamJulat } from "@/lib/takwim/cuti";
 import Berterusan from "./Berterusan";
+import KalendarBulan, { KepalaBulan, TitikCuti } from "./KalendarBulan";
 import LencanaTakwim from "./Lencana";
 
 type Kumpulan = { bulan: number } & ReturnType<typeof agendaBulan>;
@@ -23,6 +25,7 @@ export default function AgendaTakwim({
   onBulan,
   modCarian,
   kumpulan,
+  senarai,
   ringkasan,
   berterusan,
   hariIni,
@@ -33,6 +36,7 @@ export default function AgendaTakwim({
   onBulan: (b: number) => void;
   modCarian: boolean;
   kumpulan: Kumpulan[];
+  senarai: AktivitiTakwim[];
   ringkasan: RingkasanBulan[];
   /** Padanan carian yang tiada tarikh tertentu. */
   berterusan: AktivitiTakwim[];
@@ -65,11 +69,15 @@ export default function AgendaTakwim({
                 <span className={cn("text-[11px] font-medium tabular-nums", on ? "text-white/80" : "text-graphite")}>
                   {r.bilangan || "–"}
                 </span>
-                {r.ppd ? <span className="absolute right-1 top-1 h-1.5 w-1.5 rounded-full bg-amber-500" aria-hidden /> : null}
+                {r.ppd ? <span className="absolute right-1 top-0.5 text-[10px] leading-3" aria-hidden>★</span> : null}
               </button>
             );
           })}
         </nav>
+      )}
+
+      {modCarian ? null : (
+        <KalendarBulan tahun={tahun} bulan={bulan} senarai={senarai} hariIni={hariIni} onPilih={onPilih} />
       )}
 
       {modCarian && kumpulan.length === 0 && berterusan.length === 0 ? (
@@ -79,12 +87,11 @@ export default function AgendaTakwim({
       {kumpulan.map((g) => (
         <section key={g.bulan} className="space-y-3">
           <div className="card overflow-hidden">
-            <h2 className="flex items-baseline justify-between gap-3 px-4 py-3 text-base font-semibold">
-              {BULAN[g.bulan - 1]} {tahun}
-              <span className="text-xs font-normal text-graphite">
-                {g.bilangan} {modCarian ? "padanan" : "aktiviti bertarikh"}
-              </span>
-            </h2>
+            <KepalaBulan
+              tahun={tahun}
+              bulan={g.bulan}
+              bilangan={`${g.bilangan} ${modCarian ? "padanan" : "aktiviti"}`}
+            />
             {g.minggu.length === 0 ? (
               <div className="border-t border-fog px-4 py-5 text-sm text-graphite">
                 <p>Tiada aktiviti bertarikh pada bulan ini.</p>
@@ -146,6 +153,7 @@ export default function AgendaTakwim({
                                       .filter(Boolean)
                                       .join(" · ")}
                                   </span>
+                                  <CutiAktiviti mula={sesi.mula} tamat={sesi.tamat} />
                                 </span>
                                 <span className="flex shrink-0 flex-wrap gap-1 empty:hidden">
                                   <LencanaTakwim aktiviti={a} />
@@ -170,4 +178,20 @@ export default function AgendaTakwim({
       ) : null}
     </div>
   );
+}
+
+/** Makluman jika tarikh aktiviti jatuh pada cuti Perak: merah = kelepasan am, kuning = cuti sekolah. */
+function CutiAktiviti({ mula, tamat }: { mula: string; tamat: string }) {
+  return cutiDalamJulat(mula, tamat).map((c) => (
+    <span
+      key={c.mula + c.nama}
+      className={cn(
+        "mr-1 mt-1 inline-flex items-center gap-1.5 rounded px-1.5 py-0.5 text-xs font-medium leading-4",
+        c.jenis === "umum" ? "bg-rose-50 text-bloom-deep" : "bg-yellow-100 text-yellow-900",
+      )}
+    >
+      <TitikCuti jenis={c.jenis} />
+      {c.nama}
+    </span>
+  ));
 }
