@@ -12,6 +12,8 @@ const HARI = ["Ahad", "Isnin", "Selasa", "Rabu", "Khamis", "Jumaat", "Sabtu"];
  */
 export function KepalaBulan({ tahun, bulan, bilangan }: { tahun: number; bulan: number; bilangan: string }) {
   const cuti = cutiBulan(tahun, bulan);
+  const puasa = cuti.some((c) => c.jenis === "puasa");
+  const bilCuti = cuti.filter((c) => c.jenis !== "puasa").length;
   const tajuk = `${BULAN[bulan - 1]} ${tahun}`;
   const kanan = <span className="ml-auto text-xs font-normal text-graphite">{bilangan}</span>;
   return (
@@ -25,7 +27,7 @@ export function KepalaBulan({ tahun, bulan, bilangan }: { tahun: number; bulan: 
           <summary className="flex min-h-[3rem] cursor-pointer list-none items-center gap-2 px-4 py-2 text-base font-semibold [&::-webkit-details-marker]:hidden">
             {tajuk}
             <span className="inline-flex items-center gap-1 rounded-full bg-cloud px-2 py-0.5 text-xs font-semibold text-ink">
-              {cuti.length} cuti
+              {bilCuti} cuti{puasa ? " · puasa" : ""}
               <span className="transition-transform group-open:rotate-90" aria-hidden>
                 ›
               </span>
@@ -33,7 +35,7 @@ export function KepalaBulan({ tahun, bulan, bilangan }: { tahun: number; bulan: 
             {kanan}
           </summary>
           <div className="border-t border-fog px-4 py-3">
-            <h3 className="text-xs font-semibold text-graphite">Cuti Perak</h3>
+            <h3 className="text-xs font-semibold text-graphite">{puasa ? "Cuti Perak & bulan puasa" : "Cuti Perak"}</h3>
             <ul className="mt-1.5 space-y-1">
               {cuti.map((c) => (
                 <li key={c.mula + c.nama} className="flex items-baseline gap-2 text-[13px] leading-5">
@@ -96,7 +98,9 @@ export default function KalendarBulan({
             <tr key={i}>
               {minggu.map((tarikh, j) => {
                 if (!tarikh) return <td key={j} className="border border-fog bg-cloud/50 first:border-l-0 last:border-r-0" />;
-                const cuti = cutiDalamJulat(tarikh, tarikh);
+                const semua = cutiDalamJulat(tarikh, tarikh);
+                const cuti = semua.filter((c) => c.jenis !== "puasa");
+                const puasa = semua.length > cuti.length;
                 const umum = cuti.some((c) => c.jenis === "umum");
                 const item = bertarikh.filter(
                   ({ sesi }) => sesi.mula.slice(0, 10) <= tarikh && sesi.tamat.slice(0, 10) >= tarikh,
@@ -106,7 +110,7 @@ export default function KalendarBulan({
                     key={j}
                     className={cn(
                       "h-28 border border-fog p-1.5 align-top first:border-l-0 last:border-r-0",
-                      umum ? "bg-rose-50" : cuti.length > 0 && "bg-yellow-100",
+                      umum ? "bg-rose-50" : cuti.length > 0 ? "bg-yellow-100" : puasa && "bg-cyan-50",
                     )}
                   >
                     <span
@@ -118,6 +122,11 @@ export default function KalendarBulan({
                     >
                       {Number(tarikh.slice(8))}
                     </span>
+                    {puasa ? (
+                      <span className="float-right rounded bg-cyan-200 px-1.5 py-0.5 text-[10px] font-semibold leading-tight text-cyan-950">
+                        Puasa
+                      </span>
+                    ) : null}
                     {cuti.map((c) => (
                       <span
                         key={c.nama}
@@ -153,9 +162,15 @@ export default function KalendarBulan({
   );
 }
 
+const WARNA_TITIK: Record<Cuti["jenis"], string> = {
+  umum: "bg-bloom-deep",
+  sekolah: "bg-yellow-400",
+  puasa: "bg-cyan-400",
+};
+
 export function TitikCuti({ jenis }: { jenis: Cuti["jenis"] }) {
   return (
-    <span className={cn("h-2 w-2 shrink-0 rounded-full", jenis === "umum" ? "bg-bloom-deep" : "bg-yellow-400")} aria-hidden />
+    <span className={cn("h-2 w-2 shrink-0 rounded-full", WARNA_TITIK[jenis])} aria-hidden />
   );
 }
 
@@ -168,6 +183,11 @@ function Petunjuk({ cuti, className }: { cuti: Cuti[]; className?: string }) {
       <span className="inline-flex items-center gap-1.5">
         <TitikCuti jenis="sekolah" /> Cuti sekolah KPM
       </span>
+      {cuti.some((c) => c.jenis === "puasa") ? (
+        <span className="inline-flex items-center gap-1.5">
+          <TitikCuti jenis="puasa" /> Bulan puasa
+        </span>
+      ) : null}
       {cuti.some((c) => c.bintang) ? <span>* Tertakluk kepada perubahan</span> : null}
     </p>
   );
