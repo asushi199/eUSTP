@@ -18,6 +18,7 @@ import {
   type AktivitiTakwim,
   type SesiTakwim,
 } from "../../lib/takwim/takwim";
+import { cutiBulan, cutiDalamJulat, petakBulan } from "../../lib/takwim/cuti";
 
 let id = 0;
 const sesi = (mula: string, tamat = mula, jenis: SesiTakwim["jenis"] = "TARIKH"): SesiTakwim => ({
@@ -74,6 +75,36 @@ test("ringkasan bulan mengira aktiviti bertarikh sahaja; berterusan = tiada tari
   assert.deepEqual(r[2], { bulan: 3, bilangan: 0, ppd: false });
   assert.equal(berterusan(terus), true);
   assert.equal(berterusan(campur), false);
+});
+
+test("kiraan cuti Perak 2027 sepadan dengan hari persekolahan rasmi KPM (Kumpulan B)", () => {
+  // KPM tidak menolak kelepasan am negeri (berbeza antara negeri) dan cuti ganti 8 Jun yang belum disahkan.
+  const negeri = ["Tahun Baharu", "Hari Thaipusam", "Hari Nuzul Al-Quran", "Hari Keputeraan Sultan Perak"];
+  const rasmi: [string, string, number][] = [
+    ["2027-01-04", "2027-01-31", 20], ["2027-02-01", "2027-02-28", 14], ["2027-03-01", "2027-03-05", 5],
+    ["2027-03-15", "2027-03-31", 13], ["2027-04-01", "2027-04-30", 22], ["2027-05-01", "2027-05-21", 10],
+    ["2027-06-07", "2027-06-30", 17], ["2027-07-01", "2027-07-31", 22], ["2027-08-01", "2027-08-27", 19],
+    ["2027-09-06", "2027-09-30", 18], ["2027-10-01", "2027-10-31", 18], ["2027-11-01", "2027-11-30", 22],
+    ["2027-12-01", "2027-12-03", 3],
+  ];
+  for (const [mula, tamat, jumlah] of rasmi) {
+    let n = 0;
+    for (let t = Date.parse(mula); t <= Date.parse(tamat); t += 86_400_000) {
+      const d = new Date(t);
+      if (d.getUTCDay() % 6 === 0) continue;
+      const iso = d.toISOString().slice(0, 10);
+      if (!cutiDalamJulat(iso, iso).some((c) => !negeri.includes(c.nama) && !c.nama.includes("belum disahkan"))) n += 1;
+    }
+    assert.equal(n, jumlah, mula);
+  }
+});
+
+test("kalendar bulan bermula Ahad; cuti merentas bulan muncul pada kedua-dua bulan", () => {
+  const mei = petakBulan(2027, 5);
+  assert.equal(mei[0][6], "2027-05-01"); // Sabtu
+  assert.equal(mei.flat().filter(Boolean).length, 31);
+  for (const b of [5, 6]) assert.ok(cutiBulan(2027, b).some((c) => c.nama === "Cuti Pertengahan Tahun"));
+  assert.equal(cutiBulan(2027, 7).length, 0);
 });
 
 test("Gantt: bar kekal dalam carta dan tidak bertindih dalam lorong yang sama", () => {

@@ -110,7 +110,7 @@ function Kumpulan({ senarai, ...p }: PropBaris & { senarai: AktivitiTakwim[] }) 
                 <span className="flex items-start gap-2 px-3 pt-2 text-[13px] leading-snug lg:w-72 lg:shrink-0 lg:items-center lg:py-2 lg:text-xs">
                   <span className="min-w-0 flex-1 break-words">{a.aktiviti}</span>
                   {a.perluPpd ? (
-                    <span className="shrink-0 rounded bg-amber-100 px-1 text-[10px] font-bold leading-4 text-amber-900">PPD</span>
+                    <span className="shrink-0 rounded bg-ink px-1 text-[10px] font-bold leading-4 text-white">★ PPD</span>
                   ) : null}
                 </span>
                 <span className="block px-2 lg:hidden">

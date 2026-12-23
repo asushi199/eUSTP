@@ -111,7 +111,7 @@ export default function TakwimKlien({
           <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">Takwim USTP {tahun}</h1>
           <p className="mt-0.5 text-xs text-graphite sm:text-sm">
             {senarai.length} aktiviti ·{" "}
-            <span className="mr-1 inline-block h-1.5 w-1.5 rounded-full bg-amber-500 align-middle" aria-hidden />
+            <span className="mr-0.5 text-ink" aria-hidden>★</span>
             {senarai.filter((a) => a.perluPpd).length} perlu Tuan PPD
           </p>
         </div>
@@ -270,6 +270,7 @@ export default function TakwimKlien({
           onBulan={setBulan}
           modCarian={modCarian}
           kumpulan={bulanDipapar}
+          senarai={ditapis}
           ringkasan={ringkasan}
           berterusan={modCarian ? ditapis.filter(berterusan) : []}
           hariIni={hariIni}
