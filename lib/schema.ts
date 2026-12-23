@@ -2142,3 +2142,69 @@ export const mbDraf = pgTable(
     pk: primaryKey({ columns: [t.borangId, t.schoolCode] }),
   }),
 );
+
+/* ==================== Takwim USTP ==================== */
+
+/** Satu aktiviti takwim USTP (diurus di /admin/takwim). Tarikh sebenar dalam `takwim_sesi`. */
+export const takwimAktiviti = pgTable(
+  "takwim_aktiviti",
+  {
+    id: serial("id").primaryKey(),
+    tahun: integer("tahun").notNull(),
+    /** Kod fokus — `FOKUS` dalam lib/takwim/takwim.ts. */
+    fokus: text("fokus").notNull(),
+    /** DAERAH | NEGERI | KEBANGSAAN */
+    peringkat: text("peringkat").notNull().default("DAERAH"),
+    aktiviti: text("aktiviti").notNull(),
+    sasaran: text("sasaran").notNull().default(""),
+    lokasi: text("lokasi").notNull().default(""),
+    pelaksana: text("pelaksana").notNull().default(""),
+    /** Perlu kehadiran Tuan PPD — Sentra mencipta pergerakan Tuan PPD secara automatik. */
+    perluPpd: boolean("perlu_ppd").notNull().default(false),
+    /** 'ppd' = aktiviti seluruh PPD (Admin sahaja boleh tetapkan). */
+    skop: text("skop").$type<"sektor" | "ppd">().notNull().default("sektor"),
+    kategori: text("kategori").$type<"rancangan" | "tambahan">().notNull().default("tambahan"),
+    createdByUserId: integer("created_by_user_id").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    aktif: boolean("aktif").notNull().default(true),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => ({
+    tahunIdx: index("takwim_aktiviti_tahun_idx").on(t.tahun),
+  }),
+);
+
+/**
+ * Sesi (tarikh) sesuatu aktiviti. TARIKH disegerakkan ke Sentra satu demi satu;
+ * TEMPOH (berterusan berminggu/berbulan) hanya untuk Carta Gantt.
+ * Dipadam = `aktif=false` supaya pemadaman di Sentra boleh dicuba semula.
+ */
+export const takwimSesi = pgTable(
+  "takwim_sesi",
+  {
+    id: serial("id").primaryKey(),
+    aktivitiId: integer("aktiviti_id")
+      .notNull()
+      .references(() => takwimAktiviti.id, { onDelete: "cascade" }),
+    jenis: text("jenis").$type<"TARIKH" | "TEMPOH">().notNull().default("TARIKH"),
+    mula: timestamp("mula", { withTimezone: true }).notNull(),
+    tamat: timestamp("tamat", { withTimezone: true }).notNull(),
+    catatan: text("catatan").notNull().default(""),
+    aktif: boolean("aktif").notNull().default(true),
+    sentraStatus: text("sentra_status")
+      .$type<"TIADA" | "MENUNGGU" | "SIAP" | "GAGAL">()
+      .notNull()
+      .default("TIADA"),
+    sentraId: integer("sentra_id"),
+    sentraRalat: text("sentra_ralat"),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => ({
+    aktivitiIdx: index("takwim_sesi_aktiviti_idx").on(t.aktivitiId),
+    tertunggakIdx: index("takwim_sesi_tertunggak_idx")
+      .on(t.id)
+      .where(sql`sentra_status IN ('MENUNGGU', 'GAGAL')`),
+  }),
+);

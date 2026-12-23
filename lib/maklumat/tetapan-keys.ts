@@ -13,10 +13,4 @@ export const TETAPAN_KEYS: { key: string; label: string; hint?: string }[] = [
   { key: "pkg_title", label: "Tajuk Maklumat PKG" },
   { key: "pkg_blurb", label: "Keterangan PKG" },
   { key: "pkg_image_url", label: "URL Imej PKG", hint: "Laluan public/ atau pautan Drive" },
-  { key: "takwim_title", label: "Tajuk Takwim" },
-  {
-    key: "takwim_embed_url",
-    label: "URL Embed Takwim",
-    hint: "URL embed Google Calendar penuh",
-  },
 ];

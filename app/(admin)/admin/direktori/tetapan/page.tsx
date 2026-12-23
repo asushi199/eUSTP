@@ -18,7 +18,7 @@ export default async function AdminDirektoriTetapanPage() {
       </Link>
       <h1 className="mt-2 text-2xl font-semibold tracking-tight">Tetapan USTP</h1>
       <p className="mt-1 text-sm text-graphite">
-        Tajuk, imej dan takwim untuk Direktori USTP.
+        Tajuk dan imej untuk Direktori USTP.
       </p>
 
       <div className="card mt-5 max-w-2xl p-6">

@@ -28,6 +28,7 @@ export const ADMIN_PAPAN_NESTED_PATHS = [
   "/admin/resources",
   "/admin/media",
   "/admin/analisis",
+  "/admin/takwim",
 ] as const;
 
 function matchPath(pathname: string, paths: readonly string[]): boolean {

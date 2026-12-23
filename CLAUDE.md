@@ -208,6 +208,12 @@ GPICT/DELIMa/GPM, Tempahan PKG, Portal Sumber/Analisis/Maklumat Asas). Sumber as
   (kanvas 1920×1080, aksen emas, logo KPM/PPD). ★ Sorotan = `mb_jawapan_item.dipilih` (migrasi 0065). Teks perkara
   "[SEKTOR X]⏎Tajuk⏎• isi" dihurai semasa dipapar (`huraiPerkara`); Papan Pemuka tidak
   ditatal — perkara banyak dibahagi kepada halaman (`bahagiHalaman`) — semak di `/dev/pentas-mb?n=32&hantar=60` (dev sahaja).
+- **Takwim USTP** `/admin/takwim` (staf sahaja): NEXa ialah tempat urus tunggal; setiap sesi `TARIKH`
+  dihantar ke Sentra (F:\SentRa, `POST /api/nexa/takwim`, rujukan `nexa:<takwim_sesi.id>`), `TEMPOH` kekal di
+  Gantt sahaja. Tulis `takwim_*` hanya melalui `lib/takwim/simpan.ts`, kemudian `segerakSentra(ids)` — jangan
+  padam baris `takwim_sesi` (guna `aktif=false`, jika tidak rekod Sentra tertinggal). Ubah kontrak = ubah
+  `lib/nexa-takwim-input.ts` di Sentra juga. Warna fokus pada Gantt = pengecualian reka bentuk. Import tahunan:
+  `npm run db:import-takwim -- scripts/data/takwim-YYYY.json`.
 - **Laporan DPD & PSS** (`/laporan-dpd`, `/laporan-pss`): beralih daripada Looker Studio
   kepada halaman dalaman bersepadu (tab `Analisis` / `Tulis Laporan` / `Senarai Laporan`,
   `LAPORAN_ENTRY_OVERRIDE.enabled = false`). Arkib statistik 2025–2026 disimpan statik

@@ -65,6 +65,13 @@ export default async function AdminOverviewPage() {
     peralatan: equipmentPending,
   });
 
+  const takwim: AdminCard = {
+    href: "/admin/takwim",
+    title: "Takwim USTP",
+    description: "Carta Gantt dan agenda aktiviti tahunan; disegerakkan ke Sentra.",
+    accent: "#0E7490",
+  };
+
   const services: AdminCard = {
     href: "/admin/booking",
     title: TEMPAHAN_HUB.title,
@@ -79,6 +86,7 @@ export default async function AdminOverviewPage() {
   // (Reports, Resources, Directory, Services, Media, Tools); Sandaran Data di hujung.
   const cards: AdminCard[] = urusKandungan
     ? [
+        takwim,
         {
           href: "/admin/analisis",
           title: "CoE Analytics",
@@ -117,7 +125,7 @@ export default async function AdminOverviewPage() {
           accent: TOOLS_HUB.accent,
         },
       ]
-    : [services];
+    : [takwim, services];
   if (user.peranan === "Admin") {
     cards.push({
       href: "/admin/backup",

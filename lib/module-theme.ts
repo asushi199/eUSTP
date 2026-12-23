@@ -234,7 +234,7 @@ export const MODULES = [
     external: false,
     title: "Direktori USTP",
     description:
-      "Carta organisasi, maklumat PKG/CoE, takwim dan pegawai USTP PPD Manjung.",
+      "Carta organisasi, maklumat PKG/CoE dan pegawai USTP PPD Manjung.",
     accent: "#1565A8",
     iconKey: "maklumat" as const,
   },

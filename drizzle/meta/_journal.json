@@ -498,6 +498,13 @@
       "when": 1797860000000,
       "tag": "0070_kunjung_bantu_pss_sesi",
       "breakpoints": true
+    },
+    {
+      "idx": 71,
+      "version": "7",
+      "when": 1798005000000,
+      "tag": "0071_takwim",
+      "breakpoints": true
     }
   ]
 }
