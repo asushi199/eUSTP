@@ -5,11 +5,13 @@ import { aktivitiSchema } from "../../lib/takwim/input";
 import {
   agendaBulan,
   barGantt,
+  berterusan,
   bolehUrusTakwim,
   labelJulat,
   labelMasa,
   labelPendek,
   mingguBulan,
+  ringkasanTahun,
   skopAkhir,
   tajukSentra,
   tapisTakwim,
@@ -62,6 +64,16 @@ test("agenda: sesi merentas bulan dipapar pada hari pertama; TEMPOH diasingkan",
   assert.equal(feb.bilangan, 1);
   assert.equal(feb.tempoh.length, 1);
   assert.equal(agendaBulan([a], 2027, 3).minggu.length, 0);
+});
+
+test("ringkasan bulan mengira aktiviti bertarikh sahaja; berterusan = tiada tarikh tertentu", () => {
+  const terus = aktiviti([sesi("2027-01-01", "2027-12-31", "TEMPOH")]);
+  const campur = aktiviti([sesi("2027-03-08", "2027-04-11", "TEMPOH"), sesi("2027-06-16")], { perluPpd: true });
+  const r = ringkasanTahun([terus, campur], 2027);
+  assert.deepEqual(r[5], { bulan: 6, bilangan: 1, ppd: true });
+  assert.deepEqual(r[2], { bulan: 3, bilangan: 0, ppd: false });
+  assert.equal(berterusan(terus), true);
+  assert.equal(berterusan(campur), false);
 });
 
 test("Gantt: bar kekal dalam carta dan tidak bertindih dalam lorong yang sama", () => {

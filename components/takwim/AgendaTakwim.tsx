@@ -1,14 +1,18 @@
 "use client";
 
+import { cn } from "@/lib/cn";
 import {
   BULAN,
+  BULAN_RINGKAS,
   agendaBulan,
   fokusOleh,
   labelJulat,
   labelMasa,
   namaHari,
   type AktivitiTakwim,
+  type RingkasanBulan,
 } from "@/lib/takwim/takwim";
+import Berterusan from "./Berterusan";
 import LencanaTakwim from "./Lencana";
 
 type Kumpulan = { bulan: number } & ReturnType<typeof agendaBulan>;
@@ -19,6 +23,9 @@ export default function AgendaTakwim({
   onBulan,
   modCarian,
   kumpulan,
+  ringkasan,
+  berterusan,
+  hariIni,
   onPilih,
 }: {
   tahun: number;
@@ -26,116 +33,141 @@ export default function AgendaTakwim({
   onBulan: (b: number) => void;
   modCarian: boolean;
   kumpulan: Kumpulan[];
+  ringkasan: RingkasanBulan[];
+  /** Padanan carian yang tiada tarikh tertentu. */
+  berterusan: AktivitiTakwim[];
+  hariIni: string;
   onPilih: (a: AktivitiTakwim) => void;
 }) {
-  const butang = "grid h-11 w-11 place-items-center text-lg text-graphite hover:bg-cloud hover:text-ink disabled:opacity-30";
+  const bulanIni = hariIni.startsWith(`${tahun}-`) ? Number(hariIni.slice(5, 7)) : null;
+  const seterusnya = ringkasan.find((r) => r.bulan > bulan && r.bilangan > 0);
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       {modCarian ? null : (
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="inline-flex items-center overflow-hidden rounded-md border border-fog bg-white">
-            <button type="button" className={butang} onClick={() => onBulan(bulan - 1)} disabled={bulan === 1} aria-label="Bulan sebelum">
-              ‹
-            </button>
-            <span className="min-w-[10rem] border-x border-fog px-3 text-center text-sm font-semibold" aria-live="polite">
-              {BULAN[bulan - 1]} {tahun}
-            </span>
-            <button type="button" className={butang} onClick={() => onBulan(bulan + 1)} disabled={bulan === 12} aria-label="Bulan seterusnya">
-              ›
-            </button>
-          </div>
-          <span className="text-sm text-graphite">{kumpulan[0]?.bilangan ?? 0} aktiviti bertarikh</span>
-        </div>
+        <nav className="grid grid-cols-6 gap-1 lg:grid-cols-12" aria-label="Pilih bulan">
+          {ringkasan.map((r) => {
+            const on = r.bulan === bulan;
+            return (
+              <button
+                key={r.bulan}
+                type="button"
+                aria-pressed={on}
+                aria-label={`${BULAN[r.bulan - 1]}: ${r.bilangan} aktiviti bertarikh${r.ppd ? ", ada yang perlu Tuan PPD" : ""}${r.bulan === bulanIni ? " (bulan ini)" : ""}`}
+                onClick={() => onBulan(r.bulan)}
+                className={cn(
+                  "relative flex h-12 flex-col items-center justify-center rounded-md border text-xs font-semibold leading-tight",
+                  on ? "border-ink bg-ink text-white" : "border-fog bg-white text-ink hover:border-steel",
+                )}
+              >
+                <span className={cn(r.bulan === bulanIni && "underline decoration-2 underline-offset-2")}>
+                  {BULAN_RINGKAS[r.bulan - 1]}
+                </span>
+                <span className={cn("text-[11px] font-medium tabular-nums", on ? "text-white/80" : "text-graphite")}>
+                  {r.bilangan || "–"}
+                </span>
+                {r.ppd ? <span className="absolute right-1 top-1 h-1.5 w-1.5 rounded-full bg-amber-500" aria-hidden /> : null}
+              </button>
+            );
+          })}
+        </nav>
       )}
 
-      {kumpulan.length === 0 ? (
-        <p className="card p-8 text-center text-sm text-graphite">
-          Tiada aktiviti bertarikh sepadan. Aktiviti berterusan dipapar dalam Carta Gantt.
-        </p>
+      {modCarian && kumpulan.length === 0 && berterusan.length === 0 ? (
+        <p className="card p-6 text-center text-sm text-graphite">Tiada aktiviti sepadan.</p>
       ) : null}
 
       {kumpulan.map((g) => (
         <section key={g.bulan} className="space-y-3">
-          {modCarian ? (
-            <h2 className="text-base font-semibold">
-              {BULAN[g.bulan - 1]} {tahun} <span className="text-sm font-normal text-graphite">· {g.bilangan} padanan</span>
+          <div className="card overflow-hidden">
+            <h2 className="flex items-baseline justify-between gap-3 px-4 py-3 text-base font-semibold">
+              {BULAN[g.bulan - 1]} {tahun}
+              <span className="text-xs font-normal text-graphite">
+                {g.bilangan} {modCarian ? "padanan" : "aktiviti bertarikh"}
+              </span>
             </h2>
-          ) : null}
-
-          {!modCarian && g.tempoh.length > 0 ? (
-            <div className="card p-4">
-              <h3 className="text-sm font-semibold">Berterusan pada bulan ini</h3>
-              <ul className="mt-1">
-                {g.tempoh.map(({ aktiviti: a, sesi }) => (
-                  <li key={sesi.id}>
-                    <button
-                      type="button"
-                      onClick={() => onPilih(a)}
-                      className="flex w-full items-baseline gap-2 rounded-md px-1 py-1.5 text-left text-sm hover:bg-cloud"
-                    >
-                      <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: fokusOleh(a.fokus).warna }} aria-hidden />
-                      <span className="min-w-0 flex-1">{a.aktiviti}</span>
-                      <span className="shrink-0 text-xs text-graphite tabular-nums">{labelJulat(sesi.mula, sesi.tamat)}</span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ) : null}
-
-          {g.minggu.length === 0 ? (
-            <p className="card p-8 text-center text-sm text-graphite">Tiada aktiviti bertarikh pada bulan ini.</p>
-          ) : null}
-
-          {g.minggu.map((m) => (
-            <details key={`${g.bulan}-${m.no}`} open className="card overflow-hidden">
-              <summary className="flex cursor-pointer flex-wrap items-center gap-2 bg-cloud px-4 py-3 text-sm">
-                <span className="font-semibold">Minggu {m.no}</span>
-                <span className="text-graphite">{labelJulat(m.mula, m.tamat)}</span>
-                <span className="ml-auto text-xs text-graphite">{m.bilangan} aktiviti</span>
-              </summary>
-              <div className="divide-y divide-fog">
-                {m.hari.map((h) => (
-                  <div key={h.tarikh} className="flex gap-3 px-4 py-3">
-                    <div className="w-14 shrink-0 text-center">
-                      <span className="block text-2xl font-semibold leading-none tabular-nums">{Number(h.tarikh.slice(8))}</span>
-                      <span className="mt-1 block text-xs text-graphite">{namaHari(h.tarikh)}</span>
-                    </div>
-                    <ul className="min-w-0 flex-1 border-l border-fog pl-3">
-                      {h.item.map(({ aktiviti: a, sesi }) => (
-                        <li key={sesi.id}>
-                          <button
-                            type="button"
-                            onClick={() => onPilih(a)}
-                            className="flex w-full flex-col gap-x-3 gap-y-1 rounded-md px-2 py-2 text-left hover:bg-cloud sm:flex-row sm:items-start"
-                          >
-                            <span className="w-24 shrink-0 text-xs font-semibold leading-5 text-graphite tabular-nums">
-                              {labelMasa(sesi)}
-                            </span>
-                            <span className="min-w-0 flex-1">
-                              <span className="block text-sm font-semibold leading-5">
-                                {a.aktiviti}
-                                {sesi.catatan ? <span className="font-normal text-graphite"> · {sesi.catatan}</span> : null}
-                              </span>
-                              <span className="mt-0.5 flex items-center gap-1.5 text-xs text-graphite">
-                                <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: fokusOleh(a.fokus).warna }} aria-hidden />
-                                {[fokusOleh(a.fokus).label, a.lokasi].filter(Boolean).join(" · ")}
-                              </span>
-                            </span>
-                            <span className="flex shrink-0 flex-wrap gap-1">
-                              <LencanaTakwim aktiviti={a} />
-                            </span>
-                          </button>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                ))}
+            {g.minggu.length === 0 ? (
+              <div className="border-t border-fog px-4 py-5 text-sm text-graphite">
+                <p>Tiada aktiviti bertarikh pada bulan ini.</p>
+                {seterusnya ? (
+                  <button
+                    type="button"
+                    className="mt-1 min-h-[2.75rem] font-semibold text-ink underline underline-offset-4"
+                    onClick={() => onBulan(seterusnya.bulan)}
+                  >
+                    Aktiviti seterusnya: {BULAN[seterusnya.bulan - 1]} ({seterusnya.bilangan})
+                  </button>
+                ) : null}
               </div>
-            </details>
-          ))}
+            ) : null}
+            {g.minggu.map((m) => {
+              // Minggu yang sudah berlalu dilipat; carian sentiasa dibuka.
+              const lepas =
+                g.bulan === bulanIni &&
+                m.tamat < hariIni &&
+                m.hari.every((h) => h.item.every((x) => x.sesi.tamat.slice(0, 10) < hariIni));
+              return (
+                <details key={`${g.bulan}-${m.no}`} open={modCarian || !lepas}>
+                  <summary className="flex cursor-pointer items-center gap-2 border-y border-fog bg-cloud px-4 py-1.5 text-xs text-graphite">
+                    <span className="font-semibold text-ink">Minggu {m.no}</span>
+                    <span>{labelJulat(m.mula, m.tamat)}</span>
+                    <span className="ml-auto">{lepas ? `Berlalu · ${m.bilangan}` : m.bilangan}</span>
+                  </summary>
+                  <div className="divide-y divide-fog">
+                    {m.hari.map((h) => (
+                      <div key={h.tarikh} className="flex gap-2 px-2 py-1.5 sm:gap-3 sm:px-4">
+                        <div className={cn("w-12 shrink-0 rounded-md py-2 text-center", h.tarikh === hariIni && "bg-ink text-white")}>
+                          <span className="block text-xl font-semibold leading-none tabular-nums">{Number(h.tarikh.slice(8))}</span>
+                          <span className={cn("mt-1 block text-[11px]", h.tarikh === hariIni ? "text-white/80" : "text-graphite")}>
+                            {namaHari(h.tarikh)}
+                          </span>
+                        </div>
+                        <ul className="min-w-0 flex-1">
+                          {h.item.map(({ aktiviti: a, sesi }) => (
+                            <li key={sesi.id}>
+                              <button
+                                type="button"
+                                onClick={() => onPilih(a)}
+                                className="flex w-full flex-col items-start gap-1 rounded-md border-l-[3px] px-3 py-1.5 text-left hover:bg-cloud sm:flex-row sm:justify-between sm:gap-3"
+                                style={{ borderLeftColor: fokusOleh(a.fokus).warna }}
+                              >
+                                <span className="min-w-0">
+                                  <span className="block text-sm font-semibold leading-5">
+                                    {a.aktiviti}
+                                    {sesi.catatan ? <span className="font-normal text-graphite"> · {sesi.catatan}</span> : null}
+                                  </span>
+                                  <span className="mt-0.5 block text-xs leading-4 text-graphite">
+                                    {[
+                                      sesi.mula.slice(0, 10) === sesi.tamat.slice(0, 10)
+                                        ? labelMasa(sesi)
+                                        : labelJulat(sesi.mula, sesi.tamat),
+                                      a.lokasi,
+                                      fokusOleh(a.fokus).ringkas,
+                                    ]
+                                      .filter(Boolean)
+                                      .join(" · ")}
+                                  </span>
+                                </span>
+                                <span className="flex shrink-0 flex-wrap gap-1 empty:hidden">
+                                  <LencanaTakwim aktiviti={a} />
+                                </span>
+                              </button>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    ))}
+                  </div>
+                </details>
+              );
+            })}
+          </div>
+          {modCarian ? null : <Berterusan key={g.bulan} item={g.tempoh} onPilih={onPilih} />}
         </section>
       ))}
+
+      {modCarian ? (
+        <Berterusan buka item={berterusan.map((a) => ({ aktiviti: a, sesi: a.sesi[0] }))} onPilih={onPilih} />
+      ) : null}
     </div>
   );
 }

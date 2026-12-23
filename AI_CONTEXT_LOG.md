@@ -1,5 +1,14 @@
 # AI Context Log — NEXa Manjung
 
+## 2026-12-23 — Takwim USTP: susun atur telefon
+
+- `/admin/takwim` kini dibuka pada paparan **Bulan**: pemilih 12 bulan (bilangan aktiviti bertarikh; titik kuning =
+  perlu Tuan PPD) + agenda bulan semasa. Minggu yang sudah berlalu dan **Program berterusan** dilipat.
+- **Setahun** (Carta Gantt) sentiasa muat pada lebar skrin, tiada tatal melintang: telefon = nama di atas garis masa;
+  mod "Terperinci" dibuang. Klik nama bulan = buka agenda bulan itu. Carian + penapis dalam panel "Cari / tapis".
+- Data 2027: + Find My D.U.T.A, Promosi Pensijilan DELIMa, AIPC; ESN dinamakan semula (sudah dalam DB produksi).
+- Semak reka letak tanpa DB: `/dev/takwim?hariIni=2027-05-05` (dev sahaja).
+
 ## 2026-12-23 — Takwim USTP (Carta Gantt + agenda) disegerakkan ke Sentra
 
 - **Keputusan pengurusan:** takwim USTP diurus di NEXa sahaja; perubahan dihantar automatik ke Sentra

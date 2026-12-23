@@ -168,6 +168,22 @@
    ]
   },
   {
+   "fokus": "PENGURUSAN",
+   "aktiviti": "Program 'Find My D.U.T.A'",
+   "sasaran": "",
+   "lokasi": "",
+   "pelaksana": "",
+   "perluPpd": false,
+   "skop": "sektor",
+   "sesi": [
+    {
+     "jenis": "TEMPOH",
+     "mula": "2027-01-01T00:00",
+     "tamat": "2027-12-31T23:59"
+    }
+   ]
+  },
+  {
    "fokus": "UPBP",
    "aktiviti": "Program Edu Spark CoE: Multi Camera Production (MCP)",
    "sasaran": "1 sekolah / kelompok CoE",
@@ -256,7 +272,7 @@
   },
   {
    "fokus": "UPBP",
-   "aktiviti": "Program Etika Siber Nasional (ESN)",
+   "aktiviti": "Program Pemantapan Etika Siber Nasional (ESN)",
    "sasaran": "SR: Tahun 3 & 6, SM: Tingkatan 2 & 4",
    "lokasi": "Atas Talian",
    "pelaksana": "SSTP / USTP / JU ESN",
@@ -394,6 +410,22 @@
      "mula": "2027-06-23T08:00",
      "tamat": "2027-06-24T17:00",
      "catatan": "CoE Beruas & Pantai Remis"
+    }
+   ]
+  },
+  {
+   "fokus": "UPTP",
+   "aktiviti": "Promosi Pensijilan DELIMa (Google, Microsoft & Apple)",
+   "sasaran": "Semua guru",
+   "lokasi": "",
+   "pelaksana": "USTP",
+   "perluPpd": false,
+   "skop": "sektor",
+   "sesi": [
+    {
+     "jenis": "TEMPOH",
+     "mula": "2027-01-01T00:00",
+     "tamat": "2027-12-31T23:59"
     }
    ]
   },
@@ -580,6 +612,22 @@
    "sasaran": "102 sekolah",
    "lokasi": "",
    "pelaksana": "USTP",
+   "perluPpd": false,
+   "skop": "sektor",
+   "sesi": [
+    {
+     "jenis": "TEMPOH",
+     "mula": "2027-01-01T00:00",
+     "tamat": "2027-12-31T23:59"
+    }
+   ]
+  },
+  {
+   "fokus": "KHIDMAT_BANTU",
+   "aktiviti": "Khidmat Bantu Sekolah AI Powered Classroom (AIPC)",
+   "sasaran": "5 sekolah",
+   "lokasi": "",
+   "pelaksana": "USTP & JU",
    "perluPpd": false,
    "skop": "sektor",
    "sesi": [

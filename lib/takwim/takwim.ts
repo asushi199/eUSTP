@@ -6,13 +6,13 @@ import type { UserPeranan } from "@/lib/roles";
  */
 
 export const FOKUS = [
-  { kod: "PENGURUSAN", label: "Pengurusan USTP", warna: "#0E7490" },
-  { kod: "UPBP", label: "Pembangunan Bahan Pembelajaran (UPBP)", warna: "#B45309" },
-  { kod: "UPTP", label: "Pengintegrasian Teknologi Pendidikan (UPTP)", warna: "#15803D" },
-  { kod: "UPSP", label: "Pengurusan Sumber Pendidikan (UPSP)", warna: "#BE185D" },
-  { kod: "KIP", label: "Khidmat Pengurusan", warna: "#475569" },
-  { kod: "KHIDMAT_BANTU", label: "Khidmat Bantu", warna: "#0F766E" },
-  { kod: "PERTANDINGAN", label: "Pertandingan", warna: "#6D28D9" },
+  { kod: "PENGURUSAN", label: "Pengurusan USTP", ringkas: "Pengurusan", warna: "#0E7490" },
+  { kod: "UPBP", label: "Pembangunan Bahan Pembelajaran (UPBP)", ringkas: "UPBP", warna: "#B45309" },
+  { kod: "UPTP", label: "Pengintegrasian Teknologi Pendidikan (UPTP)", ringkas: "UPTP", warna: "#15803D" },
+  { kod: "UPSP", label: "Pengurusan Sumber Pendidikan (UPSP)", ringkas: "UPSP", warna: "#BE185D" },
+  { kod: "KIP", label: "Khidmat Pengurusan", ringkas: "Khidmat Pengurusan", warna: "#475569" },
+  { kod: "KHIDMAT_BANTU", label: "Khidmat Bantu", ringkas: "Khidmat Bantu", warna: "#0F766E" },
+  { kod: "PERTANDINGAN", label: "Pertandingan", ringkas: "Pertandingan", warna: "#6D28D9" },
 ] as const;
 export type KodFokus = (typeof FOKUS)[number]["kod"];
 export const KOD_FOKUS = FOKUS.map((f) => f.kod) as [KodFokus, ...KodFokus[]];
@@ -33,7 +33,7 @@ export const BULAN = [
   "Januari", "Februari", "Mac", "April", "Mei", "Jun",
   "Julai", "Ogos", "September", "Oktober", "November", "Disember",
 ];
-const BULAN_RINGKAS = ["Jan", "Feb", "Mac", "Apr", "Mei", "Jun", "Jul", "Ogo", "Sep", "Okt", "Nov", "Dis"];
+export const BULAN_RINGKAS = ["Jan", "Feb", "Mac", "Apr", "Mei", "Jun", "Jul", "Ogo", "Sep", "Okt", "Nov", "Dis"];
 const HARI = ["Ahad", "Isnin", "Selasa", "Rabu", "Khamis", "Jumaat", "Sabtu"];
 
 export type StatusSentra = "TIADA" | "MENUNGGU" | "SIAP" | "GAGAL";
@@ -145,6 +145,25 @@ export function mingguBulan(tahun: number, bulan: number): { no: number; mula: n
 }
 
 /* ------------------------------ Agenda ------------------------------ */
+
+/** Program berterusan = tiada satu pun tarikh tertentu (Gantt sahaja, tidak dihantar ke Sentra). */
+export function berterusan(a: Pick<AktivitiTakwim, "sesi">): boolean {
+  return a.sesi.every((s) => s.jenis === "TEMPOH");
+}
+
+export type RingkasanBulan = { bulan: number; bilangan: number; ppd: boolean };
+
+/** Bilangan aktiviti bertarikh setiap bulan — dipapar pada pemilih bulan. */
+export function ringkasanTahun(senarai: AktivitiTakwim[], tahun: number): RingkasanBulan[] {
+  return BULAN.map((_, i) => {
+    const g = agendaBulan(senarai, tahun, i + 1);
+    return {
+      bulan: i + 1,
+      bilangan: g.bilangan,
+      ppd: g.minggu.some((m) => m.hari.some((h) => h.item.some((x) => x.aktiviti.perluPpd))),
+    };
+  });
+}
 
 export type ItemAgenda = { aktiviti: AktivitiTakwim; sesi: SesiTakwim };
 export type MingguAgenda = {
