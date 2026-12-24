@@ -17,6 +17,7 @@ import {
 } from "@/lib/kunjung-bantu-pss/instrumen";
 import { getNamaPeranan, getRekodPssByResit, getSesiDibukaPss } from "@/lib/kunjung-bantu-pss/queries";
 import { pautanMuatSemula } from "@/lib/mjkd/ralat-db";
+import { LALUAN_PANDUAN_PSS, TAJUK_PANDUAN_PSS } from "@/lib/resources/panduan-pss";
 
 export const metadata: Metadata = {
   title: `${NAMA_INSTRUMEN_PSS} — NEXa Manjung`,
@@ -158,6 +159,18 @@ export default async function LaporanKunjungBantuPssPage({ searchParams }: Props
           </ol>
         </>
       )}
+
+      <a
+        href={LALUAN_PANDUAN_PSS}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="card mt-6 block p-5 hover:border-ink"
+      >
+        <span className="block font-semibold text-ink">Rujukan JPN: {TAJUK_PANDUAN_PSS} {"↗\uFE0E"}</span>
+        <span className="mt-1 block text-sm leading-relaxed text-graphite">
+          Senarai semak, contoh fail, modul dan pekeliling untuk membantu GPM menyediakan bukti.
+        </span>
+      </a>
 
       {!rekod && !dibuka ? (
         <div className="card mt-8 border-2 border-steel/70 p-5 sm:p-6" role="status">
