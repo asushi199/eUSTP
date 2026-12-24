@@ -5,6 +5,7 @@
 - Halaman awam statik `/resources/panduan-pss` (tiada DB): 53 bahan daripada Drive JPN "KIT Instrumen PSS SSTP Perak 2024". Data tunggal `lib/resources/panduan-pss.ts`; fail kekal di Drive JPN (pautan sahaja).
 - Kad di `/resources/nota`; kad "Rujukan JPN" + pautan "Contoh & panduan" setiap item pada borang Kunjung Bantu PSS (sauh `#item-1-2`, buka tab baharu).
 - Item 1.1 dan 1.13 tiada pautan — folder JPN kosong. Jika JPN menambah fail: tambah kumpulan dengan `item: ["1.1"]`, pautan borang muncul sendiri.
+- **Status: PR #46 (`panduan-pss-gpm`) DITANGGUHKAN — jangan gabung ke `main`** sehingga pengguna berbincang dengan pihak pengurusan dan memberi keputusan. Belum ada di laman sebenar. Semakan Vercel lulus.
 - Belum: sandaran fail ke Drive USTP (risiko JPN memadam/menukar akses); pegawai PSS sahkan pekeliling lama (1998–2021) yang masih berkuat kuasa.
 
 ## 2026-12-23 — Takwim USTP: bulan puasa dalam kalendar
