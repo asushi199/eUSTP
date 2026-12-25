@@ -1,5 +1,11 @@
 # AI Context Log — NEXa Manjung
 
+## 2026-12-25 — Panduan PSS / GPM: susun atur baharu
+
+- Kad bahagian (2 lajur telefon, 3 lajur komputer) = suis; satu bahagian terbuka pada satu masa, semua tertutup pada mulanya.
+  Kotak carian merentas semua bahagian (`lib/resources/cari-panduan-pss.ts`). Data dan pautan fail tidak berubah.
+- Sauh `#item-1-2` / `#nilam` membuka bahagian yang betul (`components/resources/PanduanPssExplorer.tsx`).
+
 ## 2026-12-25 — Kunjung Bantu PSS: Bahagian 4 TVPSS mengikut senarai soalan pengurusan
 
 - Susunan bagi **semua sekolah** (ada atau tiada kelab): Penyelaras TVPSS (GPM / Guru lain) → Kelab TVPSS (Ada / Tiada) →
