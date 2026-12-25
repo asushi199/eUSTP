@@ -505,6 +505,13 @@
       "when": 1798005000000,
       "tag": "0071_takwim",
       "breakpoints": true
+    },
+    {
+      "idx": 72,
+      "version": "7",
+      "when": 1798174800000,
+      "tag": "0072_gp_tvpss",
+      "breakpoints": true
     }
   ]
 }

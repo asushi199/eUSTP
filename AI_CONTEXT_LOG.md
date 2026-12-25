@@ -1,5 +1,18 @@
 # AI Context Log — NEXa Manjung
 
+## 2026-12-25 — Kunjung Bantu PSS: pasukan & guru TV PSS → Senarai TVPSS + Direktori (GP TVPSS)
+
+- **Borang**, Bahagian 4: tiga medan wajib baharu — guru bertanggungjawab, telefon mudah alih guru, nama pasukan
+  (`guruTvpss`, `telGuruTvpss`, `pasukanTvpss`; jsonb). Rekod lama dipapar "—" dan melengkapkannya apabila dikemas kini.
+- **Direktori Sekolah:** jawatan baharu `TVPSS` (GP TVPSS, `/direktori/gptvpss`) — migrasi `0072_gp_tvpss` (nilai enum).
+  Hantaran borang mencipta versi direktori baharu (`lib/direktori/gp-tvpss.ts`, sumber `kunjung-bantu-pss`) yang menyalin
+  jawatan lain; versi lama boleh dipulihkan oleh admin. Kemas kini borang hanya menulis Direktori jika guru/telefon berubah.
+- **CoE Media:** `/media/tvpss` (awam) — pasukan, guru (daripada Direktori semasa), pautan saluran; **tiada telefon**.
+  Dicache, tag `tvpss` + `direktori`. Sekolah muncul sebaik sahaja menghantar (sebelum disahkan PPD).
+- **Telefon tidak disimpan dalam draf pelayan** kerana draf boleh dimuat tanpa log masuk (`tanpaTelefon`).
+- **Susunan deploy: jalankan migrasi 0072 DAHULU, kemudian gabung.** Tanpanya, borang PSS dan kemas kini Direktori gagal.
+- Ujian: `npx tsx --test tests/kunjung-bantu-pss/instrumen.test.ts`.
+
 ## 2026-12-23 — Takwim USTP: bulan puasa dalam kalendar
 
 - Ramadan 2027 = 8 Feb – 9 Mac (Awal Ramadan daripada jadual JPM, tertakluk kepada perubahan). Warna cyan: petak kalendar,

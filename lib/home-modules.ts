@@ -24,6 +24,7 @@ import {
 import { ROLE_INFO } from "./direktori/config";
 import {
   MEDIA_KATEGORI,
+  MEDIA_SENARAI_TVPSS,
   MEDIA_SOCIAL_LINKS,
   mediaHref,
 } from "./media/kategori";
@@ -49,6 +50,7 @@ export type HomeModuleCard = {
 
 export const MEDIA_CARD_ITEMS = [
   { label: MEDIA_KATEGORI[0]!.title, href: mediaHref(MEDIA_KATEGORI[0]!.slug) },
+  { label: MEDIA_SENARAI_TVPSS.label, href: MEDIA_SENARAI_TVPSS.href },
   ...MEDIA_SOCIAL_LINKS.map((item) => ({
     label: item.label,
     href: item.href,
@@ -111,6 +113,7 @@ export const HOME_MODULES: HomeModuleCard[] = [
       { label: ROLE_INFO.GPICT.label, href: `/direktori/${ROLE_INFO.GPICT.slug}` },
       { label: ROLE_INFO.DELIMA.label, href: `/direktori/${ROLE_INFO.DELIMA.slug}` },
       { label: ROLE_INFO.GPM.label, href: `/direktori/${ROLE_INFO.GPM.slug}` },
+      { label: ROLE_INFO.TVPSS.label, href: `/direktori/${ROLE_INFO.TVPSS.slug}` },
     ],
   },
   {

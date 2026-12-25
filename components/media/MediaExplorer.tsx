@@ -16,16 +16,20 @@ export type MediaLinkItem = {
   href: string;
 };
 
+export type MediaPageItem = MediaLinkItem & { blurb: string };
+
 export default function MediaExplorer({
   groups,
   accent,
   variant,
+  pageItems = [],
   linkItems = [],
   plannedItems = [],
 }: {
   groups: ResourcesExplorerGroup[];
   accent: string;
   variant: "hub" | "kategori";
+  pageItems?: readonly MediaPageItem[];
   linkItems?: readonly MediaLinkItem[];
   plannedItems?: readonly string[];
 }) {
@@ -201,6 +205,38 @@ export default function MediaExplorer({
               </AccentCard>
             );
           })}
+          {pageItems.map((item) => (
+            <AccentCard
+              key={item.href}
+              href={item.href}
+              accent={accent}
+              className="flex items-start gap-4 p-5"
+            >
+              <span
+                className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl"
+                style={{ backgroundColor: `${accent}14`, color: accent }}
+                aria-hidden
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth={1.6}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="h-7 w-7"
+                >
+                  <rect x="3" y="7" width="18" height="12" rx="2" />
+                  <path d="m8 3 4 4 4-4" />
+                </svg>
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-lg font-semibold text-ink">{item.label}</span>
+                <span className="mt-1 block text-sm leading-relaxed text-graphite">{item.blurb}</span>
+              </span>
+              <HubArrow accent={accent} />
+            </AccentCard>
+          ))}
           {linkItems.map((item) => (
             <AccentCard
               key={item.href}

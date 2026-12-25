@@ -73,7 +73,11 @@ export default function CetakInstrumenPss({
             ? " · Bahan bacaan tambahan: Tidak"
             : ""),
     ],
-    ["4", "Saluran TV PSS", j.linkTvpss],
+    [
+      "4",
+      "Saluran TV PSS",
+      `Pautan: ${j.linkTvpss || "-"} · Guru bertanggungjawab: ${j.guruTvpss || "-"} · Nama pasukan: ${j.pasukanTvpss || "-"}`,
+    ],
     ["5", "Gambar keseluruhan PSS", rekod.gambarUrl ? "Dimuat naik" : "Tiada"],
   ];
 
@@ -144,7 +148,7 @@ export default function CetakInstrumenPss({
             <tr key={no}>
               <td className={`${td} text-center`}>{no}</td>
               <td className={td}>{perkara}</td>
-              <td className={`${td} break-all`}>{nilai}</td>
+              <td className={`${td} [overflow-wrap:anywhere]`}>{nilai}</td>
               <td className={td}>{semakTeks(rekod.semakan[no])}</td>
             </tr>
           ))}

@@ -7,6 +7,7 @@ export const DIRECTORY_ROLES = [
   "GPM",
   "GPICT",
   "DELIMA",
+  "TVPSS",
 ] as const;
 export type DirectoryRole = (typeof DIRECTORY_ROLES)[number];
 
@@ -35,7 +36,7 @@ export const ROLE_GROUPS: RoleGroup[] = [
     id: "penyelaras",
     title: "Penyelaras Sekolah",
     description: "Maklumat perhubungan guru penyelaras sekolah.",
-    roles: ["GPM", "GPICT", "DELIMA"],
+    roles: ["GPM", "GPICT", "DELIMA", "TVPSS"],
   },
 ];
 
@@ -90,6 +91,12 @@ export const ROLE_INFO: Record<
     label: "Guru Penyelaras DELIMa",
     slug: "gpdelima",
     description: "Rujukan penyelaras DELIMa dan pembelajaran digital.",
+  },
+  TVPSS: {
+    short: "GP TVPSS",
+    label: "Guru Penyelaras TV PSS",
+    slug: "gptvpss",
+    description: "Rujukan guru bertanggungjawab TV PSS setiap sekolah.",
   },
 };
 
