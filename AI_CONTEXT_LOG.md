@@ -1,12 +1,15 @@
 # AI Context Log — NEXa Manjung
 
-## 2026-12-25 — Kunjung Bantu PSS: soalan "Ada Kelab TVPSS?" dahulu
+## 2026-12-25 — Kunjung Bantu PSS: Bahagian 4 TVPSS mengikut senarai soalan pengurusan
 
-- Bahagian 4 kini bermula dengan soalan wajib **Adakah sekolah mempunyai Kelab TVPSS?** (`adaKelabTvpss`; jsonb, tiada migrasi).
-  Ya = pautan, guru, telefon dan nama pasukan dipapar dan wajib. Tidak = tidak dipapar, dan butiran yang sempat ditaip
-  tidak disimpan (`bersihJawapanPss`).
-- Rekod/draf lama tanpa jawapan (`""`) mengekalkan nilainya; soalan dijawab apabila sekolah mengemas kini.
-- "Tidak" tidak memadam GP TVPSS dalam Direktori. Senarai TVPSS mengikut hantaran terkini: "Tidak" = tidak disenaraikan.
+- Susunan bagi **semua sekolah** (ada atau tiada kelab): Penyelaras TVPSS (GPM / Guru lain) → Kelab TVPSS (Ada / Tiada) →
+  Nama TVPSS (hanya jika Ada, wajib) → pautan Facebook / YouTube / TikTok (pilihan) → dokumen TVPSS untuk dimuat turun.
+  Medan baharu dalam jsonb (`penyelarasTvpss`, `adaKelabTvpss`, `linkFb/linkYt/linkTt`); **tiada migrasi**.
+- **Penyelaras = GPM:** nama dan telefon dibaca pelayan daripada Direktori (`getGpmPss`) dan disalin ke GP TVPSS. Telefon itu
+  tidak dihantar ke borang awam dan tidak disimpan dalam jawapan; borang meminta telefon hanya jika Direktori tiada.
+- Pautan tunggal lama (`linkTvpss`) diagihkan ke FB/YT/TT ikut hos (`agihPautanLama`); hos lain kekal sebagai "Saluran".
+- **Senarai TVPSS** kini memaparkan semua sekolah yang sudah menghantar; tanpa nama TVPSS, tajuk kad = nama sekolah.
+- Dokumen: `lib/kunjung-bantu-pss/dokumen-tvpss.ts` (6 bahan JPN, sama seperti seksyen TV PSS dalam PR #46 yang ditangguhkan).
 
 ## 2026-12-25 — Kunjung Bantu PSS: pasukan & guru TV PSS → Senarai TVPSS + Direktori (GP TVPSS)
 

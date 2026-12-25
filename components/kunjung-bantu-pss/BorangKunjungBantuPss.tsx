@@ -11,10 +11,12 @@ import {
   padamDrafKunjungBantuPss,
   simpanDrafKunjungBantuPss,
 } from "@/lib/actions/kunjung-bantu-pss";
+import { DOKUMEN_TVPSS } from "@/lib/kunjung-bantu-pss/dokumen-tvpss";
 import {
   ITEM_PENGURUSAN,
   JAWAPAN_KOSONG,
   LABEL_TAHAP,
+  MEDIA_TVPSS,
   TAHAP,
   bersihJawapanPss,
   formatNisbah,
@@ -41,6 +43,7 @@ type Props = {
     sesi: string;
     receiptToken: string;
     namaGpm: string;
+    gpmAdaTelefon: boolean;
     jawapan: JawapanPss;
     gambarUrl: string;
     semakan: Semakan;
@@ -162,12 +165,22 @@ const PILIHAN_YA: { v: "YA" | "TIDAK"; label: string }[] = [
   { v: "TIDAK", label: "Tidak" },
 ];
 
+const PILIHAN_PENYELARAS: { v: "GPM" | "LAIN"; label: string }[] = [
+  { v: "GPM", label: "GPM" },
+  { v: "LAIN", label: "Guru lain" },
+];
+const PILIHAN_KELAB: { v: "YA" | "TIDAK"; label: string }[] = [
+  { v: "YA", label: "Ada" },
+  { v: "TIDAK", label: "Tiada" },
+];
+
 export default function BorangKunjungBantuPss({ schools, sesi, tarikhAkhir, existing }: Props) {
   const router = useRouter();
   const kemaskini = Boolean(existing);
   const [query, setQuery] = useState("");
   const [schoolCode, setSchoolCode] = useState(existing?.schoolCode ?? "");
   const [namaGpm, setNamaGpm] = useState(existing?.namaGpm ?? "");
+  const [gpmAdaTelefon, setGpmAdaTelefon] = useState(existing?.gpmAdaTelefon ?? false);
   const [sudahHantar, setSudahHantar] = useState(false);
   const [memuat, setMemuat] = useState(false);
   const [jawapan, setJawapan] = useState<JawapanPss>(existing?.jawapan ?? JAWAPAN_KOSONG);
@@ -236,6 +249,7 @@ export default function BorangKunjungBantuPss({ schools, sesi, tarikhAkhir, exis
       return;
     }
     setNamaGpm(r.namaGpm);
+    setGpmAdaTelefon(r.gpmAdaTelefon);
     if (r.sudahHantar) {
       setSudahHantar(true);
       return;
@@ -250,9 +264,10 @@ export default function BorangKunjungBantuPss({ schools, sesi, tarikhAkhir, exis
     setJawapan({
       ...dipulih,
       telGuruTvpss:
-        dipulih.adaKelabTvpss === "TIDAK"
-          ? ""
-          : dipulih.telGuruTvpss || (tempatan?.jawapan.telGuruTvpss ?? ""),
+        dipulih.telGuruTvpss ||
+        (tempatan && tempatan.jawapan.penyelarasTvpss === dipulih.penyelarasTvpss
+          ? tempatan.jawapan.telGuruTvpss
+          : ""),
     });
     setDrafDipulih(pilih?.disimpan ?? null);
   }
@@ -281,7 +296,10 @@ export default function BorangKunjungBantuPss({ schools, sesi, tarikhAkhir, exis
     setMemuat(true);
     const r = await muatSekolahKunjungBantuPss(schoolCode, sesi);
     setMemuat(false);
-    if (r.ok) setNamaGpm(r.namaGpm);
+    if (r.ok) {
+      setNamaGpm(r.namaGpm);
+      setGpmAdaTelefon(r.gpmAdaTelefon);
+    }
   }
 
   function ubahJawapan(patch: Partial<JawapanPss>) {
@@ -296,7 +314,11 @@ export default function BorangKunjungBantuPss({ schools, sesi, tarikhAkhir, exis
       setRalat("Nama GPM bagi sekolah ini belum direkodkan. Kemas kini Direktori Sekolah, kemudian tekan Muat semula.");
       return;
     }
-    const salah = semakLengkapPss(jawapan, photos.length > 0 || Boolean(existing?.gambarUrl));
+    const salah = semakLengkapPss(
+      jawapan,
+      photos.length > 0 || Boolean(existing?.gambarUrl),
+      gpmAdaTelefon,
+    );
     if (salah) {
       setRalat(salah);
       return;
@@ -552,33 +574,38 @@ export default function BorangKunjungBantuPss({ schools, sesi, tarikhAkhir, exis
             </div>
           </Seksyen>
 
-          <Seksyen no="4" tajuk="Kelab TVPSS">
+          <Seksyen no="4" tajuk="TVPSS">
             {catatanBaiki("4")}
-            <p className="label">Adakah sekolah mempunyai Kelab TVPSS? *</p>
+            <p className="label">Penyelaras TVPSS *</p>
             <PilihanButang
-              nilai={jawapan.adaKelabTvpss}
-              pilihan={PILIHAN_YA}
+              nilai={jawapan.penyelarasTvpss}
+              pilihan={PILIHAN_PENYELARAS}
               baiki={baiki("4")}
-              onPilih={(v) => ubahJawapan({ adaKelabTvpss: v })}
+              onPilih={(v) => {
+                if (v === jawapan.penyelarasTvpss) return;
+                // Rekod lama ("" → Guru lain) mengekalkan nama yang sudah diisi; pertukaran lain dikosongkan.
+                const kekal = jawapan.penyelarasTvpss === "" && v === "LAIN";
+                ubahJawapan({
+                  penyelarasTvpss: v,
+                  ...(kekal ? {} : { guruTvpss: "", telGuruTvpss: "" }),
+                });
+              }}
             />
-            {jawapan.adaKelabTvpss === "YA" ? (
-              <div className="mt-4">
-                <label className="label" htmlFor="pss-tvpss">
-                  Pautan saluran TV PSS *
-                </label>
-                <input
-                  id="pss-tvpss"
-                  className="input"
-                  inputMode="url"
-                  maxLength={500}
-                  value={jawapan.linkTvpss}
-                  onChange={(e) => ubahJawapan({ linkTvpss: e.target.value })}
-                  placeholder="https://www.youtube.com/@…"
-                />
-                <div className="mt-4 grid gap-4 sm:grid-cols-2">
+            {jawapan.penyelarasTvpss === "GPM" ? (
+              <p className="mt-3 text-sm text-charcoal">
+                <b className="text-ink">{namaGpm}</b>
+                {gpmAdaTelefon
+                  ? " · nombor telefon diambil daripada Direktori Sekolah."
+                  : " · nombor telefon GPM belum ada dalam Direktori, sila isi di bawah."}
+              </p>
+            ) : null}
+            {jawapan.penyelarasTvpss === "LAIN" ||
+            (jawapan.penyelarasTvpss === "GPM" && !gpmAdaTelefon) ? (
+              <div className="mt-3 grid gap-4 sm:grid-cols-2">
+                {jawapan.penyelarasTvpss === "LAIN" ? (
                   <div>
                     <label className="label" htmlFor="pss-guru-tvpss">
-                      Guru bertanggungjawab TV PSS *
+                      Nama penyelaras *
                     </label>
                     <input
                       id="pss-guru-tvpss"
@@ -589,38 +616,100 @@ export default function BorangKunjungBantuPss({ schools, sesi, tarikhAkhir, exis
                       placeholder="Nama penuh guru"
                     />
                   </div>
-                  <div>
-                    <label className="label" htmlFor="pss-tel-tvpss">
-                      No. telefon mudah alih guru *
-                    </label>
-                    <PhoneInput
-                      id="pss-tel-tvpss"
-                      maxLength={15}
-                      value={jawapan.telGuruTvpss}
-                      onChange={(e) => ubahJawapan({ telGuruTvpss: e.target.value })}
-                      placeholder="cth. 0123456789"
-                    />
-                  </div>
-                  <div>
-                    <label className="label" htmlFor="pss-pasukan-tvpss">
-                      Nama pasukan TV PSS *
-                    </label>
-                    <input
-                      id="pss-pasukan-tvpss"
-                      className="input"
-                      maxLength={200}
-                      value={jawapan.pasukanTvpss}
-                      onChange={(e) => ubahJawapan({ pasukanTvpss: e.target.value })}
-                    />
-                  </div>
+                ) : null}
+                <div>
+                  <label className="label" htmlFor="pss-tel-tvpss">
+                    No. telefon mudah alih *
+                  </label>
+                  <PhoneInput
+                    id="pss-tel-tvpss"
+                    maxLength={15}
+                    value={jawapan.telGuruTvpss}
+                    onChange={(e) => ubahJawapan({ telGuruTvpss: e.target.value })}
+                    placeholder="cth. 0123456789"
+                  />
                 </div>
-                <p className="mt-3 text-xs leading-relaxed text-graphite">
-                  Selepas dihantar, nama pasukan dan nama guru dipaparkan dalam Senarai TVPSS (CoE Media), dan guru
-                  direkodkan sebagai GP TVPSS dalam Direktori Sekolah. Nombor telefon hanya dapat dilihat
-                  selepas log masuk.
-                </p>
               </div>
             ) : null}
+
+            <p className="label mt-5">Kelab TVPSS *</p>
+            <PilihanButang
+              nilai={jawapan.adaKelabTvpss}
+              pilihan={PILIHAN_KELAB}
+              baiki={baiki("4")}
+              onPilih={(v) => ubahJawapan({ adaKelabTvpss: v })}
+            />
+            {jawapan.adaKelabTvpss === "YA" ? (
+              <div className="mt-3 max-w-md">
+                <label className="label" htmlFor="pss-pasukan-tvpss">
+                  Nama TVPSS *
+                </label>
+                <input
+                  id="pss-pasukan-tvpss"
+                  className="input"
+                  maxLength={200}
+                  value={jawapan.pasukanTvpss}
+                  onChange={(e) => ubahJawapan({ pasukanTvpss: e.target.value })}
+                  placeholder="cth. TVPSS SKABC"
+                />
+              </div>
+            ) : null}
+
+            <p className="mt-5 text-sm font-semibold text-ink">Pautan media sosial TVPSS (jika ada)</p>
+            <div className="mt-2 grid gap-4 sm:grid-cols-2">
+              {MEDIA_TVPSS.map((m) => (
+                <div key={m.medan}>
+                  <label className="label" htmlFor={`pss-${m.medan}`}>
+                    {m.label}
+                  </label>
+                  <input
+                    id={`pss-${m.medan}`}
+                    className="input"
+                    inputMode="url"
+                    maxLength={500}
+                    value={jawapan[m.medan]}
+                    onChange={(e) => ubahJawapan({ [m.medan]: e.target.value })}
+                    placeholder={m.contoh}
+                  />
+                </div>
+              ))}
+            </div>
+            {jawapan.linkTvpss ? (
+              <p className="mt-3 text-sm text-graphite">
+                Pautan daripada hantaran terdahulu: <span className="break-all">{jawapan.linkTvpss}</span>{" "}
+                <button
+                  type="button"
+                  className="font-medium text-ink underline underline-offset-2"
+                  onClick={() => ubahJawapan({ linkTvpss: "" })}
+                >
+                  Buang
+                </button>
+              </p>
+            ) : null}
+
+            <p className="mt-4 text-xs leading-relaxed text-graphite">
+              Selepas dihantar, nama TVPSS, nama penyelaras dan pautan dipaparkan dalam Senarai TVPSS (CoE Media),
+              dan penyelaras direkodkan sebagai GP TVPSS dalam Direktori Sekolah. Nombor telefon hanya dapat
+              dilihat selepas log masuk.
+            </p>
+
+            <div className="mt-5 border-t border-fog pt-4">
+              <p className="text-sm font-semibold text-ink">Muat turun dokumen berkaitan TVPSS</p>
+              <ul className="mt-2 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+                {DOKUMEN_TVPSS.map((d) => (
+                  <li key={d.url}>
+                    <a
+                      href={d.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-11 items-center rounded border border-steel px-3.5 py-2 text-sm font-medium text-ink hover:border-ink"
+                    >
+                      {d.tajuk} {"↗\uFE0E"}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </Seksyen>
 
           <Seksyen no="5" tajuk="Catatan & gambar">

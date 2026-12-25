@@ -7,6 +7,7 @@ import {
   TAJUK_RASMI_PSS,
   formatNisbah,
   labelSesi,
+  senaraiPautanTvpss,
   type NisbahBuku,
 } from "@/lib/kunjung-bantu-pss/instrumen";
 import type { RekodKunjungBantuPss } from "@/lib/kunjung-bantu-pss/queries";
@@ -75,10 +76,13 @@ export default function CetakInstrumenPss({
     ],
     [
       "4",
-      "Kelab TVPSS",
-      j.adaKelabTvpss === "TIDAK"
-        ? "Tiada"
-        : `${j.adaKelabTvpss === "YA" ? "Ada · " : ""}Pautan: ${j.linkTvpss || "-"} · Guru bertanggungjawab: ${j.guruTvpss || "-"} · Nama pasukan: ${j.pasukanTvpss || "-"}`,
+      "TVPSS",
+      [
+        `Penyelaras: ${j.guruTvpss || "-"}${j.penyelarasTvpss === "GPM" ? " (GPM)" : ""}`,
+        `Kelab TVPSS: ${j.adaKelabTvpss === "YA" ? "Ada" : j.adaKelabTvpss === "TIDAK" ? "Tiada" : "-"}`,
+        ...(j.pasukanTvpss ? [`Nama TVPSS: ${j.pasukanTvpss}`] : []),
+        ...senaraiPautanTvpss(j).map((p) => `${p.label}: ${p.url}`),
+      ].join(" · "),
     ],
     ["5", "Gambar keseluruhan PSS", rekod.gambarUrl ? "Dimuat naik" : "Tiada"],
   ];

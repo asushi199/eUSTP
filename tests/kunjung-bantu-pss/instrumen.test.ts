@@ -4,11 +4,13 @@ import {
   ITEM_PENGURUSAN,
   bersihJawapanPss,
   semakLengkapPss,
+  senaraiPautanTvpss,
   tanpaTelefon,
+  tetapkanPenyelaras,
   type JawapanPss,
 } from "../../lib/kunjung-bantu-pss/instrumen";
 
-/** Jawapan lengkap seperti yang disimpan sebelum medan guru & pasukan TV PSS wujud. */
+/** Jawapan lengkap seperti yang disimpan sebelum soalan TVPSS baharu wujud. */
 const lama = {
   pengurusan: Object.fromEntries(ITEM_PENGURUSAN.map((i) => [i.id, "LENGKAP"])),
   sistemAutomasi: "TIADA",
@@ -20,33 +22,64 @@ const lama = {
   linkTvpss: "https://www.youtube.com/@contoh",
   catatan: "",
 };
+const semak = (j: JawapanPss, gpmAdaTelefon = true) => semakLengkapPss(j, true, gpmAdaTelefon) ?? "";
 
-test("rekod lama tanpa medan TV PSS baharu dibaca sebagai kosong", () => {
+test("rekod lama: soalan baharu kosong, pautan lama masuk medan yang sepadan", () => {
   const j = bersihJawapanPss(lama);
-  assert.equal(j.guruTvpss, "");
-  assert.equal(j.pasukanTvpss, "");
-  assert.equal(j.linkTvpss, lama.linkTvpss);
+  assert.deepEqual([j.penyelarasTvpss, j.adaKelabTvpss, j.guruTvpss, j.pasukanTvpss], ["", "", "", ""]);
+  assert.equal(j.linkYt, lama.linkTvpss);
+  assert.equal(j.linkTvpss, "");
+  assert.equal(bersihJawapanPss({ ...lama, linkTvpss: "https://m.facebook.com/x" }).linkFb, "https://m.facebook.com/x");
+  assert.equal(bersihJawapanPss({ ...lama, linkTvpss: "https://vt.tiktok.com/x" }).linkTt, "https://vt.tiktok.com/x");
 });
 
-test("guru, telefon dan nama pasukan TV PSS wajib jika ada Kelab TVPSS", () => {
-  const j: JawapanPss = bersihJawapanPss(lama);
-  assert.match(semakLengkapPss(j, true) ?? "", /mempunyai Kelab TVPSS/);
-  j.adaKelabTvpss = "YA";
-  assert.match(semakLengkapPss(j, true) ?? "", /guru bertanggungjawab TV PSS/);
+test("pautan lama daripada hos lain kekal dan masih dipaparkan", () => {
+  const j = bersihJawapanPss({ ...lama, linkTvpss: "https://notyoutube.com/x" });
+  assert.equal(j.linkYt, "");
+  assert.deepEqual(senaraiPautanTvpss(j), [{ label: "Saluran", url: "https://notyoutube.com/x" }]);
+});
+
+test("penyelaras GPM: nama dari Direktori, telefon Direktori tidak disimpan", () => {
+  const j = bersihJawapanPss({ ...lama, penyelarasTvpss: "GPM", adaKelabTvpss: "TIDAK", telGuruTvpss: "0111111111" });
+  const a = tetapkanPenyelaras(j, { nama: "Cikgu G", adaTelefon: true });
+  assert.deepEqual([a.guruTvpss, a.telGuruTvpss], ["Cikgu G", ""]);
+  assert.equal(semak(a), "");
+  // Direktori tiada telefon GPM: nombor mesti diisi, dan dikekalkan.
+  assert.match(semak(a, false), /nombor telefon/);
+  const b = tetapkanPenyelaras(j, { nama: "Cikgu G", adaTelefon: false });
+  assert.equal(b.telGuruTvpss, "0111111111");
+  assert.equal(semak(b, false), "");
+});
+
+test("penyelaras guru lain: nama dan telefon wajib", () => {
+  const j = bersihJawapanPss({ ...lama, adaKelabTvpss: "TIDAK" });
+  assert.match(semak(j), /pilih Penyelaras/);
+  j.penyelarasTvpss = "LAIN";
+  assert.match(semak(j), /nama Penyelaras/);
   j.guruTvpss = "Cikgu A";
-  assert.match(semakLengkapPss(j, true) ?? "", /nombor telefon/);
   j.telGuruTvpss = "03123";
-  assert.match(semakLengkapPss(j, true) ?? "", /nombor telefon/);
+  assert.match(semak(j), /nombor telefon/);
   j.telGuruTvpss = "0123456789";
-  assert.match(semakLengkapPss(j, true) ?? "", /nama pasukan TV PSS/);
-  j.pasukanTvpss = "Pasukan B";
-  assert.equal(semakLengkapPss(j, true), null);
+  assert.equal(semak(j), "");
+  assert.equal(tetapkanPenyelaras(j, { nama: "Cikgu G", adaTelefon: true }).guruTvpss, "Cikgu A");
 });
 
-test("medan TV PSS dikekalkan dan dipangkas semasa dibersihkan", () => {
-  const j = bersihJawapanPss({ ...lama, guruTvpss: "  Cikgu A ", pasukanTvpss: "x".repeat(300) });
-  assert.equal(j.guruTvpss, "Cikgu A");
-  assert.equal(j.pasukanTvpss.length, 200);
+test("nama TVPSS hanya wajib jika ada kelab, dan tidak disimpan jika tiada", () => {
+  const asas = { ...lama, penyelarasTvpss: "GPM", pasukanTvpss: "TVPSS SKABC" };
+  assert.match(semak(bersihJawapanPss(asas)), /mempunyai Kelab TVPSS/);
+  assert.equal(semak(bersihJawapanPss({ ...asas, adaKelabTvpss: "YA" })), "");
+  assert.match(semak(bersihJawapanPss({ ...asas, adaKelabTvpss: "YA", pasukanTvpss: "" })), /nama TVPSS/);
+  const tiada = bersihJawapanPss({ ...asas, adaKelabTvpss: "TIDAK" });
+  assert.equal(tiada.pasukanTvpss, "");
+  assert.equal(tiada.linkYt, lama.linkTvpss);
+  assert.equal(semak(tiada), "");
+});
+
+test("media sosial pilihan, tetapi mesti pautan jika diisi", () => {
+  const j = bersihJawapanPss({ ...lama, linkTvpss: "", penyelarasTvpss: "GPM", adaKelabTvpss: "TIDAK" });
+  assert.equal(semak(j), "");
+  j.linkFb = "TVPSS SKABC";
+  assert.match(semak(j), /Facebook/);
 });
 
 test("telefon diseragamkan dan tidak disimpan dalam draf pelayan", () => {
@@ -55,21 +88,4 @@ test("telefon diseragamkan dan tidak disimpan dalam draf pelayan", () => {
   const draf = tanpaTelefon(j);
   assert.equal(draf.telGuruTvpss, "");
   assert.equal(draf.guruTvpss, "Cikgu A");
-});
-
-test("tiada Kelab TVPSS: butiran tidak wajib dan tidak disimpan", () => {
-  const j = bersihJawapanPss({
-    ...lama,
-    adaKelabTvpss: "TIDAK",
-    guruTvpss: "Cikgu A",
-    telGuruTvpss: "0123456789",
-    pasukanTvpss: "Pasukan B",
-  });
-  assert.deepEqual([j.linkTvpss, j.guruTvpss, j.telGuruTvpss, j.pasukanTvpss], ["", "", "", ""]);
-  assert.equal(semakLengkapPss(j, true), null);
-});
-
-test("Ya tanpa pautan saluran ditolak", () => {
-  const j = bersihJawapanPss({ ...lama, adaKelabTvpss: "YA", linkTvpss: "" });
-  assert.match(semakLengkapPss(j, true) ?? "", /pautan saluran/);
 });

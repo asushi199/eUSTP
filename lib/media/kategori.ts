@@ -21,7 +21,7 @@ export const MEDIA_KATEGORI: MediaKategori[] = [
 export const MEDIA_SENARAI_TVPSS = {
   label: "Senarai TVPSS Sekolah",
   href: "/media/tvpss",
-  blurb: "Nama pasukan TV PSS, guru bertanggungjawab dan pautan saluran setiap sekolah.",
+  blurb: "Nama TVPSS, guru penyelaras dan pautan media sosial setiap sekolah.",
 } as const;
 
 export const MEDIA_SOCIAL_LINKS = [

@@ -15,7 +15,7 @@ import {
   labelSesi,
   labelTarikh,
 } from "@/lib/kunjung-bantu-pss/instrumen";
-import { getNamaPeranan, getRekodPssByResit, getSesiDibukaPss } from "@/lib/kunjung-bantu-pss/queries";
+import { getGpmPss, getRekodPssByResit, getSesiDibukaPss } from "@/lib/kunjung-bantu-pss/queries";
 import { pautanMuatSemula } from "@/lib/mjkd/ralat-db";
 
 export const metadata: Metadata = {
@@ -40,8 +40,9 @@ async function muatData(sp: SP) {
     sp.kemaskini === "1" && kod && resit && isSesiSah(sesi)
       ? await getRekodPssByResit(kod, sesi, resit)
       : null;
-  const namaGpm = rekod ? await getNamaPeranan(kod, "GPM") : "";
-  return { schools, dibuka, rekod, namaGpm };
+  const gpm = rekod ? await getGpmPss(kod) : null;
+  // Telefon GPM kekal di pelayan — halaman ini tanpa log masuk.
+  return { schools, dibuka, rekod, namaGpm: gpm?.nama ?? "", gpmAdaTelefon: Boolean(gpm?.telefon) };
 }
 
 const LANGKAH = [
@@ -73,7 +74,7 @@ export default async function LaporanKunjungBantuPssPage({ searchParams }: Props
       </PublicPageShell>
     );
   }
-  const { schools, dibuka, rekod, namaGpm } = data;
+  const { schools, dibuka, rekod, namaGpm, gpmAdaTelefon } = data;
   // Rekod dalam sesi yang sudah ditutup hanya boleh dibaiki jika PPD meminta pembetulan.
   const rekodDikunciSesi =
     rekod && rekod.status !== "DISAHKAN" && !bolehKemaskini(dibuka?.kod === rekod.sesi, rekod.status);
@@ -185,6 +186,7 @@ export default async function LaporanKunjungBantuPssPage({ searchParams }: Props
                     sesi: rekod.sesi,
                     receiptToken: rekod.receiptToken,
                     namaGpm,
+                    gpmAdaTelefon,
                     jawapan: rekod.jawapan,
                     gambarUrl: rekod.gambarUrl,
                     semakan: rekod.status === "PERLU_PEMBETULAN" ? rekod.semakan : {},

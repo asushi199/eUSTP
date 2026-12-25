@@ -2,7 +2,8 @@ import "server-only";
 
 import { and, eq } from "drizzle-orm";
 import { db } from "@/lib/db";
-import { kunjungBantuDraf, kunjungBantuPss, kunjungBantuPssSesi } from "@/lib/schema";
+import { normalizeMalaysianMobile } from "@/lib/direktori/config";
+import { contactRoles, kunjungBantuDraf, kunjungBantuPss, kunjungBantuPssSesi, schools } from "@/lib/schema";
 import {
   PUSINGAN,
   bersihJawapanPss,
@@ -17,7 +18,31 @@ import {
   type StatusRekod,
 } from "./instrumen";
 
-export { getNamaPeranan, getSekolah } from "@/lib/kunjung-bantu/queries";
+export { getSekolah } from "@/lib/kunjung-bantu/queries";
+
+/**
+ * GPM semasa daripada Direktori. `telefon` (60…) untuk kegunaan pelayan sahaja — jangan hantar ke
+ * borang awam; hantar `Boolean(telefon)`.
+ */
+export async function getGpmPss(schoolCode: string): Promise<{ nama: string; telefon: string }> {
+  const [row] = await db
+    .select({
+      nama: contactRoles.teacherName,
+      phone: contactRoles.phone,
+      phoneNormalized: contactRoles.phoneNormalized,
+    })
+    .from(schools)
+    .innerJoin(
+      contactRoles,
+      and(eq(contactRoles.versionId, schools.currentVersionId), eq(contactRoles.role, "GPM")),
+    )
+    .where(eq(schools.code, schoolCode))
+    .limit(1);
+  return {
+    nama: row?.nama.trim() ?? "",
+    telefon: row ? row.phoneNormalized || normalizeMalaysianMobile(row.phone) : "",
+  };
+}
 
 export type RekodKunjungBantuPss = {
   id: string;
