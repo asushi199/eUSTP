@@ -3,7 +3,7 @@ import PageHeader from "@/components/PageHeader";
 import PublicPageShell from "@/components/PublicPageShell";
 import DbUnavailableNotice from "@/components/DbUnavailableNotice";
 import MediaExplorer from "@/components/media/MediaExplorer";
-import { MEDIA_PLANNED_ITEMS, MEDIA_SOCIAL_LINKS } from "@/lib/media/kategori";
+import { MEDIA_PLANNED_ITEMS, MEDIA_SENARAI_TVPSS, MEDIA_SOCIAL_LINKS } from "@/lib/media/kategori";
 import { toMediaExplorerGroups } from "@/lib/media/card-display";
 import { listMediaCardsGrouped } from "@/lib/media/queries";
 import { withDbTimeout } from "@/lib/db";
@@ -41,6 +41,7 @@ export default async function MediaPage() {
           groups={groups}
           accent={accent}
           variant="hub"
+          pageItems={[MEDIA_SENARAI_TVPSS]}
           linkItems={MEDIA_SOCIAL_LINKS}
           plannedItems={MEDIA_PLANNED_ITEMS}
         />

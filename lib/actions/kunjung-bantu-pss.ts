@@ -1,10 +1,12 @@
 "use server";
 
 import { randomBytes } from "crypto";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { and, eq, ne } from "drizzle-orm";
 import { z } from "zod";
+import { CACHE_TAGS } from "@/lib/cache-tags";
 import { db, withDbTimeout } from "@/lib/db";
+import { simpanGpTvpss } from "@/lib/direktori/gp-tvpss";
 import { deleteLaporanPhotoViaGas, isGasStorageConfigured, uploadFileViaGas } from "@/lib/gas-upload";
 import {
   ID_ITEM_SEMAK,
@@ -18,6 +20,7 @@ import {
   labelSesi,
   semakLengkapPss,
   sesiDrafPss,
+  tanpaTelefon,
   type JawapanPss,
   type Pusingan,
   type Semakan,
@@ -58,6 +61,13 @@ function revalidatePss(kod?: string) {
   revalidatePath("/admin/kunjung-bantu-pss");
   revalidatePath("/admin/kunjung-bantu-pss/sesi");
   if (kod) revalidatePath(`/admin/kunjung-bantu-pss/${kod}`);
+}
+
+/** Senarai TVPSS (CoE Media) & Direktori dicache 24 jam — batalkan selepas sekolah menghantar. */
+function revalidateTvpss() {
+  revalidateTag(CACHE_TAGS.tvpss);
+  revalidateTag(CACHE_TAGS.direktori);
+  revalidatePath("/direktori");
 }
 
 /* ============================ Awam: muat sekolah ============================ */
@@ -112,7 +122,7 @@ export async function simpanDrafKunjungBantuPss(raw: {
   const kod = kodSekolah(raw?.schoolCode);
   const sesi = sesiDaripada(raw?.sesi);
   if (!kod || !sesi) return { ok: false, error: "Draf tidak sah." };
-  const data = bersihJawapanPss(raw?.jawapan);
+  const data = tanpaTelefon(bersihJawapanPss(raw?.jawapan));
   try {
     return await withDbTimeout(
       (async () => {
@@ -260,23 +270,33 @@ export async function hantarKunjungBantuPss(formData: FormData): Promise<HantarP
     }
 
     const now = new Date();
+    const gpTvpss = {
+      schoolCode: kod,
+      nama: jawapan.guruTvpss,
+      telefon: jawapan.telGuruTvpss,
+      penghantar: namaPelapor,
+    };
     if (!sedia) {
       const token = randomBytes(8).toString("hex").toUpperCase();
-      const [baru] = await db
-        .insert(kunjungBantuPss)
-        .values({
-          sesi,
-          schoolCode: kod,
-          namaPelapor,
-          jawapan,
-          gambarPath: muat.fail?.path ?? "",
-          gambarUrl: muat.fail?.publicUrl ?? "",
-          receiptToken: token,
-          status: "DIHANTAR",
-          tarikhHantar: now,
-        })
-        .onConflictDoNothing()
-        .returning({ id: kunjungBantuPss.id });
+      const baru = await db.transaction(async (tx) => {
+        const [r] = await tx
+          .insert(kunjungBantuPss)
+          .values({
+            sesi,
+            schoolCode: kod,
+            namaPelapor,
+            jawapan,
+            gambarPath: muat.fail?.path ?? "",
+            gambarUrl: muat.fail?.publicUrl ?? "",
+            receiptToken: token,
+            status: "DIHANTAR",
+            tarikhHantar: now,
+          })
+          .onConflictDoNothing()
+          .returning({ id: kunjungBantuPss.id });
+        if (r) await simpanGpTvpss(tx, gpTvpss);
+        return r;
+      });
       if (!baru) {
         return {
           ok: false,
@@ -287,17 +307,25 @@ export async function hantarKunjungBantuPss(formData: FormData): Promise<HantarP
     }
 
     // Hantar semula selepas pembetulan → kembali "menunggu semakan"; semakan pegawai dikekalkan.
-    await db
-      .update(kunjungBantuPss)
-      .set({
-        namaPelapor,
-        jawapan,
-        ...(muat.fail ? { gambarPath: muat.fail.path, gambarUrl: muat.fail.publicUrl } : {}),
-        status: "DIHANTAR",
-        tarikhHantar: now,
-        updatedAt: now,
-      })
-      .where(eq(kunjungBantuPss.id, sedia.id));
+    // Direktori hanya ditulis jika guru/telefon dalam borang berubah — Direktori mungkin sudah
+    // dikemas kini terus selepas hantaran lepas dan tidak patut ditimpa dengan data lama.
+    const guruBerubah =
+      jawapan.guruTvpss !== sedia.jawapan.guruTvpss ||
+      jawapan.telGuruTvpss !== sedia.jawapan.telGuruTvpss;
+    await db.transaction(async (tx) => {
+      await tx
+        .update(kunjungBantuPss)
+        .set({
+          namaPelapor,
+          jawapan,
+          ...(muat.fail ? { gambarPath: muat.fail.path, gambarUrl: muat.fail.publicUrl } : {}),
+          status: "DIHANTAR",
+          tarikhHantar: now,
+          updatedAt: now,
+        })
+        .where(eq(kunjungBantuPss.id, sedia.id));
+      if (guruBerubah) await simpanGpTvpss(tx, gpTvpss);
+    });
     if (muat.fail && sedia.gambarPath) void deleteLaporanPhotoViaGas(sedia.gambarPath);
     return { ok: true, receiptToken: sedia.receiptToken, schoolCode: kod, sesi };
   };
@@ -311,6 +339,7 @@ export async function hantarKunjungBantuPss(formData: FormData): Promise<HantarP
         .where(and(eq(kunjungBantuDraf.sesi, sesiDrafPss(sesi)), eq(kunjungBantuDraf.schoolCode, kod)))
         .catch(() => undefined);
       revalidatePss(kod);
+      revalidateTvpss();
     }
     return hasil;
   } catch (e) {

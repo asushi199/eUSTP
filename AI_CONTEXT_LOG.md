@@ -1,11 +1,24 @@
 # AI Context Log — NEXa Manjung
 
+## 2026-12-25 — Kunjung Bantu PSS: pasukan & guru TV PSS → Senarai TVPSS + Direktori (GP TVPSS)
+
+- **Borang**, Bahagian 4: tiga medan wajib baharu — guru bertanggungjawab, telefon mudah alih guru, nama pasukan
+  (`guruTvpss`, `telGuruTvpss`, `pasukanTvpss`; jsonb). Rekod lama dipapar "—" dan melengkapkannya apabila dikemas kini.
+- **Direktori Sekolah:** jawatan baharu `TVPSS` (GP TVPSS, `/direktori/gptvpss`) — migrasi `0072_gp_tvpss` (nilai enum).
+  Hantaran borang mencipta versi direktori baharu (`lib/direktori/gp-tvpss.ts`, sumber `kunjung-bantu-pss`) yang menyalin
+  jawatan lain; versi lama boleh dipulihkan oleh admin. Kemas kini borang hanya menulis Direktori jika guru/telefon berubah.
+- **CoE Media:** `/media/tvpss` (awam) — pasukan, guru (daripada Direktori semasa), pautan saluran; **tiada telefon**.
+  Dicache, tag `tvpss` + `direktori`. Sekolah muncul sebaik sahaja menghantar (sebelum disahkan PPD).
+- **Telefon tidak disimpan dalam draf pelayan** kerana draf boleh dimuat tanpa log masuk (`tanpaTelefon`).
+- **Susunan deploy: jalankan migrasi 0072 DAHULU, kemudian gabung.** Tanpanya, borang PSS dan kemas kini Direktori gagal.
+- Ujian: `npx tsx --test tests/kunjung-bantu-pss/instrumen.test.ts`.
+
 ## 2026-12-24 — Panduan PSS / GPM (bahan JPN PERAK DRIFT)
 
 - Halaman awam statik `/resources/panduan-pss` (tiada DB): 53 bahan daripada Drive JPN "KIT Instrumen PSS SSTP Perak 2024". Data tunggal `lib/resources/panduan-pss.ts`; fail kekal di Drive JPN (pautan sahaja).
 - Kad di `/resources/nota`; kad "Rujukan JPN" + pautan "Contoh & panduan" setiap item pada borang Kunjung Bantu PSS (sauh `#item-1-2`, buka tab baharu).
 - Item 1.1 dan 1.13 tiada pautan — folder JPN kosong. Jika JPN menambah fail: tambah kumpulan dengan `item: ["1.1"]`, pautan borang muncul sendiri.
-- **Status: PR #46 (`panduan-pss-gpm`) DITANGGUHKAN — jangan gabung ke `main`** sehingga pengguna berbincang dengan pihak pengurusan dan memberi keputusan. Belum ada di laman sebenar. Semakan Vercel lulus.
+- **Status:** ditangguhkan 24 Dis; pengguna bersetuju digabung ke `main` pada 25 Dis 2026 (PR #46).
 - Belum: sandaran fail ke Drive USTP (risiko JPN memadam/menukar akses); pegawai PSS sahkan pekeliling lama (1998–2021) yang masih berkuat kuasa.
 
 ## 2026-12-23 — Takwim USTP: bulan puasa dalam kalendar

@@ -18,6 +18,7 @@ const emptyRoleState: RoleState = {
   GPICT: { teacherName: "", phone: "" },
   DELIMA: { teacherName: "", phone: "" },
   GPM: { teacherName: "", phone: "" },
+  TVPSS: { teacherName: "", phone: "" },
 };
 
 function buildRoleStateForSchool(rows: PublicDirectoryRow[], schoolCode: string): RoleState {

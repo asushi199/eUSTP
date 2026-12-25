@@ -71,6 +71,7 @@ export const teacherRole = pgEnum("teacher_role", [
   "GPICT",
   "DELIMA",
   "GPM",
+  "TVPSS",
 ]);
 
 /** Jadual induk sekolah — dikongsi oleh modul Direktori dan Laporan PSS. */
