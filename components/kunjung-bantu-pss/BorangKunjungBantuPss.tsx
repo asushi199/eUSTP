@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
+import PhoneInput from "@/components/PhoneInput";
 import PhotoInput, { type PickedPhoto } from "@/components/laporan/PhotoInput";
 import {
   hantarKunjungBantuPss,
@@ -244,7 +245,12 @@ export default function BorangKunjungBantuPss({ schools, sesi, tarikhAkhir, exis
     const pelayan = r.draf;
     const pilih =
       tempatan && (!pelayan || tempatan.disimpan > pelayan.disimpan) ? tempatan : pelayan;
-    setJawapan(pilih?.jawapan ?? JAWAPAN_KOSONG);
+    const dipulih = pilih?.jawapan ?? JAWAPAN_KOSONG;
+    // Draf pelayan tidak menyimpan nombor telefon — ambil daripada draf peranti ini jika ada.
+    setJawapan({
+      ...dipulih,
+      telGuruTvpss: dipulih.telGuruTvpss || (tempatan?.jawapan.telGuruTvpss ?? ""),
+    });
     setDrafDipulih(pilih?.disimpan ?? null);
   }
 
@@ -572,6 +578,18 @@ export default function BorangKunjungBantuPss({ schools, sesi, tarikhAkhir, exis
                 />
               </div>
               <div>
+                <label className="label" htmlFor="pss-tel-tvpss">
+                  No. telefon mudah alih guru *
+                </label>
+                <PhoneInput
+                  id="pss-tel-tvpss"
+                  maxLength={15}
+                  value={jawapan.telGuruTvpss}
+                  onChange={(e) => ubahJawapan({ telGuruTvpss: e.target.value })}
+                  placeholder="cth. 0123456789"
+                />
+              </div>
+              <div>
                 <label className="label" htmlFor="pss-pasukan-tvpss">
                   Nama pasukan TV PSS *
                 </label>
@@ -584,6 +602,11 @@ export default function BorangKunjungBantuPss({ schools, sesi, tarikhAkhir, exis
                 />
               </div>
             </div>
+            <p className="mt-3 text-xs leading-relaxed text-graphite">
+              Selepas dihantar, nama pasukan dan nama guru dipaparkan dalam Senarai TVPSS (CoE Media), dan guru
+              direkodkan sebagai GP TVPSS dalam Direktori Sekolah. Nombor telefon hanya dapat dilihat
+              selepas log masuk.
+            </p>
           </Seksyen>
 
           <Seksyen no="5" tajuk="Catatan & gambar">

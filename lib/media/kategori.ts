@@ -17,6 +17,13 @@ export const MEDIA_KATEGORI: MediaKategori[] = [
   },
 ];
 
+/** Halaman senarai (bukan kad `media_cards`) — data daripada borang Kunjung Bantu PSS. */
+export const MEDIA_SENARAI_TVPSS = {
+  label: "Senarai TVPSS Sekolah",
+  href: "/media/tvpss",
+  blurb: "Nama pasukan TV PSS, guru bertanggungjawab dan pautan saluran setiap sekolah.",
+} as const;
+
 export const MEDIA_SOCIAL_LINKS = [
   {
     label: "TikTok USTP",
@@ -33,7 +40,6 @@ export const MEDIA_SOCIAL_LINKS = [
 ] as const;
 
 export const MEDIA_PLANNED_ITEMS = [
-  "Senarai TVPSS Sekolah",
   "Senarai Laman Sesawang / Dashboard Sekolah",
 ] as const;
 

@@ -4,6 +4,7 @@ import {
   ITEM_PENGURUSAN,
   bersihJawapanPss,
   semakLengkapPss,
+  tanpaTelefon,
   type JawapanPss,
 } from "../../lib/kunjung-bantu-pss/instrumen";
 
@@ -27,10 +28,14 @@ test("rekod lama tanpa medan TV PSS baharu dibaca sebagai kosong", () => {
   assert.equal(j.linkTvpss, lama.linkTvpss);
 });
 
-test("guru dan nama pasukan TV PSS wajib sebelum dihantar", () => {
+test("guru, telefon dan nama pasukan TV PSS wajib sebelum dihantar", () => {
   const j: JawapanPss = bersihJawapanPss(lama);
   assert.match(semakLengkapPss(j, true) ?? "", /guru bertanggungjawab TV PSS/);
   j.guruTvpss = "Cikgu A";
+  assert.match(semakLengkapPss(j, true) ?? "", /nombor telefon/);
+  j.telGuruTvpss = "03123";
+  assert.match(semakLengkapPss(j, true) ?? "", /nombor telefon/);
+  j.telGuruTvpss = "0123456789";
   assert.match(semakLengkapPss(j, true) ?? "", /nama pasukan TV PSS/);
   j.pasukanTvpss = "Pasukan B";
   assert.equal(semakLengkapPss(j, true), null);
@@ -40,4 +45,12 @@ test("medan TV PSS dikekalkan dan dipangkas semasa dibersihkan", () => {
   const j = bersihJawapanPss({ ...lama, guruTvpss: "  Cikgu A ", pasukanTvpss: "x".repeat(300) });
   assert.equal(j.guruTvpss, "Cikgu A");
   assert.equal(j.pasukanTvpss.length, 200);
+});
+
+test("telefon diseragamkan dan tidak disimpan dalam draf pelayan", () => {
+  const j = bersihJawapanPss({ ...lama, guruTvpss: "Cikgu A", telGuruTvpss: "+60 12-345 6789" });
+  assert.equal(j.telGuruTvpss, "0123456789");
+  const draf = tanpaTelefon(j);
+  assert.equal(draf.telGuruTvpss, "");
+  assert.equal(draf.guruTvpss, "Cikgu A");
 });

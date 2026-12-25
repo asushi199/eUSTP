@@ -45,6 +45,8 @@ export default async function SekolahHistoryPage({ params }: { params: Promise<{
                     ? " · MOE-DL"
                     : v.source === "ustp_staff"
                       ? " · Staf USTP"
+                      : v.source === "kunjung-bantu-pss"
+                        ? " · Borang Kunjung Bantu PSS"
                       : v.source
                         ? ` · ${v.source}`
                         : ""}

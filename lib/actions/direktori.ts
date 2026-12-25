@@ -33,6 +33,7 @@ const submissionSchema = z.object({
     GPICT: roleSchema,
     DELIMA: roleSchema,
     GPM: roleSchema,
+    TVPSS: roleSchema,
   }),
 });
 

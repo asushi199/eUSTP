@@ -72,7 +72,7 @@ function jawapanLain(id: string, j: JawapanPss, nisbah: NisbahBuku | null, gamba
         ) : (
           j.linkTvpss || "—"
         )}
-        {` · guru: ${j.guruTvpss || "—"} · pasukan: ${j.pasukanTvpss || "—"}`}
+        {` · guru: ${j.guruTvpss || "—"}${j.telGuruTvpss ? ` (${j.telGuruTvpss})` : ""} · pasukan: ${j.pasukanTvpss || "—"}`}
       </>
     );
   }

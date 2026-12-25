@@ -17,6 +17,8 @@ export const CACHE_TAGS = {
   direktori: "direktori",
   resources: "resources-cards",
   media: "media-cards",
+  /** Senarai TVPSS (nama pasukan & pautan daripada Kunjung Bantu PSS). */
+  tvpss: "tvpss",
   /** Alat Maklum Balas Sekolah: definisi borang + senarai sekolah sudah hantar (tag per borang juga). */
   maklumBalas: "maklum-balas",
   /** Laporan DPD (statistik & senarai awam 2027+). */
