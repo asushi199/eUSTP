@@ -1,5 +1,16 @@
 # AI Context Log — NEXa Manjung
 
+## 2026-12-25 — Kunjung Bantu PSS: Bahagian 4 TVPSS mengikut senarai soalan pengurusan
+
+- Susunan bagi **semua sekolah** (ada atau tiada kelab): Penyelaras TVPSS (GPM / Guru lain) → Kelab TVPSS (Ada / Tiada) →
+  Nama TVPSS (hanya jika Ada, wajib) → pautan Facebook / YouTube / TikTok (pilihan) → dokumen TVPSS untuk dimuat turun.
+  Medan baharu dalam jsonb (`penyelarasTvpss`, `adaKelabTvpss`, `linkFb/linkYt/linkTt`); **tiada migrasi**.
+- **Penyelaras = GPM:** nama dan telefon dibaca pelayan daripada Direktori (`getGpmPss`) dan disalin ke GP TVPSS. Telefon itu
+  tidak dihantar ke borang awam dan tidak disimpan dalam jawapan; borang meminta telefon hanya jika Direktori tiada.
+- Pautan tunggal lama (`linkTvpss`) diagihkan ke FB/YT/TT ikut hos (`agihPautanLama`); hos lain kekal sebagai "Saluran".
+- **Senarai TVPSS** kini memaparkan semua sekolah yang sudah menghantar; tanpa nama TVPSS, tajuk kad = nama sekolah.
+- Dokumen: seksyen `tv-pss` dalam `lib/resources/panduan-pss.ts` (`BAHAN_TVPSS`) — tambah/ubah dokumen di situ sahaja.
+
 ## 2026-12-25 — Kunjung Bantu PSS: pasukan & guru TV PSS → Senarai TVPSS + Direktori (GP TVPSS)
 
 - **Borang**, Bahagian 4: tiga medan wajib baharu — guru bertanggungjawab, telefon mudah alih guru, nama pasukan

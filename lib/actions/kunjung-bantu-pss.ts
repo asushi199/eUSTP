@@ -21,13 +21,14 @@ import {
   semakLengkapPss,
   sesiDrafPss,
   tanpaTelefon,
+  tetapkanPenyelaras,
   type JawapanPss,
   type Pusingan,
   type Semakan,
 } from "@/lib/kunjung-bantu-pss/instrumen";
 import {
   getDrafPss,
-  getNamaPeranan,
+  getGpmPss,
   getRekodPss,
   getSekolah,
   getSesiDibukaPss,
@@ -78,6 +79,8 @@ export type MuatSekolahPssResult = {
   sudahHantar: boolean;
   /** Nama GPM daripada Direktori Sekolah ("" jika belum direkodkan). */
   namaGpm: string;
+  /** Direktori ada telefon GPM? (Nombornya sendiri tidak dihantar ke borang awam.) */
+  gpmAdaTelefon: boolean;
   /** Draf pelayan (jika belum dihantar). `disimpan` = ISO masa terakhir disimpan. */
   draf: { jawapan: JawapanPss; disimpan: string } | null;
 };
@@ -87,7 +90,7 @@ export async function muatSekolahKunjungBantuPss(
   schoolCode: string,
   sesi: string,
 ): Promise<MuatSekolahPssResult> {
-  const kosong = { ok: false, sudahHantar: false, namaGpm: "", draf: null };
+  const kosong = { ok: false, sudahHantar: false, namaGpm: "", gpmAdaTelefon: false, draf: null };
   const kod = kodSekolah(schoolCode);
   const s = sesiDaripada(sesi);
   if (!kod || !s) return kosong;
@@ -98,9 +101,9 @@ export async function muatSekolahKunjungBantuPss(
         if (!sekolah) return kosong;
         // BERURUTAN — kolam serverless kecil.
         const rekod = await getRekodPss(kod, s);
-        const namaGpm = await getNamaPeranan(kod, "GPM");
+        const gpm = await getGpmPss(kod);
         const draf = rekod ? null : await getDrafPss(kod, s);
-        return { ok: true, sudahHantar: Boolean(rekod), namaGpm, draf };
+        return { ok: true, sudahHantar: Boolean(rekod), namaGpm: gpm.nama, gpmAdaTelefon: Boolean(gpm.telefon), draf };
       })(),
     );
   } catch {
@@ -204,7 +207,7 @@ export async function hantarKunjungBantuPss(formData: FormData): Promise<HantarP
   } catch {
     return { ok: false, error: "Input tidak sah." };
   }
-  const jawapan = bersihJawapanPss(jawapanMentah);
+  const jawapanBorang = bersihJawapanPss(jawapanMentah);
   const resit = String(formData.get("receiptToken") ?? "")
     .trim()
     .toUpperCase();
@@ -218,7 +221,8 @@ export async function hantarKunjungBantuPss(formData: FormData): Promise<HantarP
     const sekolah = await getSekolah(kod);
     if (!sekolah) return { ok: false, error: "Kod sekolah tidak dijumpai dalam direktori." };
     // Nama GPM sentiasa dibaca semula daripada Direktori — bukan dipercayai daripada klien.
-    const namaPelapor = await getNamaPeranan(kod, "GPM");
+    const gpm = await getGpmPss(kod);
+    const namaPelapor = gpm.nama;
     if (!namaPelapor) {
       return {
         ok: false,
@@ -239,7 +243,15 @@ export async function hantarKunjungBantuPss(formData: FormData): Promise<HantarP
         error: `${labelSesi(sesi)} telah ditutup. Rekod hanya boleh dikemas kini jika PPD meminta pembetulan.`,
       };
     }
-    const ralat = semakLengkapPss(jawapan, Boolean(gambar.file || sedia?.gambarPath));
+    const jawapan = tetapkanPenyelaras(jawapanBorang, {
+      nama: gpm.nama,
+      adaTelefon: Boolean(gpm.telefon),
+    });
+    const ralat = semakLengkapPss(
+      jawapan,
+      Boolean(gambar.file || sedia?.gambarPath),
+      Boolean(gpm.telefon),
+    );
     if (ralat) return { ok: false, error: ralat };
 
     if (sedia) {
@@ -273,7 +285,7 @@ export async function hantarKunjungBantuPss(formData: FormData): Promise<HantarP
     const gpTvpss = {
       schoolCode: kod,
       nama: jawapan.guruTvpss,
-      telefon: jawapan.telGuruTvpss,
+      telefon: jawapan.telGuruTvpss || (jawapan.penyelarasTvpss === "GPM" ? gpm.telefon : ""),
       penghantar: namaPelapor,
     };
     if (!sedia) {
@@ -310,6 +322,7 @@ export async function hantarKunjungBantuPss(formData: FormData): Promise<HantarP
     // Direktori hanya ditulis jika guru/telefon dalam borang berubah — Direktori mungkin sudah
     // dikemas kini terus selepas hantaran lepas dan tidak patut ditimpa dengan data lama.
     const guruBerubah =
+      jawapan.penyelarasTvpss !== sedia.jawapan.penyelarasTvpss ||
       jawapan.guruTvpss !== sedia.jawapan.guruTvpss ||
       jawapan.telGuruTvpss !== sedia.jawapan.telGuruTvpss;
     await db.transaction(async (tx) => {

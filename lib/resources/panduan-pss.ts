@@ -241,6 +241,10 @@ export const SEKSYEN_PANDUAN_PSS: SeksyenPss[] = [
   },
 ];
 
+/** Dokumen TV PSS — turut dipaparkan dalam Bahagian 4 (TVPSS) borang Kunjung Bantu PSS. */
+export const BAHAN_TVPSS: BahanPss[] =
+  SEKSYEN_PANDUAN_PSS.find((s) => s.id === "tv-pss")?.kumpulan.flatMap((k) => k.bahan) ?? [];
+
 /** Halaman asal JPN Perak. */
 export const PAUTAN_JPN_PSS: Array<{ tajuk: string; hurai: string; url: string }> = [
   {

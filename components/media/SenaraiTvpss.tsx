@@ -25,7 +25,7 @@ export default function SenaraiTvpss({ rows }: { rows: BarisTvpss[] }) {
     <div className="mt-8">
       <div className="mb-4 max-w-md">
         <label className="label" htmlFor="carian-tvpss">
-          Cari sekolah / pasukan / guru
+          Cari sekolah / nama TVPSS / penyelaras
         </label>
         <input
           id="carian-tvpss"
@@ -42,25 +42,32 @@ export default function SenaraiTvpss({ rows }: { rows: BarisTvpss[] }) {
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {filtered.map((r) => (
             <li key={r.schoolCode} className="card p-4">
-              <p className="text-lg font-semibold leading-snug text-ink">{r.pasukan}</p>
-              <p className="mt-1 text-sm font-medium leading-snug text-charcoal">{r.schoolName}</p>
+              <p className="text-lg font-semibold leading-snug text-ink">{r.pasukan || r.schoolName}</p>
+              {r.pasukan ? (
+                <p className="mt-1 text-sm font-medium leading-snug text-charcoal">{r.schoolName}</p>
+              ) : null}
               <p className="mt-0.5 text-xs text-graphite">
                 {r.schoolCode}
                 {r.zone ? ` · ${r.zone}` : ""}
               </p>
               <p className="mt-3 border-t border-fog pt-3 text-sm">
-                <span className="text-graphite">Guru: </span>
+                <span className="text-graphite">Penyelaras: </span>
                 {r.guru || "—"}
               </p>
-              {r.pautan ? (
-                <a
-                  href={r.pautan}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn-outline-ink btn-sm mt-3"
-                >
-                  Buka saluran ↗
-                </a>
+              {r.pautan.length > 0 ? (
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {r.pautan.map((p) => (
+                    <a
+                      key={p.url}
+                      href={p.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn-outline-ink btn-sm"
+                    >
+                      {p.label} ↗
+                    </a>
+                  ))}
+                </div>
               ) : null}
             </li>
           ))}

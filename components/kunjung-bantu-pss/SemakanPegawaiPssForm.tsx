@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { Fragment, useState, useTransition } from "react";
 import {
   adminSemakKunjungBantuPss,
   type TindakanSemakanPss,
@@ -13,7 +13,7 @@ import {
   ITEM_SEMAK,
   LABEL_TAHAP,
   formatNisbah,
-  isPautan,
+  senaraiPautanTvpss,
   type JawapanPss,
   type NisbahBuku,
   type Semakan,
@@ -63,16 +63,22 @@ function jawapanLain(id: string, j: JawapanPss, nisbah: NisbahBuku | null, gamba
     return `${j.bilBuku || "—"} buku · enrolmen ${j.enrolmen || "—"}${n}${bt}`;
   }
   if (id === "4") {
+    const telefon = j.telGuruTvpss || (j.penyelarasTvpss === "GPM" ? "telefon dalam Direktori" : "");
+    const kelab =
+      j.adaKelabTvpss === "TIDAK"
+        ? "Tiada"
+        : j.pasukanTvpss || (j.adaKelabTvpss === "YA" ? "Ada" : "—");
     return (
       <>
-        {isPautan(j.linkTvpss) ? (
-          <a href={j.linkTvpss} target="_blank" rel="noopener noreferrer" className="link-blue break-all">
-            {j.linkTvpss}
-          </a>
-        ) : (
-          j.linkTvpss || "—"
-        )}
-        {` · guru: ${j.guruTvpss || "—"}${j.telGuruTvpss ? ` (${j.telGuruTvpss})` : ""} · pasukan: ${j.pasukanTvpss || "—"}`}
+        {`Penyelaras: ${j.guruTvpss || "—"}${j.penyelarasTvpss === "GPM" ? " · GPM" : ""}${telefon ? ` (${telefon})` : ""} · Kelab TVPSS: ${kelab}`}
+        {senaraiPautanTvpss(j).map((p) => (
+          <Fragment key={p.url}>
+            {" · "}
+            <a href={p.url} target="_blank" rel="noopener noreferrer" className="link-blue">
+              {p.label}
+            </a>
+          </Fragment>
+        ))}
       </>
     );
   }
