@@ -9,7 +9,7 @@
   tidak dihantar ke borang awam dan tidak disimpan dalam jawapan; borang meminta telefon hanya jika Direktori tiada.
 - Pautan tunggal lama (`linkTvpss`) diagihkan ke FB/YT/TT ikut hos (`agihPautanLama`); hos lain kekal sebagai "Saluran".
 - **Senarai TVPSS** kini memaparkan semua sekolah yang sudah menghantar; tanpa nama TVPSS, tajuk kad = nama sekolah.
-- Dokumen: `lib/kunjung-bantu-pss/dokumen-tvpss.ts` (6 bahan JPN, sama seperti seksyen TV PSS dalam PR #46 yang ditangguhkan).
+- Dokumen: seksyen `tv-pss` dalam `lib/resources/panduan-pss.ts` (`BAHAN_TVPSS`) — tambah/ubah dokumen di situ sahaja.
 
 ## 2026-12-25 — Kunjung Bantu PSS: pasukan & guru TV PSS → Senarai TVPSS + Direktori (GP TVPSS)
 

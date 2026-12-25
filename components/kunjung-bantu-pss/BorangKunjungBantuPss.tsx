@@ -11,7 +11,6 @@ import {
   padamDrafKunjungBantuPss,
   simpanDrafKunjungBantuPss,
 } from "@/lib/actions/kunjung-bantu-pss";
-import { DOKUMEN_TVPSS } from "@/lib/kunjung-bantu-pss/dokumen-tvpss";
 import {
   ITEM_PENGURUSAN,
   JAWAPAN_KOSONG,
@@ -27,7 +26,7 @@ import {
   type Semakan,
   type Tahap,
 } from "@/lib/kunjung-bantu-pss/instrumen";
-import { pautanPanduanItem } from "@/lib/resources/panduan-pss";
+import { BAHAN_TVPSS, pautanPanduanItem } from "@/lib/resources/panduan-pss";
 import { kenalJenisSekolah, peringkat } from "@/lib/sekolah/jenis-sekolah";
 
 type SchoolOption = { code: string; name: string; zone: string };
@@ -708,7 +707,7 @@ export default function BorangKunjungBantuPss({ schools, sesi, tarikhAkhir, exis
             <div className="mt-5 border-t border-fog pt-4">
               <p className="text-sm font-semibold text-ink">Muat turun dokumen berkaitan TVPSS</p>
               <ul className="mt-2 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
-                {DOKUMEN_TVPSS.map((d) => (
+                {BAHAN_TVPSS.map((d) => (
                   <li key={d.url}>
                     <a
                       href={d.url}
