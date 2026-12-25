@@ -557,6 +557,33 @@ export default function BorangKunjungBantuPss({ schools, sesi, tarikhAkhir, exis
               onChange={(e) => ubahJawapan({ linkTvpss: e.target.value })}
               placeholder="https://www.youtube.com/@…"
             />
+            <div className="mt-4 grid gap-4 sm:grid-cols-2">
+              <div>
+                <label className="label" htmlFor="pss-guru-tvpss">
+                  Guru bertanggungjawab TV PSS *
+                </label>
+                <input
+                  id="pss-guru-tvpss"
+                  className="input"
+                  maxLength={200}
+                  value={jawapan.guruTvpss}
+                  onChange={(e) => ubahJawapan({ guruTvpss: e.target.value })}
+                  placeholder="Nama penuh guru"
+                />
+              </div>
+              <div>
+                <label className="label" htmlFor="pss-pasukan-tvpss">
+                  Nama pasukan TV PSS *
+                </label>
+                <input
+                  id="pss-pasukan-tvpss"
+                  className="input"
+                  maxLength={200}
+                  value={jawapan.pasukanTvpss}
+                  onChange={(e) => ubahJawapan({ pasukanTvpss: e.target.value })}
+                />
+              </div>
+            </div>
           </Seksyen>
 
           <Seksyen no="5" tajuk="Catatan & gambar">

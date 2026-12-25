@@ -1,5 +1,13 @@
 # AI Context Log — NEXa Manjung
 
+## 2026-12-25 — Kunjung Bantu PSS: guru & pasukan TV PSS
+
+- Bahagian 4 (Saluran TV PSS) ditambah dua medan wajib: **Guru bertanggungjawab TV PSS** dan **Nama pasukan
+  TV PSS** (`guruTvpss`, `pasukanTvpss` dalam `JawapanPss`). Teks bebas — Direktori Sekolah tiada jawatan TV PSS.
+- **Tiada migrasi:** jawapan & draf ialah jsonb. Rekod/draf lama dipapar "—" / "-" dan hanya perlu melengkapkan
+  medan ini apabila sekolah mengemas kini. Dipapar dalam semakan pegawai dan cetakan.
+- Ujian: `npx tsx --test tests/kunjung-bantu-pss/instrumen.test.ts`.
+
 ## 2026-12-23 — Takwim USTP: bulan puasa dalam kalendar
 
 - Ramadan 2027 = 8 Feb – 9 Mac (Awal Ramadan daripada jadual JPM, tertakluk kepada perubahan). Warna cyan: petak kalendar,

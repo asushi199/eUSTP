@@ -1,0 +1,43 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import {
+  ITEM_PENGURUSAN,
+  bersihJawapanPss,
+  semakLengkapPss,
+  type JawapanPss,
+} from "../../lib/kunjung-bantu-pss/instrumen";
+
+/** Jawapan lengkap seperti yang disimpan sebelum medan guru & pasukan TV PSS wujud. */
+const lama = {
+  pengurusan: Object.fromEntries(ITEM_PENGURUSAN.map((i) => [i.id, "LENGKAP"])),
+  sistemAutomasi: "TIADA",
+  namaSistem: "",
+  bilBuku: "5000",
+  enrolmen: "350",
+  bahanTambahan: "TIDAK",
+  tahunBahanTambahan: "",
+  linkTvpss: "https://www.youtube.com/@contoh",
+  catatan: "",
+};
+
+test("rekod lama tanpa medan TV PSS baharu dibaca sebagai kosong", () => {
+  const j = bersihJawapanPss(lama);
+  assert.equal(j.guruTvpss, "");
+  assert.equal(j.pasukanTvpss, "");
+  assert.equal(j.linkTvpss, lama.linkTvpss);
+});
+
+test("guru dan nama pasukan TV PSS wajib sebelum dihantar", () => {
+  const j: JawapanPss = bersihJawapanPss(lama);
+  assert.match(semakLengkapPss(j, true) ?? "", /guru bertanggungjawab TV PSS/);
+  j.guruTvpss = "Cikgu A";
+  assert.match(semakLengkapPss(j, true) ?? "", /nama pasukan TV PSS/);
+  j.pasukanTvpss = "Pasukan B";
+  assert.equal(semakLengkapPss(j, true), null);
+});
+
+test("medan TV PSS dikekalkan dan dipangkas semasa dibersihkan", () => {
+  const j = bersihJawapanPss({ ...lama, guruTvpss: "  Cikgu A ", pasukanTvpss: "x".repeat(300) });
+  assert.equal(j.guruTvpss, "Cikgu A");
+  assert.equal(j.pasukanTvpss.length, 200);
+});

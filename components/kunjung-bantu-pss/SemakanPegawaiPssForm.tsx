@@ -63,12 +63,17 @@ function jawapanLain(id: string, j: JawapanPss, nisbah: NisbahBuku | null, gamba
     return `${j.bilBuku || "—"} buku · enrolmen ${j.enrolmen || "—"}${n}${bt}`;
   }
   if (id === "4") {
-    return isPautan(j.linkTvpss) ? (
-      <a href={j.linkTvpss} target="_blank" rel="noopener noreferrer" className="link-blue break-all">
-        {j.linkTvpss}
-      </a>
-    ) : (
-      j.linkTvpss || "—"
+    return (
+      <>
+        {isPautan(j.linkTvpss) ? (
+          <a href={j.linkTvpss} target="_blank" rel="noopener noreferrer" className="link-blue break-all">
+            {j.linkTvpss}
+          </a>
+        ) : (
+          j.linkTvpss || "—"
+        )}
+        {` · guru: ${j.guruTvpss || "—"} · pasukan: ${j.pasukanTvpss || "—"}`}
+      </>
     );
   }
   if (id === "5") {

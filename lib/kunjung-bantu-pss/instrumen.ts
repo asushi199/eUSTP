@@ -4,7 +4,8 @@
  * - Pelapor tetap GPM sekolah (nama daripada Direktori Sekolah).
  * - Dua pusingan setahun: Awal Tahun & Akhir Tahun (satu rekod setiap sekolah setiap pusingan).
  *   Sesi dibuka/ditutup oleh admin (Tetapan Sesi) — bukan ikut tarikh kalendar.
- * - Tambahan: Enrolmen murid semasa & pautan saluran TV PSS.
+ * - Tambahan: Enrolmen murid semasa, pautan saluran TV PSS, guru bertanggungjawab & nama
+ *   pasukan TV PSS.
  * - Nisbah koleksi buku dikira automatik (SR 1:15, SM 1:20 — buku bagi setiap murid).
  *
  * Fail tulen (tiada DB) — selamat diimport komponen klien.
@@ -165,6 +166,9 @@ export type JawapanPss = {
   bahanTambahan: "YA" | "TIDAK" | "";
   tahunBahanTambahan: string;
   linkTvpss: string;
+  /** Ditambah 25 Dis 2026 — rekod/draf terdahulu tiada medan ini (dibaca sebagai ""). */
+  guruTvpss: string;
+  pasukanTvpss: string;
   catatan: string;
 };
 
@@ -177,6 +181,8 @@ export const JAWAPAN_KOSONG: JawapanPss = {
   bahanTambahan: "",
   tahunBahanTambahan: "",
   linkTvpss: "",
+  guruTvpss: "",
+  pasukanTvpss: "",
   catatan: "",
 };
 
@@ -224,7 +230,7 @@ export function formatNisbah(n: NisbahBuku): string {
 export const ITEM_LAIN: { id: string; no: string; item: string }[] = [
   { id: "2", no: "2", item: "Sistem Automasi PSS" },
   { id: "3", no: "3", item: "Bahan Bacaan (bilangan buku, enrolmen, nisbah & bahan bacaan tambahan)" },
-  { id: "4", no: "4", item: "Saluran TV PSS (pautan)" },
+  { id: "4", no: "4", item: "Saluran TV PSS (pautan, guru bertanggungjawab & nama pasukan)" },
   { id: "5", no: "5", item: "Gambar keseluruhan PSS" },
 ];
 
@@ -250,6 +256,8 @@ export function semakLengkapPss(j: JawapanPss, adaGambar: boolean): string | nul
     return "Sila isi tahun penerimaan bahan bacaan tambahan (cth. 2026).";
   }
   if (!isPautan(j.linkTvpss)) return "Sila isi pautan saluran TV PSS (bermula https://).";
+  if (!j.guruTvpss.trim()) return "Sila isi nama guru bertanggungjawab TV PSS.";
+  if (!j.pasukanTvpss.trim()) return "Sila isi nama pasukan TV PSS.";
   if (!adaGambar) return "Sila muat naik 1 keping gambar keseluruhan PSS.";
   return null;
 }
@@ -288,6 +296,8 @@ export function bersihJawapanPss(raw: unknown): JawapanPss {
     bahanTambahan,
     tahunBahanTambahan: bahanTambahan === "YA" ? teks(r.tahunBahanTambahan, 4) : "",
     linkTvpss: teks(r.linkTvpss, 500),
+    guruTvpss: teks(r.guruTvpss, 200),
+    pasukanTvpss: teks(r.pasukanTvpss, 200),
     catatan: teks(r.catatan, 2000),
   };
 }
