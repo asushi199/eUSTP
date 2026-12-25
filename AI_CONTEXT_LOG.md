@@ -13,6 +13,14 @@
 - **Susunan deploy: jalankan migrasi 0072 DAHULU, kemudian gabung.** Tanpanya, borang PSS dan kemas kini Direktori gagal.
 - Ujian: `npx tsx --test tests/kunjung-bantu-pss/instrumen.test.ts`.
 
+## 2026-12-24 — Panduan PSS / GPM (bahan JPN PERAK DRIFT)
+
+- Halaman awam statik `/resources/panduan-pss` (tiada DB): 53 bahan daripada Drive JPN "KIT Instrumen PSS SSTP Perak 2024". Data tunggal `lib/resources/panduan-pss.ts`; fail kekal di Drive JPN (pautan sahaja).
+- Kad di `/resources/nota`; kad "Rujukan JPN" + pautan "Contoh & panduan" setiap item pada borang Kunjung Bantu PSS (sauh `#item-1-2`, buka tab baharu).
+- Item 1.1 dan 1.13 tiada pautan — folder JPN kosong. Jika JPN menambah fail: tambah kumpulan dengan `item: ["1.1"]`, pautan borang muncul sendiri.
+- **Status:** ditangguhkan 24 Dis; pengguna bersetuju digabung ke `main` pada 25 Dis 2026 (PR #46).
+- Belum: sandaran fail ke Drive USTP (risiko JPN memadam/menukar akses); pegawai PSS sahkan pekeliling lama (1998–2021) yang masih berkuat kuasa.
+
 ## 2026-12-23 — Takwim USTP: bulan puasa dalam kalendar
 
 - Ramadan 2027 = 8 Feb – 9 Mac (Awal Ramadan daripada jadual JPM, tertakluk kepada perubahan). Warna cyan: petak kalendar,
