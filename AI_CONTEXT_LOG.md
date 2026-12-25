@@ -1,5 +1,13 @@
 # AI Context Log — NEXa Manjung
 
+## 2026-12-25 — Kunjung Bantu PSS: tiga medan TV PSS kini pilihan
+
+- Permintaan pengguna: guru, telefon guru dan nama pasukan TV PSS **tidak wajib** (pautan saluran kekal wajib). Telefon
+  hanya disemak formatnya jika diisi. Tiada migrasi.
+- Medan kosong tidak memadam GP TVPSS dalam Direktori (`gabungGpTvpss`): nama kosong = tiada tulisan; telefon kosong =
+  telefon lama dikekalkan jika guru sama.
+- Senarai TVPSS kini menyenaraikan semua sekolah yang sudah menghantar; tanpa nama pasukan, tajuk kad = nama sekolah.
+
 ## 2026-12-25 — Kunjung Bantu PSS: pasukan & guru TV PSS → Senarai TVPSS + Direktori (GP TVPSS)
 
 - **Borang**, Bahagian 4: tiga medan wajib baharu — guru bertanggungjawab, telefon mudah alih guru, nama pasukan

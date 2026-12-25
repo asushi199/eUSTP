@@ -259,11 +259,10 @@ export function semakLengkapPss(j: JawapanPss, adaGambar: boolean): string | nul
     return "Sila isi tahun penerimaan bahan bacaan tambahan (cth. 2026).";
   }
   if (!isPautan(j.linkTvpss)) return "Sila isi pautan saluran TV PSS (bermula https://).";
-  if (!j.guruTvpss.trim()) return "Sila isi nama guru bertanggungjawab TV PSS.";
-  if (!normalizeMalaysianMobile(j.telGuruTvpss)) {
-    return "Sila isi nombor telefon mudah alih guru bertanggungjawab TV PSS (cth. 0123456789).";
+  // Guru, telefon & nama pasukan TV PSS pilihan — telefon hanya disemak formatnya jika diisi.
+  if (j.telGuruTvpss.trim() && !normalizeMalaysianMobile(j.telGuruTvpss)) {
+    return "Nombor telefon guru TV PSS tidak sah. Isi nombor mudah alih (cth. 0123456789) atau kosongkan.";
   }
-  if (!j.pasukanTvpss.trim()) return "Sila isi nama pasukan TV PSS.";
   if (!adaGambar) return "Sila muat naik 1 keping gambar keseluruhan PSS.";
   return null;
 }

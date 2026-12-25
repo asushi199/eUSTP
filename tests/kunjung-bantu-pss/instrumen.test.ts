@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { gabungGpTvpss } from "../../lib/direktori/config";
 import {
   ITEM_PENGURUSAN,
   bersihJawapanPss,
@@ -28,17 +29,27 @@ test("rekod lama tanpa medan TV PSS baharu dibaca sebagai kosong", () => {
   assert.equal(j.linkTvpss, lama.linkTvpss);
 });
 
-test("guru, telefon dan nama pasukan TV PSS wajib sebelum dihantar", () => {
+test("guru, telefon dan nama pasukan TV PSS pilihan; telefon disemak jika diisi", () => {
   const j: JawapanPss = bersihJawapanPss(lama);
-  assert.match(semakLengkapPss(j, true) ?? "", /guru bertanggungjawab TV PSS/);
-  j.guruTvpss = "Cikgu A";
-  assert.match(semakLengkapPss(j, true) ?? "", /nombor telefon/);
-  j.telGuruTvpss = "03123";
-  assert.match(semakLengkapPss(j, true) ?? "", /nombor telefon/);
-  j.telGuruTvpss = "0123456789";
-  assert.match(semakLengkapPss(j, true) ?? "", /nama pasukan TV PSS/);
-  j.pasukanTvpss = "Pasukan B";
   assert.equal(semakLengkapPss(j, true), null);
+  j.telGuruTvpss = "03123";
+  assert.match(semakLengkapPss(j, true) ?? "", /telefon guru TV PSS tidak sah/);
+  j.telGuruTvpss = "0123456789";
+  assert.equal(semakLengkapPss(j, true), null);
+});
+
+test("medan kosong tidak memadam GP TVPSS dalam Direktori", () => {
+  const semasa = { teacherName: "Cikgu A", phoneNormalized: "60123456789" };
+  assert.equal(gabungGpTvpss(semasa, "", ""), null);
+  assert.equal(gabungGpTvpss(semasa, "", "0111111111"), null);
+  assert.equal(gabungGpTvpss(semasa, "CIKGU A", ""), null);
+  assert.deepEqual(gabungGpTvpss(semasa, "Cikgu A", "0111111111"), {
+    teacherName: "Cikgu A",
+    phoneNormalized: "60111111111",
+  });
+  // Guru bertukar: telefon guru lama tidak dibawa kepada guru baharu.
+  assert.deepEqual(gabungGpTvpss(semasa, "Cikgu B", ""), { teacherName: "Cikgu B", phoneNormalized: "" });
+  assert.deepEqual(gabungGpTvpss(undefined, "Cikgu B", ""), { teacherName: "Cikgu B", phoneNormalized: "" });
 });
 
 test("medan TV PSS dikekalkan dan dipangkas semasa dibersihkan", () => {

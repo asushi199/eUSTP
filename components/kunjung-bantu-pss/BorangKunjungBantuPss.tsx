@@ -566,7 +566,7 @@ export default function BorangKunjungBantuPss({ schools, sesi, tarikhAkhir, exis
             <div className="mt-4 grid gap-4 sm:grid-cols-2">
               <div>
                 <label className="label" htmlFor="pss-guru-tvpss">
-                  Guru bertanggungjawab TV PSS *
+                  Guru bertanggungjawab TV PSS (pilihan)
                 </label>
                 <input
                   id="pss-guru-tvpss"
@@ -579,7 +579,7 @@ export default function BorangKunjungBantuPss({ schools, sesi, tarikhAkhir, exis
               </div>
               <div>
                 <label className="label" htmlFor="pss-tel-tvpss">
-                  No. telefon mudah alih guru *
+                  No. telefon mudah alih guru (pilihan)
                 </label>
                 <PhoneInput
                   id="pss-tel-tvpss"
@@ -591,7 +591,7 @@ export default function BorangKunjungBantuPss({ schools, sesi, tarikhAkhir, exis
               </div>
               <div>
                 <label className="label" htmlFor="pss-pasukan-tvpss">
-                  Nama pasukan TV PSS *
+                  Nama pasukan TV PSS (pilihan)
                 </label>
                 <input
                   id="pss-pasukan-tvpss"
@@ -603,7 +603,7 @@ export default function BorangKunjungBantuPss({ schools, sesi, tarikhAkhir, exis
               </div>
             </div>
             <p className="mt-3 text-xs leading-relaxed text-graphite">
-              Selepas dihantar, nama pasukan dan nama guru dipaparkan dalam Senarai TVPSS (CoE Media), dan guru
+              Jika diisi, nama pasukan dan nama guru dipaparkan dalam Senarai TVPSS (CoE Media), dan guru
               direkodkan sebagai GP TVPSS dalam Direktori Sekolah. Nombor telefon hanya dapat dilihat
               selepas log masuk.
             </p>
