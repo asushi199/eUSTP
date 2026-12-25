@@ -42,10 +42,8 @@ export default function SenaraiTvpss({ rows }: { rows: BarisTvpss[] }) {
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {filtered.map((r) => (
             <li key={r.schoolCode} className="card p-4">
-              <p className="text-lg font-semibold leading-snug text-ink">{r.pasukan || r.schoolName}</p>
-              {r.pasukan ? (
-                <p className="mt-1 text-sm font-medium leading-snug text-charcoal">{r.schoolName}</p>
-              ) : null}
+              <p className="text-lg font-semibold leading-snug text-ink">{r.pasukan}</p>
+              <p className="mt-1 text-sm font-medium leading-snug text-charcoal">{r.schoolName}</p>
               <p className="mt-0.5 text-xs text-graphite">
                 {r.schoolCode}
                 {r.zone ? ` · ${r.zone}` : ""}

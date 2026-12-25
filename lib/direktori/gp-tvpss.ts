@@ -3,7 +3,7 @@ import "server-only";
 import { eq } from "drizzle-orm";
 import type { db } from "@/lib/db";
 import { contactRoles, contactVersions, schools } from "@/lib/schema";
-import { displayMobile, gabungGpTvpss } from "./config";
+import { displayMobile, normalizeMalaysianMobile, toTitleCaseName } from "./config";
 
 type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
@@ -13,7 +13,6 @@ export const SUMBER_KUNJUNG_BANTU_PSS = "kunjung-bantu-pss";
  * Salin guru TV PSS daripada borang Kunjung Bantu PSS ke Direktori Sekolah (jawatan GP TVPSS).
  * Direktori berversi: versi baharu dicipta dengan semua jawatan lain disalin tanpa perubahan,
  * supaya sejarah kekal dan admin boleh memulihkan versi lama. Tiada perubahan = tiada versi baharu.
- * Medan borang yang kosong tidak memadam rekod sedia ada (lihat `gabungGpTvpss`).
  *
  * Pemanggil MESTI `revalidateTag(DIREKTORI_CACHE_TAG)` selepas transaksi selesai.
  */
@@ -21,7 +20,9 @@ export async function simpanGpTvpss(
   tx: Tx,
   input: { schoolCode: string; nama: string; telefon: string; penghantar: string },
 ): Promise<void> {
-  if (!input.nama.trim()) return;
+  const teacherName = toTitleCaseName(input.nama);
+  const phoneNormalized = normalizeMalaysianMobile(input.telefon);
+  if (!teacherName) return;
 
   // Kunci baris sekolah supaya kemas kini Direktori serentak tidak hilang.
   const [school] = await tx
@@ -40,8 +41,7 @@ export async function simpanGpTvpss(
     ? await tx.select().from(contactRoles).where(eq(contactRoles.versionId, school.currentVersionId))
     : [];
   const lama = semasa.find((r) => r.role === "TVPSS");
-  const baharu = gabungGpTvpss(lama, input.nama, input.telefon);
-  if (!baharu) return;
+  if (lama && lama.teacherName === teacherName && lama.phoneNormalized === phoneNormalized) return;
 
   const [version] = await tx
     .insert(contactVersions)
@@ -59,9 +59,9 @@ export async function simpanGpTvpss(
     {
       versionId: version.id,
       role: "TVPSS" as const,
-      teacherName: baharu.teacherName,
-      phone: displayMobile(baharu.phoneNormalized),
-      phoneNormalized: baharu.phoneNormalized,
+      teacherName,
+      phone: displayMobile(phoneNormalized),
+      phoneNormalized,
     },
   ]);
 

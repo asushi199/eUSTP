@@ -75,8 +75,10 @@ export default function CetakInstrumenPss({
     ],
     [
       "4",
-      "Saluran TV PSS",
-      `Pautan: ${j.linkTvpss || "-"} · Guru bertanggungjawab: ${j.guruTvpss || "-"} · Nama pasukan: ${j.pasukanTvpss || "-"}`,
+      "Kelab TVPSS",
+      j.adaKelabTvpss === "TIDAK"
+        ? "Tiada"
+        : `${j.adaKelabTvpss === "YA" ? "Ada · " : ""}Pautan: ${j.linkTvpss || "-"} · Guru bertanggungjawab: ${j.guruTvpss || "-"} · Nama pasukan: ${j.pasukanTvpss || "-"}`,
     ],
     ["5", "Gambar keseluruhan PSS", rekod.gambarUrl ? "Dimuat naik" : "Tiada"],
   ];

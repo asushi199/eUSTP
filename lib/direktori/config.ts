@@ -119,25 +119,6 @@ export function displayMobile(value: string | null | undefined): string {
   return normalized ? `0${normalized.slice(2)}` : "";
 }
 
-/**
- * Gabung guru TV PSS daripada borang (semua medan pilihan) dengan rekod GP TVPSS semasa.
- * null = jangan tulis. Medan kosong tidak memadam data sedia ada: nama kosong → tiada tulisan;
- * telefon kosong → telefon lama dikekalkan, tetapi hanya jika gurunya masih orang yang sama.
- */
-export function gabungGpTvpss(
-  lama: { teacherName: string; phoneNormalized: string } | undefined,
-  nama: string,
-  telefon: string,
-): { teacherName: string; phoneNormalized: string } | null {
-  const teacherName = toTitleCaseName(nama);
-  if (!teacherName) return null;
-  const guruSama = lama?.teacherName === teacherName;
-  const phoneNormalized =
-    normalizeMalaysianMobile(telefon) || (guruSama ? (lama?.phoneNormalized ?? "") : "");
-  if (guruSama && lama?.phoneNormalized === phoneNormalized) return null;
-  return { teacherName, phoneNormalized };
-}
-
 export function normalizeSchoolCode(value: string | null | undefined): string {
   return String(value ?? "")
     .toUpperCase()

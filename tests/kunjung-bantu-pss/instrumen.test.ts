@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { gabungGpTvpss } from "../../lib/direktori/config";
 import {
   ITEM_PENGURUSAN,
   bersihJawapanPss,
@@ -29,27 +28,19 @@ test("rekod lama tanpa medan TV PSS baharu dibaca sebagai kosong", () => {
   assert.equal(j.linkTvpss, lama.linkTvpss);
 });
 
-test("guru, telefon dan nama pasukan TV PSS pilihan; telefon disemak jika diisi", () => {
+test("guru, telefon dan nama pasukan TV PSS wajib jika ada Kelab TVPSS", () => {
   const j: JawapanPss = bersihJawapanPss(lama);
-  assert.equal(semakLengkapPss(j, true), null);
+  assert.match(semakLengkapPss(j, true) ?? "", /mempunyai Kelab TVPSS/);
+  j.adaKelabTvpss = "YA";
+  assert.match(semakLengkapPss(j, true) ?? "", /guru bertanggungjawab TV PSS/);
+  j.guruTvpss = "Cikgu A";
+  assert.match(semakLengkapPss(j, true) ?? "", /nombor telefon/);
   j.telGuruTvpss = "03123";
-  assert.match(semakLengkapPss(j, true) ?? "", /telefon guru TV PSS tidak sah/);
+  assert.match(semakLengkapPss(j, true) ?? "", /nombor telefon/);
   j.telGuruTvpss = "0123456789";
+  assert.match(semakLengkapPss(j, true) ?? "", /nama pasukan TV PSS/);
+  j.pasukanTvpss = "Pasukan B";
   assert.equal(semakLengkapPss(j, true), null);
-});
-
-test("medan kosong tidak memadam GP TVPSS dalam Direktori", () => {
-  const semasa = { teacherName: "Cikgu A", phoneNormalized: "60123456789" };
-  assert.equal(gabungGpTvpss(semasa, "", ""), null);
-  assert.equal(gabungGpTvpss(semasa, "", "0111111111"), null);
-  assert.equal(gabungGpTvpss(semasa, "CIKGU A", ""), null);
-  assert.deepEqual(gabungGpTvpss(semasa, "Cikgu A", "0111111111"), {
-    teacherName: "Cikgu A",
-    phoneNormalized: "60111111111",
-  });
-  // Guru bertukar: telefon guru lama tidak dibawa kepada guru baharu.
-  assert.deepEqual(gabungGpTvpss(semasa, "Cikgu B", ""), { teacherName: "Cikgu B", phoneNormalized: "" });
-  assert.deepEqual(gabungGpTvpss(undefined, "Cikgu B", ""), { teacherName: "Cikgu B", phoneNormalized: "" });
 });
 
 test("medan TV PSS dikekalkan dan dipangkas semasa dibersihkan", () => {
@@ -64,4 +55,21 @@ test("telefon diseragamkan dan tidak disimpan dalam draf pelayan", () => {
   const draf = tanpaTelefon(j);
   assert.equal(draf.telGuruTvpss, "");
   assert.equal(draf.guruTvpss, "Cikgu A");
+});
+
+test("tiada Kelab TVPSS: butiran tidak wajib dan tidak disimpan", () => {
+  const j = bersihJawapanPss({
+    ...lama,
+    adaKelabTvpss: "TIDAK",
+    guruTvpss: "Cikgu A",
+    telGuruTvpss: "0123456789",
+    pasukanTvpss: "Pasukan B",
+  });
+  assert.deepEqual([j.linkTvpss, j.guruTvpss, j.telGuruTvpss, j.pasukanTvpss], ["", "", "", ""]);
+  assert.equal(semakLengkapPss(j, true), null);
+});
+
+test("Ya tanpa pautan saluran ditolak", () => {
+  const j = bersihJawapanPss({ ...lama, adaKelabTvpss: "YA", linkTvpss: "" });
+  assert.match(semakLengkapPss(j, true) ?? "", /pautan saluran/);
 });

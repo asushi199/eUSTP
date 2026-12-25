@@ -63,8 +63,10 @@ function jawapanLain(id: string, j: JawapanPss, nisbah: NisbahBuku | null, gamba
     return `${j.bilBuku || "—"} buku · enrolmen ${j.enrolmen || "—"}${n}${bt}`;
   }
   if (id === "4") {
+    if (j.adaKelabTvpss === "TIDAK") return "Tiada Kelab TVPSS";
     return (
       <>
+        {j.adaKelabTvpss === "YA" ? "Ada Kelab TVPSS · " : ""}
         {isPautan(j.linkTvpss) ? (
           <a href={j.linkTvpss} target="_blank" rel="noopener noreferrer" className="link-blue break-all">
             {j.linkTvpss}

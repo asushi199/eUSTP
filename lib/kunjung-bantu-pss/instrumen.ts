@@ -166,6 +166,8 @@ export type JawapanPss = {
   enrolmen: string;
   bahanTambahan: "YA" | "TIDAK" | "";
   tahunBahanTambahan: string;
+  /** Ada Kelab TVPSS? "" = belum dijawab (rekod/draf sebelum soalan ini wujud). */
+  adaKelabTvpss: "YA" | "TIDAK" | "";
   linkTvpss: string;
   /** Ditambah 25 Dis 2026 — rekod/draf terdahulu tiada medan ini (dibaca sebagai ""). */
   guruTvpss: string;
@@ -182,6 +184,7 @@ export const JAWAPAN_KOSONG: JawapanPss = {
   enrolmen: "",
   bahanTambahan: "",
   tahunBahanTambahan: "",
+  adaKelabTvpss: "",
   linkTvpss: "",
   guruTvpss: "",
   telGuruTvpss: "",
@@ -233,7 +236,7 @@ export function formatNisbah(n: NisbahBuku): string {
 export const ITEM_LAIN: { id: string; no: string; item: string }[] = [
   { id: "2", no: "2", item: "Sistem Automasi PSS" },
   { id: "3", no: "3", item: "Bahan Bacaan (bilangan buku, enrolmen, nisbah & bahan bacaan tambahan)" },
-  { id: "4", no: "4", item: "Saluran TV PSS (pautan, guru bertanggungjawab & nama pasukan)" },
+  { id: "4", no: "4", item: "Kelab TVPSS (pautan saluran, guru bertanggungjawab & nama pasukan)" },
   { id: "5", no: "5", item: "Gambar keseluruhan PSS" },
 ];
 
@@ -258,10 +261,14 @@ export function semakLengkapPss(j: JawapanPss, adaGambar: boolean): string | nul
   if (j.bahanTambahan === "YA" && !/^\d{4}$/.test(j.tahunBahanTambahan.trim())) {
     return "Sila isi tahun penerimaan bahan bacaan tambahan (cth. 2026).";
   }
-  if (!isPautan(j.linkTvpss)) return "Sila isi pautan saluran TV PSS (bermula https://).";
-  // Guru, telefon & nama pasukan TV PSS pilihan — telefon hanya disemak formatnya jika diisi.
-  if (j.telGuruTvpss.trim() && !normalizeMalaysianMobile(j.telGuruTvpss)) {
-    return "Nombor telefon guru TV PSS tidak sah. Isi nombor mudah alih (cth. 0123456789) atau kosongkan.";
+  if (!j.adaKelabTvpss) return "Sila nyatakan sama ada sekolah mempunyai Kelab TVPSS.";
+  if (j.adaKelabTvpss === "YA") {
+    if (!isPautan(j.linkTvpss)) return "Sila isi pautan saluran TV PSS (bermula https://).";
+    if (!j.guruTvpss.trim()) return "Sila isi nama guru bertanggungjawab TV PSS.";
+    if (!normalizeMalaysianMobile(j.telGuruTvpss)) {
+      return "Sila isi nombor telefon mudah alih guru bertanggungjawab TV PSS (cth. 0123456789).";
+    }
+    if (!j.pasukanTvpss.trim()) return "Sila isi nama pasukan TV PSS.";
   }
   if (!adaGambar) return "Sila muat naik 1 keping gambar keseluruhan PSS.";
   return null;
@@ -291,6 +298,10 @@ export function bersihJawapanPss(raw: unknown): JawapanPss {
   const sa = r.sistemAutomasi;
   const bt = r.bahanTambahan;
   const sistemAutomasi = sa === "ADA" || sa === "TIADA" ? sa : "";
+  const kt = r.adaKelabTvpss;
+  const adaKelabTvpss = kt === "YA" || kt === "TIDAK" ? kt : "";
+  // "Tidak" = butiran TV PSS yang sempat ditaip tidak disimpan. "" = rekod lama, kekalkan nilainya.
+  const tvpss = (v: unknown, max: number) => (adaKelabTvpss === "TIDAK" ? "" : teks(v, max));
   const bahanTambahan = bt === "YA" || bt === "TIDAK" ? bt : "";
   return {
     pengurusan,
@@ -300,10 +311,11 @@ export function bersihJawapanPss(raw: unknown): JawapanPss {
     enrolmen: teks(r.enrolmen, 12),
     bahanTambahan,
     tahunBahanTambahan: bahanTambahan === "YA" ? teks(r.tahunBahanTambahan, 4) : "",
-    linkTvpss: teks(r.linkTvpss, 500),
-    guruTvpss: teks(r.guruTvpss, 200),
-    telGuruTvpss: displayMobile(teks(r.telGuruTvpss, 30)) || teks(r.telGuruTvpss, 15),
-    pasukanTvpss: teks(r.pasukanTvpss, 200),
+    adaKelabTvpss,
+    linkTvpss: tvpss(r.linkTvpss, 500),
+    guruTvpss: tvpss(r.guruTvpss, 200),
+    telGuruTvpss: displayMobile(tvpss(r.telGuruTvpss, 30)) || tvpss(r.telGuruTvpss, 15),
+    pasukanTvpss: tvpss(r.pasukanTvpss, 200),
     catatan: teks(r.catatan, 2000),
   };
 }

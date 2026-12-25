@@ -249,7 +249,10 @@ export default function BorangKunjungBantuPss({ schools, sesi, tarikhAkhir, exis
     // Draf pelayan tidak menyimpan nombor telefon — ambil daripada draf peranti ini jika ada.
     setJawapan({
       ...dipulih,
-      telGuruTvpss: dipulih.telGuruTvpss || (tempatan?.jawapan.telGuruTvpss ?? ""),
+      telGuruTvpss:
+        dipulih.adaKelabTvpss === "TIDAK"
+          ? ""
+          : dipulih.telGuruTvpss || (tempatan?.jawapan.telGuruTvpss ?? ""),
     });
     setDrafDipulih(pilih?.disimpan ?? null);
   }
@@ -549,64 +552,75 @@ export default function BorangKunjungBantuPss({ schools, sesi, tarikhAkhir, exis
             </div>
           </Seksyen>
 
-          <Seksyen no="4" tajuk="Saluran TV PSS">
+          <Seksyen no="4" tajuk="Kelab TVPSS">
             {catatanBaiki("4")}
-            <label className="label" htmlFor="pss-tvpss">
-              Pautan saluran TV PSS *
-            </label>
-            <input
-              id="pss-tvpss"
-              className="input"
-              inputMode="url"
-              maxLength={500}
-              value={jawapan.linkTvpss}
-              onChange={(e) => ubahJawapan({ linkTvpss: e.target.value })}
-              placeholder="https://www.youtube.com/@…"
+            <p className="label">Adakah sekolah mempunyai Kelab TVPSS? *</p>
+            <PilihanButang
+              nilai={jawapan.adaKelabTvpss}
+              pilihan={PILIHAN_YA}
+              baiki={baiki("4")}
+              onPilih={(v) => ubahJawapan({ adaKelabTvpss: v })}
             />
-            <div className="mt-4 grid gap-4 sm:grid-cols-2">
-              <div>
-                <label className="label" htmlFor="pss-guru-tvpss">
-                  Guru bertanggungjawab TV PSS (pilihan)
+            {jawapan.adaKelabTvpss === "YA" ? (
+              <div className="mt-4">
+                <label className="label" htmlFor="pss-tvpss">
+                  Pautan saluran TV PSS *
                 </label>
                 <input
-                  id="pss-guru-tvpss"
+                  id="pss-tvpss"
                   className="input"
-                  maxLength={200}
-                  value={jawapan.guruTvpss}
-                  onChange={(e) => ubahJawapan({ guruTvpss: e.target.value })}
-                  placeholder="Nama penuh guru"
+                  inputMode="url"
+                  maxLength={500}
+                  value={jawapan.linkTvpss}
+                  onChange={(e) => ubahJawapan({ linkTvpss: e.target.value })}
+                  placeholder="https://www.youtube.com/@…"
                 />
+                <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                  <div>
+                    <label className="label" htmlFor="pss-guru-tvpss">
+                      Guru bertanggungjawab TV PSS *
+                    </label>
+                    <input
+                      id="pss-guru-tvpss"
+                      className="input"
+                      maxLength={200}
+                      value={jawapan.guruTvpss}
+                      onChange={(e) => ubahJawapan({ guruTvpss: e.target.value })}
+                      placeholder="Nama penuh guru"
+                    />
+                  </div>
+                  <div>
+                    <label className="label" htmlFor="pss-tel-tvpss">
+                      No. telefon mudah alih guru *
+                    </label>
+                    <PhoneInput
+                      id="pss-tel-tvpss"
+                      maxLength={15}
+                      value={jawapan.telGuruTvpss}
+                      onChange={(e) => ubahJawapan({ telGuruTvpss: e.target.value })}
+                      placeholder="cth. 0123456789"
+                    />
+                  </div>
+                  <div>
+                    <label className="label" htmlFor="pss-pasukan-tvpss">
+                      Nama pasukan TV PSS *
+                    </label>
+                    <input
+                      id="pss-pasukan-tvpss"
+                      className="input"
+                      maxLength={200}
+                      value={jawapan.pasukanTvpss}
+                      onChange={(e) => ubahJawapan({ pasukanTvpss: e.target.value })}
+                    />
+                  </div>
+                </div>
+                <p className="mt-3 text-xs leading-relaxed text-graphite">
+                  Selepas dihantar, nama pasukan dan nama guru dipaparkan dalam Senarai TVPSS (CoE Media), dan guru
+                  direkodkan sebagai GP TVPSS dalam Direktori Sekolah. Nombor telefon hanya dapat dilihat
+                  selepas log masuk.
+                </p>
               </div>
-              <div>
-                <label className="label" htmlFor="pss-tel-tvpss">
-                  No. telefon mudah alih guru (pilihan)
-                </label>
-                <PhoneInput
-                  id="pss-tel-tvpss"
-                  maxLength={15}
-                  value={jawapan.telGuruTvpss}
-                  onChange={(e) => ubahJawapan({ telGuruTvpss: e.target.value })}
-                  placeholder="cth. 0123456789"
-                />
-              </div>
-              <div>
-                <label className="label" htmlFor="pss-pasukan-tvpss">
-                  Nama pasukan TV PSS (pilihan)
-                </label>
-                <input
-                  id="pss-pasukan-tvpss"
-                  className="input"
-                  maxLength={200}
-                  value={jawapan.pasukanTvpss}
-                  onChange={(e) => ubahJawapan({ pasukanTvpss: e.target.value })}
-                />
-              </div>
-            </div>
-            <p className="mt-3 text-xs leading-relaxed text-graphite">
-              Jika diisi, nama pasukan dan nama guru dipaparkan dalam Senarai TVPSS (CoE Media), dan guru
-              direkodkan sebagai GP TVPSS dalam Direktori Sekolah. Nombor telefon hanya dapat dilihat
-              selepas log masuk.
-            </p>
+            ) : null}
           </Seksyen>
 
           <Seksyen no="5" tajuk="Catatan & gambar">

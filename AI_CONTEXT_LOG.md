@@ -1,12 +1,12 @@
 # AI Context Log — NEXa Manjung
 
-## 2026-12-25 — Kunjung Bantu PSS: tiga medan TV PSS kini pilihan
+## 2026-12-25 — Kunjung Bantu PSS: soalan "Ada Kelab TVPSS?" dahulu
 
-- Permintaan pengguna: guru, telefon guru dan nama pasukan TV PSS **tidak wajib** (pautan saluran kekal wajib). Telefon
-  hanya disemak formatnya jika diisi. Tiada migrasi.
-- Medan kosong tidak memadam GP TVPSS dalam Direktori (`gabungGpTvpss`): nama kosong = tiada tulisan; telefon kosong =
-  telefon lama dikekalkan jika guru sama.
-- Senarai TVPSS kini menyenaraikan semua sekolah yang sudah menghantar; tanpa nama pasukan, tajuk kad = nama sekolah.
+- Bahagian 4 kini bermula dengan soalan wajib **Adakah sekolah mempunyai Kelab TVPSS?** (`adaKelabTvpss`; jsonb, tiada migrasi).
+  Ya = pautan, guru, telefon dan nama pasukan dipapar dan wajib. Tidak = tidak dipapar, dan butiran yang sempat ditaip
+  tidak disimpan (`bersihJawapanPss`).
+- Rekod/draf lama tanpa jawapan (`""`) mengekalkan nilainya; soalan dijawab apabila sekolah mengemas kini.
+- "Tidak" tidak memadam GP TVPSS dalam Direktori. Senarai TVPSS mengikut hantaran terkini: "Tidak" = tidak disenaraikan.
 
 ## 2026-12-25 — Kunjung Bantu PSS: pasukan & guru TV PSS → Senarai TVPSS + Direktori (GP TVPSS)
 
