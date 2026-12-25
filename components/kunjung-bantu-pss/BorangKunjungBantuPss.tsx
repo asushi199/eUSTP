@@ -27,6 +27,7 @@ import {
   type Semakan,
   type Tahap,
 } from "@/lib/kunjung-bantu-pss/instrumen";
+import { pautanPanduanItem } from "@/lib/resources/panduan-pss";
 import { kenalJenisSekolah, peringkat } from "@/lib/sekolah/jenis-sekolah";
 
 type SchoolOption = { code: string; name: string; zone: string };
@@ -467,6 +468,17 @@ export default function BorangKunjungBantuPss({ schools, sesi, tarikhAkhir, exis
                   <div className="min-w-0 text-[15px] text-ink">
                     <span className="mr-2 font-semibold text-graphite">{it.no}</span>
                     {it.item}
+                    {pautanPanduanItem(it.id) ? (
+                      <a
+                        href={pautanPanduanItem(it.id)!}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`Contoh & panduan item ${it.no}`}
+                        className="mt-0.5 block w-fit text-xs text-graphite underline underline-offset-2 hover:text-ink"
+                      >
+                        Contoh & panduan {"↗\uFE0E"}
+                      </a>
+                    ) : null}
                     {catatanBaiki(it.id)}
                   </div>
                   <PilihanButang
